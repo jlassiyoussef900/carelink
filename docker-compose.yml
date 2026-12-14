@@ -1,0 +1,17 @@
+# Local PostgreSQL + PostGIS for development.
+# Start with: docker compose up -d
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: carelink-db
+    environment:
+      POSTGRES_USER: carelink
+      POSTGRES_PASSWORD: carelink
+      POSTGRES_DB: carelink
+    ports:
+      - "5432:5432"
+    volumes:
+      - carelink-db-data:/var/lib/postgresql/data
+
+volumes:
+  carelink-db-data:
