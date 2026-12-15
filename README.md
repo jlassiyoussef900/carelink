@@ -8,11 +8,14 @@ University project by **Youssef Jlassi** ([@jlassiyoussef900](https://github.com
 
 ```bash
 npm install
-cp .env.example apps/api/.env      # then edit values
-docker compose up -d               # or use a hosted PostgreSQL
+# Connect to the Neon database: see "Database (Neon)" in CLAUDE.md. It creates .env.local.
+npm run db:deploy                  # create the tables
+npm run db:seed                    # add fake demo data
 npm run dev:api                    # http://localhost:4000/api
 npm run dev:web                    # http://localhost:3000
 ```
+
+The demo accounts are listed in [documentation/06-database-design.md](documentation/06-database-design.md#demo-accounts).
 
 ## Repository layout
 

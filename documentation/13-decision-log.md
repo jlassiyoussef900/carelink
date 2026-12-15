@@ -10,3 +10,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-15 | Removed `@nestjs/observe` added by the Nest generator | It sends telemetry to a third party; not needed and conflicts with our privacy rules |
 | 2026-12-15 | Feature branches + cross-reviewed PRs | Professor must see both teammates' commits and branches |
 | 2026-12-15 | Hosted Neon PostgreSQL instead of local Docker | No Docker/PostgreSQL on Youssef's PC; nothing to install, both of us can reach the same database |
+| 2026-12-15 | Prisma 7, not 8 | npm's `latest` tag for Prisma is an 8.0 release candidate without the `migrate` commands we use. Keep `prisma`, `@prisma/client` and `@prisma/adapter-pg` on 7.x |
+| 2026-12-15 | Double-booking blocked by a PostgreSQL exclusion constraint | Holds when two requests arrive together, and catches partial overlaps |
+| 2026-12-15 | Pending requests may overlap | Fits request-and-confirm: the doctor chooses which one to accept |
+| 2026-12-15 | Roles are an enum plus `user_roles`, no `roles` table | Four fixed roles; a table would only add a join |
+| 2026-12-15 | API and Prisma both read the root `.env.local` | `neon init` writes it there; one file instead of two copies |

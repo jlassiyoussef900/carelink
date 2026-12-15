@@ -1,3 +1,174 @@
 # Database design
 
-_To be written. See documentation/README.md for the owner._
+PostgreSQL, hosted on Neon and accessed through Prisma 7.
+
+| What | Where |
+|---|---|
+| Models | `apps/api/prisma/schema.prisma` |
+| SQL that creates the tables | `apps/api/prisma/migrations/` |
+| Fake demo data | `apps/api/prisma/seed.ts` |
+| Client used by the API | `PrismaService` in `apps/api/src/prisma/` |
+| Tests of the rules below | `apps/api/test/database.e2e-spec.ts` |
+
+## ER diagram
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : has
+    users ||--o| patient_profiles : "may be"
+    users ||--o| doctor_profiles : "may be"
+    users ||--o{ notifications : receives
+    users |o--o{ audit_logs : performs
+    cities |o--o{ patient_profiles : "lives in"
+    cities ||--o{ doctor_profiles : "works in"
+    specialties ||--o{ doctor_profiles : practises
+    doctor_profiles ||--o{ availabilities : "works during"
+    doctor_profiles ||--o{ appointments : gives
+    patient_profiles ||--o{ appointments : books
+    appointments |o--o| appointments : "rescheduled from"
+    appointments |o--o{ notifications : "is about"
+
+    users {
+        uuid id PK
+        text email UK "lowercase"
+        text password_hash
+        text first_name
+        text last_name
+        text phone
+        user_status status
+    }
+    user_roles {
+        uuid user_id PK, FK
+        role role PK
+    }
+    patient_profiles {
+        uuid id PK
+        uuid user_id FK, UK
+        date date_of_birth
+        int city_id FK
+    }
+    doctor_profiles {
+        uuid id PK
+        uuid user_id FK, UK
+        int specialty_id FK
+        int city_id FK
+        text license_number UK
+        verification_status verification_status
+        text bio
+        text clinic_address
+    }
+    cities {
+        int id PK
+        text name
+        text name_ar
+        text governorate
+    }
+    specialties {
+        int id PK
+        text name UK
+        text name_ar
+    }
+    availabilities {
+        uuid id PK
+        uuid doctor_id FK
+        smallint weekday "1 = Monday"
+        smallint start_minute "540 = 09:00"
+        smallint end_minute
+        smallint slot_minutes
+    }
+    appointments {
+        uuid id PK
+        uuid patient_id FK
+        uuid doctor_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        appointment_status status
+        uuid rescheduled_from_id FK, UK
+    }
+    notifications {
+        uuid id PK
+        uuid user_id FK
+        uuid appointment_id FK
+        notification_type type
+        text content
+        timestamptz read_at
+    }
+    audit_logs {
+        uuid id PK
+        uuid actor_id FK
+        text action
+        text resource_type
+        text resource_id
+        text purpose
+    }
+```
+
+`created_at` and `updated_at` are left out of the diagram.
+
+## Design choices
+
+- **Login is separate from profiles.** `users` holds the account. Medical roles add a `patient_profiles` or `doctor_profiles` row. One person can have several roles.
+- **Roles are an enum plus `user_roles`**, not a `roles` table. The four roles are fixed in the code, so a table would only add a join.
+- **Appointments point to profiles, not users.** The database then refuses an appointment whose "doctor" has no doctor profile.
+- **Availability is a weekly pattern** in Tunis local time, stored as minutes after midnight. Free slots are calculated from it and from the booked appointments; they are not stored.
+- **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
+- **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
+
+## Rules enforced by the database
+
+These hold even if the API has a bug or two requests arrive at the same moment.
+
+| Constraint | Rule |
+|---|---|
+| `appointments_no_doctor_overlap` | A doctor's accepted appointments can't overlap |
+| `appointments_ends_after_start` | An appointment ends after it starts |
+| `availabilities_no_overlap` | A doctor's working periods can't overlap on the same weekday |
+| `availabilities_valid_weekday`, `_period`, `_slot` | Weekday is 1 to 7, the period is within one day, and a slot fits in it |
+| `users_email_lowercase` | Emails are stored in lowercase |
+
+### No double-booking
+
+"Accepted" means `confirmed`, `checked_in`, `in_progress` or `completed`. This is a PostgreSQL *exclusion constraint*: it compares time ranges, so it also catches partial overlaps (09:00–09:30 against 09:15–09:45), which a unique index on the start time would miss.
+
+`pending` requests **may** overlap: several patients can ask for the same slot and the doctor confirms one. `cancelled`, `no_show` and `rescheduled` appointments free the slot.
+
+**For the booking and lifecycle features:** don't check first and then write, because two requests can both pass the check. Write, then turn this error into a `409 Conflict`:
+
+```ts
+error.code === 'P2039' &&
+  error.meta.driverAdapterError.cause.code === '23P01'; // exclusion violation
+```
+
+## Dates and times
+
+Timestamps are `timestamptz`, stored in UTC and shown in `Africa/Tunis` (UTC+1 all year). Prisma sends times without an offset, so the migration sets the database role's time zone to UTC. Without that, appointments would shift by the server's offset.
+
+## Working with the database
+
+Run from the repo root, after `neon init` has created `.env.local`.
+
+| Command | Use |
+|---|---|
+| `npm run db:deploy` | Apply the migrations that your database is missing. Never deletes data |
+| `npm run db:seed` | Add the fake data. Safe to repeat: it only rebuilds its own demo appointments |
+| `npm run db:migrate` | Create a migration after changing `schema.prisma` |
+| `npm run test:e2e -w api` | Test the rules above. Every test is rolled back |
+
+**`db:migrate` can offer to reset the database, which deletes everything in it. We share one database, so answer no** and find out what differs first. To experiment, use a throwaway Neon branch (`neon checkout <name> --create`).
+
+### Demo accounts
+
+The password for all of them is `CareLink123!`. It is public, so these accounts must never exist on a site with real users.
+
+| Role | Email |
+|---|---|
+| Admin | `admin@carelink.test` |
+| Secretary | `secretary@carelink.test` |
+| Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
+| Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
+
+## Not modelled yet
+
+- **Which doctors a secretary works for.** `feature/secretary` needs this for its ownership checks.
+- **Waiting list**, and the check-in time that orders it (`feature/secretary`).
+- **Days off and holidays** (`feature/availability`).
