@@ -1,4 +1,10 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+
+// Same file as the app and Prisma use. Values already in the environment win.
+const envFile = resolve(import.meta.dirname, '../../.env.local');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -6,5 +12,6 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    testTimeout: 30_000, // the database is remote
   },
 });

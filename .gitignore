@@ -12,3 +12,6 @@ Thumbs.db
 .vscode/
 .idea/
 .neon
+
+# Prisma client, rebuilt by `prisma generate`
+apps/api/src/generated/
