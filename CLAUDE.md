@@ -17,14 +17,12 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. ~~Invite Oumayma to the Neon organization~~ **done 2026-12-15** (invited as `member`, pending her acceptance). Check with her that she accepted and `neon init` worked.
-2. **Review and merge the `feature/database-schema` PR** (`gh pr list`). Then `npm install`, `npm run db:deploy` and `npm run db:seed` (skip the last two if the session log says they were already run on Neon).
+2. **Review and merge the `feature/database-schema` PR** (`gh pr list`). Then run `npm install`. The tables and demo data are already on Neon, so there is no need to run `db:deploy` or `db:seed`.
 3. Then start **`feature/auth`** (day 2): register/login with email + password, password hashing (argon2), JWT access token, roles guard (`patient`, `doctor`, `secretary`, `admin`), `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, login + register pages in `apps/web`. Uses the `User`/`UserRole` models and the `Role` enum from her schema. Do not create your own `User` model. Import `PrismaModule` to get `PrismaService`. Lowercase emails before saving or looking them up: the database rejects others. The demo accounts already have argon2id hashes, so login can be tested with them (`documentation/06-database-design.md`).
 
 **Oumayma (`oumaymabentaher`):**
-1. First time only: do the "First-time setup" steps below (GitHub invite, clone, git identity, `npm install`, Neon CLI + `neon login` + `neon init`). **Youssef has sent you a Neon organization invitation by email: accept it first** (create your Neon account from the link if needed), then run `neon login` and `neon init`. If Neon still says you have no access, write it under "Blockers / requests" and start writing the Prisma schema anyway (it doesn't need the database until migration).
-2. **Review and merge PR #1 first, then PR #2** (https://github.com/jlassiyoussef900/carelink/pulls). #1 = this file's handoff sections, #2 = Neon database setup (it contains #1's commit). Leave a short review comment on each (`gh pr review <n> --approve -b "..."`, then `gh pr merge <n> --merge --delete-branch`). After merging, `git checkout main && git pull` so you have this version of the file.
-3. `feature/database-schema` is written and tested on a local PostgreSQL, **not yet on Neon**. Run `npm run db:deploy`, `npm run db:seed` and `npm run test:e2e -w api` against Neon, note the result in the session log, then open the PR.
-4. Then **`feature/doctor-profiles`** (day 2).
+1. `feature/database-schema` is finished and waiting for Youssef's review. Fix anything he asks for.
+2. Once it is merged, start **`feature/doctor-profiles`** (day 2) from the updated `main`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -167,7 +165,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | Day | Branch | Owner | Status |
 |---|---|---|---|
 | 1 | `main` (initial setup: skeleton, CLAUDE.md, docs) | Youssef | done |
-| 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | in progress |
+| 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | in review |
 | 2 | `feature/auth` (register, login, JWT, roles) | Youssef | todo |
 | 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | todo |
 | 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
@@ -203,8 +201,9 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 
 ### 2026-12-15, `feature/database-schema` (Oumayma's task)
 - Done: Prisma 7 schema (10 tables), first migration with the no-double-booking constraint, `PrismaService`, fake seed data, 16 database tests, ER diagram. The API and Prisma now read the root `.env.local`. README setup steps updated for Neon.
-- Stopped at: tested on a local PostgreSQL 16. **Not run on Neon yet**, and no PR open.
-- Next: run `db:deploy`, `db:seed` and the e2e tests on Neon, open the PR. **Youssef** reviews it, then starts `feature/auth`.
+- Also done: merged PR #1 and PR #2. Migration and demo data applied to Neon (`production` branch); all 17 e2e tests pass there.
+- Stopped at: ready for review.
+- Next: **Youssef** reviews and merges the PR, then starts `feature/auth`. **Oumayma** starts `feature/doctor-profiles` after the merge.
 
 ### 2026-12-15 (evening), Youssef, `chore/neon-setup`
 - Done: checked the project state. Oumayma accepted the GitHub collaborator invite. Invited her to the Neon organization `org-bitter-frog-13673567` as `member` (pending her acceptance).
