@@ -17,7 +17,7 @@ function byGovernorate(cities: City[]): [string, City[]][] {
 }
 
 const fieldClass =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20";
+  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700";
 
 export function SearchForm({
   filters,
@@ -70,7 +70,7 @@ export function SearchForm({
         <select name="cityId" defaultValue={filters.cityId} className={fieldClass}>
           <option value="">Toutes les villes</option>
           {byGovernorate(cities).map(([governorate, group]) => (
-            <optgroup key={governorate} label={`Gouvernorat de ${governorate}`}>
+            <optgroup key={governorate} label={`Gouvernorat : ${governorate}`}>
               {group.map((city) => (
                 <option key={city.id} value={city.id}>
                   {city.name}

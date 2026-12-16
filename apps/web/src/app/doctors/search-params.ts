@@ -16,17 +16,19 @@ const isId = (value: string) => /^[1-9]\d{0,8}$/.test(value);
 const MAX_PAGE = 1000;
 
 /**
- * Reads the filters from the URL and drops what the API would refuse
- * (a hand-typed `page=abc`, too many words...), so the page never fails on a bad link.
+ * Reads the filters from the URL and fixes or drops what the API would refuse
+ * (a hand-typed `page=abc`...), so the page never fails on a bad link.
+ * A name that is too long is shortened to the first 5 words and 100 characters
+ * instead of being ignored, so the search still filters.
  */
 export function readFilters(params: RawParams): SearchFilters {
-  const q = first(params.q).trim().replace(/\s+/g, " ");
-  const wordCount = q ? q.split(" ").length : 0;
+  const words = first(params.q).replace(/\0/g, "").split(/\s+/).filter(Boolean);
+  const q = words.slice(0, 5).join(" ").slice(0, 100).trim();
   const specialtyId = first(params.specialtyId);
   const cityId = first(params.cityId);
   const page = first(params.page);
   return {
-    q: q.length <= 100 && wordCount <= 5 && !q.includes("\0") ? q : "",
+    q,
     specialtyId: isId(specialtyId) ? specialtyId : "",
     cityId: isId(cityId) ? cityId : "",
     page: isId(page) && Number(page) <= MAX_PAGE ? Number(page) : 1,

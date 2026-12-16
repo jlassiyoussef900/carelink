@@ -9,7 +9,7 @@ import { readFilters, toQueryString } from "./search-params";
 export const metadata: Metadata = { title: "Trouver un médecin | CareLink" };
 
 function countText(total: number) {
-  if (total === 0) return "Aucun médecin trouvé";
+  if (total === 0) return "Aucun médecin ne correspond à votre recherche.";
   return total === 1 ? "1 médecin trouvé" : `${total} médecins trouvés`;
 }
 
@@ -50,7 +50,6 @@ export default async function DoctorSearchPage(props: PageProps<"/doctors">) {
         </p>
       ) : (
         <p className="mt-3 text-slate-700">
-          Aucun médecin ne correspond à votre recherche.{" "}
           <Link href="/doctors" className="font-medium text-teal-700 underline">
             Effacer les filtres
           </Link>
