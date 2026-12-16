@@ -214,13 +214,13 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 
 ### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
 - Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
-- Stopped at: built on `feature/availability`, so it can only be merged after it. Tested on a local PostgreSQL, **not yet on Neon**. No page yet: the buttons come with the dashboards.
+- Stopped at: built on `feature/availability`, so it can only be merged after it. All e2e tests pass on Neon. No page yet: the buttons come with the dashboards.
 - Next: **Youssef** reviews `feature/availability`, then this one. **Oumayma** starts `feature/doctor-dashboard`.
 
 ### 2026-12-16, Oumayma, `feature/availability`
 - Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
-- Stopped at: ready for review. Tested on a local PostgreSQL, **not yet on Neon**.
-- Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** runs `npm run test:e2e -w api` on Neon, then starts `feature/appointment-lifecycle`.
+- Stopped at: ready for review. All e2e tests pass on Neon.
+- Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** starts `feature/appointment-lifecycle`.
 
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
