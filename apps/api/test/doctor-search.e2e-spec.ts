@@ -70,8 +70,12 @@ describe.skipIf(!process.env.DATABASE_URL)('GET /doctors (search)', () => {
   });
 
   it('finds a doctor by part of the name, in any case', async () => {
-    expect(firstNames(await search({ q: 'amira' }))).toEqual(['Amira']);
-    expect(firstNames(await search({ q: 'AMIRA trab' }))).toEqual(['Amira']);
+    for (const q of ['amira', 'AMIRA trab']) {
+      const result = await search({ q });
+      expect(firstNames(result)).toContain('Amira');
+      // Other seed doctors don't match (other Amiras may be added later).
+      expect(firstNames(result)).not.toContain('Karim');
+    }
   });
 
   it('needs every word to match', async () => {

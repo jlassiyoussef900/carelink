@@ -24,8 +24,10 @@ Does not need `feature/auth`: search is public. Only the links from the home pag
 | Parameter | Rule | Invalid |
 |---|---|---|
 | `q` | Optional. Trimmed, at most 100 characters. Split on spaces; at most 5 words (more is a 400). Empty means no name filter | 400 |
-| `specialtyId`, `cityId` | Optional positive integers; an empty value counts as absent. An id that doesn't exist gives no results, not an error | 400 if not a positive integer |
-| `page` | Optional positive integer, default 1. A page after the last one gives `items: []` | 400 if not a positive integer |
+| `specialtyId`, `cityId` | Optional whole numbers from 1 to 2147483647 (PostgreSQL `integer`), digits only; an empty value counts as absent. An id that doesn't exist gives no results, not an error | 400 otherwise |
+| `page` | Optional whole number from 1 to 1000, default 1. A page after the last one gives `items: []` | 400 otherwise |
+
+`q` may not contain the NUL character (PostgreSQL refuses it). These limits were added after the code review, so that no query string can cause a 500.
 
 Unknown query parameters are refused (strict schema, 400), the same as the profile body.
 

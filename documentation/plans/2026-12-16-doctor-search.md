@@ -503,6 +503,8 @@ const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
 const isId = (value: string) => /^[1-9]\d{0,8}$/.test(value);
+/** Same limit as the API (MAX_PAGE in apps/api/src/doctors/doctor-search.ts). */
+const MAX_PAGE = 1000;
 
 /**
  * Reads the filters from the URL and drops what the API would refuse
@@ -518,7 +520,7 @@ export function readFilters(params: RawParams): SearchFilters {
     q: q.length <= 100 && wordCount <= 5 ? q : "",
     specialtyId: isId(specialtyId) ? specialtyId : "",
     cityId: isId(cityId) ? cityId : "",
-    page: isId(page) ? Number(page) : 1,
+    page: isId(page) && Number(page) <= MAX_PAGE ? Number(page) : 1,
   };
 }
 
@@ -903,8 +905,8 @@ git commit -m "feat(search): add doctor search page"
 | Parameter | Rule |
 |---|---|
 | `q` | Optional, at most 100 characters and 5 words. Each word must be in the first or last name (case ignored) |
-| `specialtyId`, `cityId` | Optional positive integers. An id that doesn't exist gives no results |
-| `page` | Optional, from 1 (default 1). 20 results per page |
+| `specialtyId`, `cityId` | Optional whole numbers (digits only, up to 2147483647). An id that doesn't exist gives no results |
+| `page` | Optional, from 1 to 1000 (default 1). 20 results per page |
 
 An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 
@@ -912,7 +914,7 @@ An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 
 | Error | When |
 |---|---|
-| 400 | `page` or an id is not a positive whole number, more than 5 words, more than 100 characters, or an unknown parameter |
+| 400 | `page` or an id is not a whole number in range, more than 5 words, more than 100 characters, a NUL character in `q`, or an unknown parameter |
 ```
 
 - [ ] **Step 3: UI.** Append to `documentation/11-ui-ux.md`:
