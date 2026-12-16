@@ -69,3 +69,22 @@ It replaces the whole profile, so an optional field that is left out is cleared.
 | 401 | Not logged in |
 | 403 | Logged in, but not as a doctor |
 | 409 | Licence number already used |
+
+## Availability
+
+| Method and path | Who | Answer |
+|---|---|---|
+| `GET /doctors/me/availability` | Doctor | `{ slotMinutes, periods }` |
+| `PUT /doctors/me/availability` | Doctor | Replaces the whole week and returns it |
+| `GET /doctors/:id/slots?from=2026-12-21&days=7` | Anyone | Free slots in time order: `[{ startsAt, endsAt }]`, in UTC |
+
+**Week:** `{ "slotMinutes": 30, "periods": [{ "weekday": 1, "startMinute": 540, "endMinute": 720 }] }`. `weekday` goes from 1 (Monday) to 7 (Sunday). Minutes count from midnight in Tunis, so 540 is 09:00. `slotMinutes` is between 5 and 240.
+
+**Slots:** `from` is a date in Tunis (today by default) and `days` is between 1 and 31 (7 by default).
+
+| Error | When |
+|---|---|
+| 400 | Overlapping periods, a period shorter than one appointment, or invalid dates |
+| 401, 403 | Not logged in, or not a doctor |
+| 404 | The doctor has no profile yet, or (for slots) isn't visible to patients |
+| 409 | The same week was being saved elsewhere at that moment |

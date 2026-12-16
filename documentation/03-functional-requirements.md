@@ -14,3 +14,14 @@ Each person documents their own features here.
 | DP-6 | Anyone can open a verified doctor's public profile without logging in. It never shows the licence number, email or phone. |
 | DP-7 | The profile of a suspended account is hidden. |
 | DP-8 | Anyone can list the specialties and cities, for forms and search filters. |
+
+## Availability
+
+| # | Requirement |
+|---|---|
+| AV-1 | A doctor sets a usual week: one or more working periods per day, and the length of an appointment. |
+| AV-2 | Periods on the same day can't overlap, and each must fit at least one appointment. |
+| AV-3 | Anyone can see the free slots of a verified doctor, up to 31 days at a time. |
+| AV-4 | A slot is free when it is in the future and touches no accepted appointment. A pending request doesn't take the slot. |
+| AV-5 | Changing the week doesn't change or cancel appointments that are already booked. |
+| AV-6 | Times are always shown in Tunis time, wherever the visitor is. |

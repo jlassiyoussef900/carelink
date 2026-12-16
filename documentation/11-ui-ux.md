@@ -10,3 +10,10 @@ The interface is in French. Each person documents their own screens here.
 | My profile (doctor) | `/doctor/profile` | Loading, first time, pending, verified, rejected, saved, refused by the API, not logged in, not a doctor, service down (with retry) |
 
 The form tells the doctor, before they save, that changing the licence number or the specialty needs a new verification.
+
+## Availability
+
+| Screen | Path | States |
+|---|---|---|
+| My hours (doctor) | `/doctor/availability` | Loading, no profile yet, closed day, invalid hours, saved, service down (with retry). Sends visitors who aren't logged in to `/login` |
+| Free slots | On `/doctors/[id]` | Loading, slots by day, no free slot, service down (with retry). Moves 7 days at a time |

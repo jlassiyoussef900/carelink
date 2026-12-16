@@ -25,3 +25,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Global `SessionGuard` that sets `request.user` but never refuses | Lets the doctor profile routes use `@CurrentUser('doctor')` with no extra guard, while public routes stay public |
 | 2026-12-16 | Keep argon2's default cost even though login takes ~0.25–1 s | Security over speed; lowering it would only affect new passwords anyway |
 | 2026-12-16 | Auth bodies use class-validator for now, the doctor routes use Zod | Auth was written before the Zod decision. Both pipes run side by side; to agree whether to move auth to Zod |
+| 2026-12-16 | Free slots are calculated, not stored | They always match the doctor's week and appointments, with nothing to keep in sync |
+| 2026-12-16 | One appointment length for a doctor's whole week | Simple to understand; the database can already store one per period if we need it |
