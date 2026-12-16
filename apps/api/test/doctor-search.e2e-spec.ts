@@ -120,6 +120,9 @@ describe.skipIf(!process.env.DATABASE_URL)('GET /doctors (search)', () => {
     { cityId: 'abc' },
     { sort: 'name' },
     { q: 'a b c d e f' },
+    { cityId: '99999999999' },
+    { page: '1001' },
+    { q: 'a\u0000b' },
   ])('refuses %o with 400', async (query) => {
     await request(app.getHttpServer()).get('/doctors').query(query).expect(400);
   });

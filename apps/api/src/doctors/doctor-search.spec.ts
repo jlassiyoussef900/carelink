@@ -25,6 +25,17 @@ describe('searchDoctorsSchema', () => {
     ).toEqual({ q: ['Amira', 'Trab'], specialtyId: 2, cityId: 7, page: 3 });
   });
 
+  it('accepts the limits', () => {
+    expect(parse({ q: 'a b c d e' }).data?.q).toHaveLength(5);
+    expect(parse({ q: '   ' }).data?.q).toEqual([]);
+    expect(parse({ cityId: '2147483647', page: '1000' }).data).toEqual({
+      q: [],
+      cityId: 2147483647,
+      page: 1000,
+    });
+    expect(parse({ q: 'a\tb\nc' }).data?.q).toEqual(['a', 'b', 'c']);
+  });
+
   it.each([
     ['page=0', { page: '0' }],
     ['a negative city', { cityId: '-1' }],
@@ -33,6 +44,13 @@ describe('searchDoctorsSchema', () => {
     ['more than 5 words', { q: 'a b c d e f' }],
     ['more than 100 characters', { q: 'a'.repeat(101) }],
     ['an unknown parameter', { sort: 'name' }],
+    ['1e2 as a specialty', { specialtyId: '1e2' }],
+    ['0x10 as a city', { cityId: '0x10' }],
+    ['spaces around the page', { page: ' 5 ' }],
+    ['a city above the integer limit', { cityId: '2147483648' }],
+    ['a page above 1000', { page: '1001' }],
+    ['a NUL character in the name', { q: 'a\u0000b' }],
+    ['a repeated parameter', { cityId: ['1', '2'] }],
   ])('refuses %s', (_, input) => {
     expect(parse(input).success).toBe(false);
   });
