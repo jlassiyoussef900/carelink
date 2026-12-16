@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import type { City, DoctorSearchResult, Specialty } from "@/lib/types";
+import { DoctorCard } from "./doctor-card";
+import { SearchForm } from "./search-form";
+import { readFilters, toQueryString } from "./search-params";
+
+export const metadata: Metadata = { title: "Trouver un médecin | CareLink" };
+
+function countText(total: number) {
+  if (total === 0) return "Aucun médecin trouvé";
+  return total === 1 ? "1 médecin trouvé" : `${total} médecins trouvés`;
+}
+
+export default async function DoctorSearchPage(props: PageProps<"/doctors">) {
+  const filters = readFilters(await props.searchParams);
+  const [result, specialties, cities] = await Promise.all([
+    api<DoctorSearchResult>(`/doctors${toQueryString(filters)}`),
+    api<Specialty[]>("/specialties"),
+    api<City[]>("/cities"),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
+  const pageLink = (page: number) => `/doctors${toQueryString(filters, page)}`;
+
+  return (
+    <>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        Trouver un médecin
+      </h1>
+      <SearchForm filters={filters} specialties={specialties} cities={cities} />
+
+      <p aria-live="polite" className="mt-8 font-medium">
+        {countText(result.total)}
+      </p>
+
+      {result.items.length > 0 ? (
+        <ul className="mt-3 space-y-3">
+          {result.items.map((doctor) => (
+            <DoctorCard key={doctor.id} doctor={doctor} />
+          ))}
+        </ul>
+      ) : result.total > 0 ? (
+        // A link to a page after the last one.
+        <p className="mt-3 text-slate-700">
+          Cette page n’existe pas.{" "}
+          <Link href={pageLink(1)} className="font-medium text-teal-700 underline">
+            Revenir à la première page
+          </Link>
+        </p>
+      ) : (
+        <p className="mt-3 text-slate-700">
+          Aucun médecin ne correspond à votre recherche.{" "}
+          <Link href="/doctors" className="font-medium text-teal-700 underline">
+            Effacer les filtres
+          </Link>
+        </p>
+      )}
+
+      {pageCount > 1 && result.items.length > 0 && (
+        <nav
+          aria-label="Pages de résultats"
+          className="mt-8 flex items-center justify-between text-sm"
+        >
+          {filters.page > 1 ? (
+            <Link href={pageLink(filters.page - 1)} className="text-teal-700 underline">
+              ← Précédent
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span>
+            Page {filters.page} sur {pageCount}
+          </span>
+          {filters.page < pageCount ? (
+            <Link href={pageLink(filters.page + 1)} className="text-teal-700 underline">
+              Suivant →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
+    </>
+  );
+}
