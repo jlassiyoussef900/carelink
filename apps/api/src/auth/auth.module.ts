@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from '../prisma/prisma.module.js';
@@ -9,10 +10,13 @@ import { TOKEN_TTL_SECONDS } from './constants.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { PasswordService } from './password.service.js';
 import { RolesGuard } from './roles.guard.js';
+import { SessionGuard } from './session.guard.js';
 
 /**
- * Import this module to protect routes:
- * `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('doctor')` + `@CurrentUser()`.
+ * SessionGuard runs on every route and sets `req.user` when a valid token is sent.
+ * To protect routes, import this module and use either
+ * `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('doctor')` + `@CurrentUser()`,
+ * or `@CurrentUser('doctor')` from `common/current-user.ts` (401/403 by itself).
  */
 @Module({
   imports: [
@@ -31,7 +35,13 @@ import { RolesGuard } from './roles.guard.js';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, PasswordService, JwtAuthGuard, RolesGuard],
+  providers: [
+    AuthService,
+    PasswordService,
+    JwtAuthGuard,
+    RolesGuard,
+    { provide: APP_GUARD, useClass: SessionGuard },
+  ],
   exports: [AuthService, JwtModule, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

@@ -1,38 +1,11 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import {
-  PrismaClient,
-  type AppointmentStatus,
-  type Prisma,
+import type {
+  AppointmentStatus,
+  Prisma,
 } from '../src/generated/prisma/client.js';
+import { useRolledBack } from './rolled-back.js';
 
-const connectionString = process.env.DATABASE_URL;
-
-class Rollback extends Error {}
-
-// Runs on the shared database, so every test is rolled back and leaves nothing.
-describe.skipIf(!connectionString)('database rules', () => {
-  let prisma: PrismaClient;
-
-  beforeAll(() => {
-    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
-  });
-  afterAll(() => prisma.$disconnect());
-
-  async function rolledBack(
-    test: (tx: Prisma.TransactionClient) => Promise<void>,
-  ) {
-    await prisma
-      .$transaction(
-        async (tx) => {
-          await test(tx);
-          throw new Rollback();
-        },
-        { timeout: 25_000 },
-      )
-      .catch((error: unknown) => {
-        if (!(error instanceof Rollback)) throw error;
-      });
-  }
+describe.skipIf(!process.env.DATABASE_URL)('database rules', () => {
+  const rolledBack = useRolledBack();
 
   function createUser(tx: Prisma.TransactionClient, email?: string) {
     return tx.user.create({

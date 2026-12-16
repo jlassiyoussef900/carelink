@@ -82,4 +82,10 @@ describe('JwtAuthGuard', () => {
       UnauthorizedException,
     );
   });
+
+  it('reuses the user SessionGuard already loaded', async () => {
+    const req: Partial<AuthRequest> = { user, headers: {} };
+    await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
+    expect(findActiveUser).not.toHaveBeenCalled();
+  });
 });

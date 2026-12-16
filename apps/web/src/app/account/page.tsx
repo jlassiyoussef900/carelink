@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RequireAuth } from '@/components/require-auth';
 import { useAuth } from '@/lib/auth-context';
@@ -27,7 +28,10 @@ function AccountView() {
       </p>
       {needsDoctorProfile && (
         <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-          Complete your doctor profile so patients can find you (coming soon).
+          <Link href="/doctor/profile" className="font-medium underline">
+            Complete your doctor profile
+          </Link>{' '}
+          so patients can find you.
         </div>
       )}
       <button

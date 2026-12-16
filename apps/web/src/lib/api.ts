@@ -3,8 +3,8 @@ export const API_URL =
 
 export class ApiError extends Error {
   constructor(
-    message: string,
     readonly status: number,
+    message: string,
   ) {
     super(message);
   }
@@ -18,7 +18,10 @@ function messageFrom(body: unknown, status: number): string {
   return 'Something went wrong. Please try again.';
 }
 
-/** Every call to the API goes through here, so the login cookie is always sent. */
+/**
+ * Every call to the API goes through here, so the login cookie is always sent
+ * (`credentials: 'include'`). Status 0 means the server could not be reached.
+ */
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
@@ -26,18 +29,33 @@ export async function apiFetch<T>(
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
+      cache: 'no-store',
       ...init,
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...init.headers },
     });
   } catch {
     throw new ApiError(
-      'Cannot reach the server. Check your connection and try again.',
       0,
+      'Cannot reach the server. Check your connection and try again.',
     );
   }
   if (res.status === 204) return undefined as T;
   const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(messageFrom(body, res.status), res.status);
+  if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status));
   return body as T;
+}
+
+/**
+ * Shorter form, for example `api<City[]>('/cities')` or
+ * `api('/doctors/me', { method: 'PUT', body })`. Same as apiFetch.
+ */
+export function api<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  return apiFetch<T>(path, {
+    method: options.method,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
 }

@@ -17,12 +17,13 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. ~~Invite Oumayma to the Neon organization~~ **done 2026-12-15** (invited as `member`, pending her acceptance). Check with her that she accepted and `neon init` worked.
-2. **Review and merge the `feature/database-schema` PR** (`gh pr list`). Then run `npm install`. The tables and demo data are already on Neon, so there is no need to run `db:deploy` or `db:seed`.
-3. Then start **`feature/auth`** (day 2): register/login with email + password, password hashing (argon2), JWT access token, roles guard (`patient`, `doctor`, `secretary`, `admin`), `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, login + register pages in `apps/web`. Uses the `User`/`UserRole` models and the `Role` enum from her schema. Do not create your own `User` model. Import `PrismaModule` to get `PrismaService`. Lowercase emails before saving or looking them up: the database rejects others. The demo accounts already have argon2id hashes, so login can be tested with them (`documentation/06-database-design.md`).
+2. **Review and merge the `feature/doctor-profiles` PR** (`gh pr list`), then run `npm install`. It has no migration.
+3. **`feature/auth`** (day 2). Read "For `feature/auth`" under Blockers / requests first: register/login with email + password, password hashing (argon2), JWT access token, roles guard (`patient`, `doctor`, `secretary`, `admin`), `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, login + register pages in `apps/web`. Uses the `User`/`UserRole` models and the `Role` enum from her schema. Do not create your own `User` model. Import `PrismaModule` to get `PrismaService`. Lowercase emails before saving or looking them up: the database rejects others. The demo accounts already have argon2id hashes, so login can be tested with them (`documentation/06-database-design.md`).
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/database-schema` is finished and waiting for Youssef's review. Fix anything he asks for.
-2. Once it is merged, start **`feature/doctor-profiles`** (day 2) from the updated `main`.
+1. `feature/doctor-profiles` is finished and waiting for Youssef's review. Fix anything he asks for.
+2. Once it is merged, start **`feature/availability`** (day 3) from the updated `main`: weekly schedule and free slots, with the `Availability` model.
+3. When `feature/auth` is merged, log in as `dr.amira@carelink.test` and check `/doctor/profile` in the browser.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -156,7 +157,7 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 | State machine | Appointment status: pending → confirmed → checked_in → in_progress → completed (or cancelled / no_show / rescheduled) |
 | Guard / Strategy | Auth guards (JWT strategy) and role + ownership checks in one central place |
 | Observer (events) | Notifications triggered by appointment events |
-| DTO + validation | Request validation on every endpoint |
+| DTO + validation | Request validation on every endpoint, with Zod: `@Body({ schema })`. Example: `apps/api/src/doctors/doctors.schemas.ts` |
 
 ## Plan and status
 
@@ -165,9 +166,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 | Day | Branch | Owner | Status |
 |---|---|---|---|
 | 1 | `main` (initial setup: skeleton, CLAUDE.md, docs) | Youssef | done |
-| 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | in review |
+| 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | done |
 | 2 | `feature/auth` (register, login, JWT, roles) | Youssef | todo |
-| 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | todo |
+| 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | in review |
 | 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | todo |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
@@ -188,6 +189,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
+- **For `feature/auth` (Youssef):** the doctor profile routes are ready but answer 401 until login exists. They need two things:
+  1. API: after checking the token, the auth guard sets `request.user = { id, roles }` (type `AuthUser` in `apps/api/src/common/current-user.ts`). Read it with `@CurrentUser('doctor') user: AuthUser`, which answers 401 or 403 by itself. Keep public: `GET /specialties`, `GET /cities` and `GET /doctors/:id`.
+  2. Web: every page calls the API through `apps/web/src/lib/api.ts`. Add the token there.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments with error `23P01`. Turn it into a 409; example in `documentation/06-database-design.md`.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
@@ -198,6 +202,11 @@ _(none yet)_
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-16, `feature/doctor-profiles` (Oumayma's task)
+- Done: API for specialties, cities, the public doctor profile and the doctor's own profile; pages `/doctors/[id]` and `/doctor/profile`; 4 unit tests and 14 e2e tests; docs 03, 09, 11 and 13. PR #3 was merged by Youssef.
+- Stopped at: ready for review. `/doctor/profile` was tested with a simulated login only, because `feature/auth` doesn't exist yet.
+- Next: **Youssef** reviews and merges, then builds `feature/auth` (see Blockers / requests). **Oumayma** starts `feature/availability`.
 
 ### 2026-12-15, `feature/database-schema` (Oumayma's task)
 - Done: Prisma 7 schema (10 tables), first migration with the no-double-booking constraint, `PrismaService`, fake seed data, 16 database tests, ER diagram. The API and Prisma now read the root `.env.local`. README setup steps updated for Neon.

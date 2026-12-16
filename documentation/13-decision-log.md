@@ -15,3 +15,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-15 | Pending requests may overlap | Fits request-and-confirm: the doctor chooses which one to accept |
 | 2026-12-15 | Roles are an enum plus `user_roles`, no `roles` table | Four fixed roles; a table would only add a join |
 | 2026-12-15 | API and Prisma both read the root `.env.local` | `neon init` writes it there; one file instead of two copies |
+| 2026-12-16 | Requests are validated with Zod schemas | Built into NestJS 12 (`StandardSchemaValidationPipe`); the type comes from the schema, so there is no separate DTO class |
+| 2026-12-16 | A new licence number or specialty cancels the verification | The admin approved those exact details |
+| 2026-12-16 | Doctors edit `/doctors/me`, never `/doctors/:id` | The profile comes from the logged-in user, so nobody can edit someone else's |

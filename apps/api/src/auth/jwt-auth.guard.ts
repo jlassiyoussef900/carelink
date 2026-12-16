@@ -12,7 +12,7 @@ import { AUTH_COOKIE } from './constants.js';
 const SESSION_EXPIRED = 'Your session has expired. Please log in again';
 
 /** Web pages send the cookie; the mobile app would send a Bearer header. */
-function extractToken(req: AuthRequest): string | undefined {
+export function extractToken(req: AuthRequest): string | undefined {
   const fromCookie = req.cookies?.[AUTH_COOKIE];
   if (fromCookie) return fromCookie;
   const [scheme, token] = req.headers.authorization?.split(' ') ?? [];
@@ -28,6 +28,8 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<AuthRequest>();
+    // SessionGuard already checked the token and loaded the user.
+    if (req.user) return true;
     const token = extractToken(req);
     if (!token) throw new UnauthorizedException('Not logged in');
 
