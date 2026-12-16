@@ -95,15 +95,18 @@ It replaces the whole profile, so an optional field that is left out is cleared.
 |---|---|---|
 | `GET /appointments/:id` | Its patient or its doctor | The appointment |
 | `PATCH /appointments/:id/status` | Its patient or its doctor | The appointment with its new status |
+| `GET /doctors/me/dashboard?date=2026-12-21` | Doctor | `{ date, appointments, requests }` |
 
 **Body:** `{ "status": "confirmed" }`. Possible values: `confirmed`, `cancelled`, `checked_in`, `in_progress`, `completed`, `no_show`. Refusing a request is `cancelled`.
 
 **Appointment:** `{ id, startsAt, endsAt, status, doctor: { id, firstName, lastName, specialty }, patient: { id, firstName, lastName }, nextStatuses }`.
 `nextStatuses` lists what this user can do right now, so a page only needs to show a button for each of them.
 
+**Dashboard:** `appointments` are those of one day in Tunis (today by default), without requests, cancelled or rescheduled ones. `requests` are all the `pending` ones, whatever their day.
+
 | Error | When |
 |---|---|
-| 400 | Unknown status |
+| 400 | Unknown status or invalid date |
 | 401 | Not logged in |
 | 403 | Not a patient or doctor, or this step belongs to the other person |
 | 404 | Doesn't exist, or belongs to other people |

@@ -37,3 +37,13 @@ Each person documents their own features here.
 | AL-5 | Only one request can be confirmed for the same time. |
 | AL-6 | Only the doctor and the patient of an appointment can see or change it. |
 | AL-7 | When an appointment is confirmed or cancelled, the other person gets a notification. |
+
+## Doctor dashboard
+
+| # | Requirement |
+|---|---|
+| DD-1 | A doctor sees every request still to answer, earliest first, whatever its day. |
+| DD-2 | A doctor sees the appointments of one day, today by default, and can move to other days. |
+| DD-3 | Each appointment only offers the steps that are possible now (see "Appointment lifecycle"). |
+| DD-4 | Refusing, cancelling and "absent" are final, so the doctor is asked to confirm first. |
+| DD-5 | The page updates itself every minute. |

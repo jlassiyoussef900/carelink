@@ -16,16 +16,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge the `feature/availability` PR, then the `feature/appointment-lifecycle` PR**, which is built on it. Run `npm install` after. No migrations.
+1. **Review and merge three PRs in this order: `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`.** Each is built on the one before. Run `npm install` after. No migrations.
 2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
 
 **Oumayma (`oumaymabentaher`):**
-1. Run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6).
-2. Log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
-3. `feature/availability` is finished and waiting for Youssef's review. Fix anything he asks for.
-4. `feature/appointment-lifecycle` is finished too. It can be merged after `feature/availability`.
-5. Next: **`feature/doctor-dashboard`** (day 5): today's appointments, confirm and refuse. Show a button for each of `nextStatuses`.
+1. `feature/availability`, `feature/appointment-lifecycle` and `feature/doctor-dashboard` are finished and waiting for Youssef's review. Fix anything he asks for.
+2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -176,7 +173,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | in review |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
-| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | todo |
+| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
@@ -191,6 +188,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
+- **For `feature/patient-dashboard` (Youssef):** add the patient's list next to `getDoctorDashboard()` in `AppointmentsService`, so it returns the same `Appointment` shape (`apps/web/src/lib/types.ts`). Show a button for each of `nextStatuses`: for a patient that is only `cancelled`.
 - **For `feature/booking` (Youssef):** `AppointmentsModule` exists in `apps/api/src/appointments/`, so add booking there. After creating a `pending` appointment, send the same event so that the doctor is notified: `await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, { appointmentId, status: 'pending', actor: 'patient', doctorUserId, patientUserId })`. Never set a status directly: use `AppointmentsService.changeStatus()`.
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
@@ -211,6 +209,11 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Oumayma, `feature/doctor-dashboard`
+- Done: `GET /doctors/me/dashboard` and the page `/doctor/dashboard` (requests to answer, appointments by day, a button for each possible step), a menu for the doctor pages, and a link to it on `/account`. 2 more e2e tests. Checked in the browser with a real login. Docs 03, 09 and 11.
+- Stopped at: built on `feature/appointment-lifecycle`, so it can only be merged after it. Tested on a local PostgreSQL, **not yet on Neon**.
+- Next: **Youssef** reviews the three open PRs in order. **Both** agree on the link between secretaries and doctors, then **Oumayma** starts `feature/secretary`.
 
 ### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
 - Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
