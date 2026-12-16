@@ -27,3 +27,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Auth bodies use class-validator for now, the doctor routes use Zod | Auth was written before the Zod decision. Both pipes run side by side; to agree whether to move auth to Zod |
 | 2026-12-16 | Free slots are calculated, not stored | They always match the doctor's week and appointments, with nothing to keep in sync |
 | 2026-12-16 | One appointment length for a doctor's whole week | Simple to understand; the database can already store one per period if we need it |
+| 2026-12-16 | Appointment steps are one table, not `if` checks | One place for the rules; pages get their buttons from the same table |
+| 2026-12-16 | One route changes the status, instead of one per action | The state machine already decides what is allowed |
+| 2026-12-16 | Notifications listen to an event | The appointment code doesn't depend on them, and a failed notification doesn't undo the change |

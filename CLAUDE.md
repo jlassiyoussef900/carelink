@@ -16,7 +16,7 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge the `feature/availability` PR.** It has no migration.
+1. **Review and merge the `feature/availability` PR, then the `feature/appointment-lifecycle` PR**, which is built on it. Run `npm install` after. No migrations.
 2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
 
@@ -24,7 +24,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 1. Run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6).
 2. Log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
 3. `feature/availability` is finished and waiting for Youssef's review. Fix anything he asks for.
-4. Next: **`feature/appointment-lifecycle`** (day 4): the status state machine. Agree with Youssef on who creates the appointments module, because `feature/booking` needs it too.
+4. `feature/appointment-lifecycle` is finished too. It can be merged after `feature/availability`.
+5. Next: **`feature/doctor-dashboard`** (day 5): today's appointments, confirm and refuse. Show a button for each of `nextStatuses`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -173,7 +174,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | in review |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
-| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | todo |
+| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | in review |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | todo |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
@@ -190,6 +191,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
+- **For `feature/booking` (Youssef):** `AppointmentsModule` exists in `apps/api/src/appointments/`, so add booking there. After creating a `pending` appointment, send the same event so that the doctor is notified: `await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, { appointmentId, status: 'pending', actor: 'patient', doctorUserId, patientUserId })`. Never set a status directly: use `AppointmentsService.changeStatus()`.
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
@@ -199,6 +201,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Ideas for later (not MVP)
 
+- Rescheduling an appointment (the `rescheduled` status and `rescheduled_from_id` are ready in the database).
 - Days off and holidays for doctors.
 - Access + refresh tokens with revocation (logout everywhere).
 - Password reset and email verification.
@@ -208,6 +211,11 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
+- Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
+- Stopped at: built on `feature/availability`, so it can only be merged after it. Tested on a local PostgreSQL, **not yet on Neon**. No page yet: the buttons come with the dashboards.
+- Next: **Youssef** reviews `feature/availability`, then this one. **Oumayma** starts `feature/doctor-dashboard`.
 
 ### 2026-12-16, Oumayma, `feature/availability`
 - Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.

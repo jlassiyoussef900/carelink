@@ -88,3 +88,23 @@ It replaces the whole profile, so an optional field that is left out is cleared.
 | 401, 403 | Not logged in, or not a doctor |
 | 404 | The doctor has no profile yet, or (for slots) isn't visible to patients |
 | 409 | The same week was being saved elsewhere at that moment |
+
+## Appointments
+
+| Method and path | Who | Answer |
+|---|---|---|
+| `GET /appointments/:id` | Its patient or its doctor | The appointment |
+| `PATCH /appointments/:id/status` | Its patient or its doctor | The appointment with its new status |
+
+**Body:** `{ "status": "confirmed" }`. Possible values: `confirmed`, `cancelled`, `checked_in`, `in_progress`, `completed`, `no_show`. Refusing a request is `cancelled`.
+
+**Appointment:** `{ id, startsAt, endsAt, status, doctor: { id, firstName, lastName, specialty }, patient: { id, firstName, lastName }, nextStatuses }`.
+`nextStatuses` lists what this user can do right now, so a page only needs to show a button for each of them.
+
+| Error | When |
+|---|---|
+| 400 | Unknown status |
+| 401 | Not logged in |
+| 403 | Not a patient or doctor, or this step belongs to the other person |
+| 404 | Doesn't exist, or belongs to other people |
+| 409 | Step not possible from this status or at this time, time already taken, or changed by someone else at that moment |
