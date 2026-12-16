@@ -2,11 +2,14 @@ import { resolve } from 'node:path';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AppointmentsModule } from './appointments/appointments.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReferenceDataModule } from './reference-data/reference-data.module.js';
 
@@ -17,11 +20,14 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
       // Repo root, where `neon init` writes it. Same depth from src/ and dist/.
       envFilePath: resolve(import.meta.dirname, '../../../.env.local'),
     }),
+    EventEmitterModule.forRoot(),
     PrismaModule,
     AuthModule,
     ReferenceDataModule,
     DoctorsModule,
     AvailabilityModule,
+    AppointmentsModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [
