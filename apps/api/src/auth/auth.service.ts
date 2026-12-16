@@ -1,0 +1,85 @@
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  type AuthUser,
+  authUserSelect,
+  normalizeEmail,
+  toAuthUser,
+} from './auth-user.js';
+import type { RegisterDto } from './dto/register.dto.js';
+import { PasswordService } from './password.service.js';
+
+const INVALID_CREDENTIALS = 'Invalid email or password';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwords: PasswordService,
+    private readonly jwt: JwtService,
+  ) {}
+
+  /** Creates the account. A patient also gets an empty patient profile, in the same transaction. */
+  async register(dto: RegisterDto): Promise<AuthUser> {
+    const passwordHash = await this.passwords.hash(dto.password);
+    try {
+      const row = await this.prisma.user.create({
+        data: {
+          email: normalizeEmail(dto.email),
+          passwordHash,
+          firstName: dto.firstName.trim(),
+          lastName: dto.lastName.trim(),
+          phone: dto.phone?.trim() || null,
+          roles: { create: { role: dto.role } },
+          patientProfile: dto.role === 'patient' ? { create: {} } : undefined,
+        },
+        select: authUserSelect,
+      });
+      return toAuthUser(row);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('This email is already registered');
+      }
+      throw error;
+    }
+  }
+
+  /** The user for a correct email and password; the same 401 for every failure. */
+  async validateCredentials(
+    email: string,
+    password: string,
+  ): Promise<AuthUser> {
+    const row = await this.prisma.user.findUnique({
+      where: { email: normalizeEmail(email) },
+      select: { ...authUserSelect, passwordHash: true },
+    });
+    // Checked even when the email is unknown, so the timing doesn't reveal it.
+    const passwordOk = await this.passwords.verify(password, row?.passwordHash);
+    if (!row || !passwordOk || row.status !== 'active') {
+      throw new UnauthorizedException(INVALID_CREDENTIALS);
+    }
+    return toAuthUser(row);
+  }
+
+  /** Reloaded on every request, so a suspension or role change applies at once. */
+  async findActiveUser(id: string): Promise<AuthUser | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { id },
+      select: authUserSelect,
+    });
+    return row && row.status === 'active' ? toAuthUser(row) : null;
+  }
+
+  issueToken(userId: string): Promise<string> {
+    return this.jwt.signAsync({ sub: userId });
+  }
+}
