@@ -517,7 +517,7 @@ export function readFilters(params: RawParams): SearchFilters {
   const cityId = first(params.cityId);
   const page = first(params.page);
   return {
-    q: q.length <= 100 && wordCount <= 5 ? q : "",
+    q: q.length <= 100 && wordCount <= 5 && !q.includes("\0") ? q : "",
     specialtyId: isId(specialtyId) ? specialtyId : "",
     cityId: isId(cityId) ? cityId : "",
     page: isId(page) && Number(page) <= MAX_PAGE ? Number(page) : 1,
