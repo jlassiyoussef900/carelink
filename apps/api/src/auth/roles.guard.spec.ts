@@ -5,9 +5,9 @@ import { RolesGuard } from './roles.guard.js';
 
 class TestController {
   @Roles('doctor', 'secretary')
-  staffOnly() {}
+  staffOnly(this: void) {}
 
-  anyone() {}
+  anyone(this: void) {}
 }
 
 function contextFor(handler: () => void, roles: string[]) {
