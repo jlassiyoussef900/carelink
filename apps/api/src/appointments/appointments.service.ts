@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { startOfTunisDay, tunisDate } from '../availability/tunis-time.js';
 import type { AuthUser } from '../common/current-user.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { isOverlapError } from '../prisma/errors.js';
@@ -13,7 +14,7 @@ import {
   APPOINTMENT_STATUS_CHANGED,
   type AppointmentStatusChanged,
 } from './appointment-events.js';
-import type { ChangeStatus } from './appointments.schemas.js';
+import type { ChangeStatus, DashboardQuery } from './appointments.schemas.js';
 import { type Actor, checkTransition, nextStatuses } from './transitions.js';
 
 const person = { select: { id: true, firstName: true, lastName: true } };
@@ -61,6 +62,31 @@ export class AppointmentsService {
   async getOne(user: AuthUser, id: string) {
     const { row, actor } = await this.findMine(user, id);
     return toView(row, actor);
+  }
+
+  /** A doctor's appointments of one day, and every request still to answer. */
+  async getDoctorDashboard(user: AuthUser, query: DashboardQuery) {
+    const date = query.date ?? tunisDate(new Date());
+    const find = (where: Prisma.AppointmentWhereInput) =>
+      this.prisma.appointment.findMany({
+        where: { ...where, doctor: { userId: user.id } },
+        select: appointmentFields,
+        orderBy: [{ startsAt: 'asc' }, { createdAt: 'asc' }],
+      });
+    const [appointments, requests] = await Promise.all([
+      find({
+        startsAt: { gte: startOfTunisDay(date), lt: startOfTunisDay(date, 1) },
+        status: { notIn: ['pending', 'cancelled', 'rescheduled'] },
+      }),
+      find({ status: 'pending' }),
+    ]);
+    const views = (rows: AppointmentRow[]) =>
+      rows.map((row) => toView(row, 'doctor'));
+    return {
+      date,
+      appointments: views(appointments),
+      requests: views(requests),
+    };
   }
 
   async changeStatus(user: AuthUser, id: string, { status }: ChangeStatus) {

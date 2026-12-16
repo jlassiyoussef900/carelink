@@ -23,6 +23,15 @@ describe('appointment access', () => {
     await api.get(`/appointments/${anyId}`).expect(403);
   });
 
+  it('keeps the dashboard for doctors', async () => {
+    const path = '/doctors/me/dashboard';
+    await (await startApi({})).get(path).expect(401);
+    const patient = await startApi({}, { id: anyId, roles: ['patient'] });
+    await patient.get(path).expect(403);
+    const doctor = await startApi({}, { id: anyId, roles: ['doctor'] });
+    await doctor.get(`${path}?date=tomorrow`).expect(400);
+  });
+
   it.each(['pending', 'rescheduled', 'done'])(
     'rejects the status %s',
     async (status) => {
@@ -186,5 +195,31 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       await expect(
         service.changeStatus(doctorUser, id, { status: 'confirmed' }),
       ).rejects.toThrow('just changed');
+    }));
+
+  it("shows a doctor one day and all open requests, but nobody else's", () =>
+    rolledBack(async (tx) => {
+      const { book, doctorUser, strangerUser } = await setup(tx);
+      // 2030-01-07 in Tunis runs from 23:00 UTC the day before to 23:00 UTC.
+      const first = await book('confirmed', new Date('2030-01-06T23:00:00Z'));
+      const last = await book('completed', new Date('2030-01-07T22:30:00Z'));
+      await book('confirmed', new Date('2030-01-06T22:30:00Z'));
+      await book('confirmed', new Date('2030-01-07T23:00:00Z'));
+      await book('cancelled');
+      const request = await book('pending', new Date('2030-02-01T08:00:00Z'));
+
+      const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
+      const path = '/doctors/me/dashboard?date=2030-01-07';
+      const api = await startApi(tx, doctorUser);
+      const { body } = await api.get(path).expect(200);
+      expect(body.date).toBe('2030-01-07');
+      expect(ids(body.appointments)).toEqual([first.id, last.id]);
+      expect(ids(body.requests)).toEqual([request.id]);
+      expect(body.requests[0].nextStatuses).toEqual(['confirmed', 'cancelled']);
+
+      const other = await startApi(tx, { ...strangerUser, roles: ['doctor'] });
+      await other
+        .get(path)
+        .expect(200, { date: '2030-01-07', appointments: [], requests: [] });
     }));
 });
