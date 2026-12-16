@@ -1,28 +1,6 @@
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import type { NextFunction, Request, Response } from 'express';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-import type { AuthUser } from '../src/common/current-user.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
-import { PrismaService } from '../src/prisma/prisma.service.js';
 import { useRolledBack } from './rolled-back.js';
-
-/** Starts the API on `db`, with `user` logged in the way the auth guard will. */
-async function startApi(db: unknown, user?: AuthUser) {
-  const module = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PrismaService)
-    .useValue(db)
-    .compile();
-  const app: INestApplication<App> = module.createNestApplication();
-  app.use((req: Request, _: Response, next: NextFunction) => {
-    Object.assign(req, { user });
-    next();
-  });
-  await app.init();
-  return request(app.getHttpServer());
-}
+import { startApi } from './start-api.js';
 
 const anyId = '01a27b13-0000-7000-8000-000000000000';
 
