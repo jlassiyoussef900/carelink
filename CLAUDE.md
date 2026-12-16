@@ -16,13 +16,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. Fix the redirect problem in `safeNext()` from Oumayma's review of the `feature/auth` PR, so that she can merge it.
-2. **Review and merge the `feature/availability` PR** after `feature/auth` is merged. It is built on that branch and has no migration.
+1. **Review and merge the `feature/availability` PR.** It has no migration.
+2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
 
 **Oumayma (`oumaymabentaher`):**
-1. **Review and merge the `feature/auth` PR** (`gh pr list`), then run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6). It has no migration.
-2. After the merge, log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
+1. Run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6).
+2. Log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
 3. `feature/availability` is finished and waiting for Youssef's review. Fix anything he asks for.
 4. Next: **`feature/appointment-lifecycle`** (day 4): the status state machine. Agree with Youssef on who creates the appointments module, because `feature/booking` needs it too.
 
@@ -168,7 +168,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 |---|---|---|---|
 | 1 | `main` (initial setup: skeleton, CLAUDE.md, docs) | Youssef | done |
 | 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | done |
-| 2 | `feature/auth` (register, login, JWT, roles) | Youssef | in review |
+| 2 | `feature/auth` (register, login, JWT, roles) | Youssef | done |
 | 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | done |
 | 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | in review |
@@ -210,9 +210,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
 ### 2026-12-16, Oumayma, `feature/availability`
-- Done: reviewed `feature/auth` (one fix requested). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
-- Stopped at: built on `feature/auth`, so it can only be merged after it. Tested on a local PostgreSQL, **not yet on Neon**.
-- Next: **Youssef** fixes and gets `feature/auth` merged, then reviews this one. **Oumayma** runs `npm run test:e2e -w api` on Neon, then starts `feature/appointment-lifecycle`.
+- Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
+- Stopped at: ready for review. Tested on a local PostgreSQL, **not yet on Neon**.
+- Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** runs `npm run test:e2e -w api` on Neon, then starts `feature/appointment-lifecycle`.
 
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
