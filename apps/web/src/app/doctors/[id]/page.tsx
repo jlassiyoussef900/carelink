@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Doctor } from "@/lib/types";
+import { FreeSlots } from "./free-slots";
 
 export const metadata: Metadata = { title: "Profil du médecin | CareLink" };
 
@@ -43,6 +44,8 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
           {doctor.city.name}, gouvernorat de {doctor.city.governorate}
         </div>
       </address>
+
+      <FreeSlots doctorId={doctor.id} />
     </article>
   );
 }

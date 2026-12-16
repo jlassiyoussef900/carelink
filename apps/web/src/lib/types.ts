@@ -45,3 +45,19 @@ export type OwnDoctorProfile = Doctor & {
   licenseNumber: string;
   verificationStatus: 'pending' | 'verified' | 'rejected';
 };
+
+/** A doctor's usual week. */
+export type Schedule = {
+  /** Length of one appointment. */
+  slotMinutes: number;
+  periods: {
+    /** 1 = Monday ... 7 = Sunday. */
+    weekday: number;
+    /** Minutes after midnight in Tunis: 540 = 09:00. */
+    startMinute: number;
+    endMinute: number;
+  }[];
+};
+
+/** A free time slot, as ISO dates. */
+export type Slot = { startsAt: string; endsAt: string };

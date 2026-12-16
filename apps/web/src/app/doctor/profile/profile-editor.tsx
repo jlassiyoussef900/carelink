@@ -152,6 +152,14 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
         </p>
       )}
 
+      {profile && (
+        <p className="mt-4">
+          <Link href="/doctor/availability" className="underline">
+            Modifier mes horaires
+          </Link>
+        </p>
+      )}
+
       <form
         onSubmit={save}
         onChange={() => setSaved(false)}
