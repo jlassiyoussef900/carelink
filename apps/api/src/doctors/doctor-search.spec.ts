@@ -1,0 +1,77 @@
+import {
+  buildSearchWhere,
+  escapeLike,
+  searchDoctorsSchema,
+} from './doctor-search.js';
+
+describe('searchDoctorsSchema', () => {
+  const parse = (input: Record<string, unknown>) =>
+    searchDoctorsSchema.safeParse(input);
+
+  it('accepts no filters and starts at page 1', () => {
+    expect(parse({}).data).toEqual({ q: [], page: 1 });
+  });
+
+  it('treats empty form fields as "no filter"', () => {
+    expect(parse({ q: '', specialtyId: '', cityId: '', page: '' }).data).toEqual(
+      { q: [], page: 1 },
+    );
+  });
+
+  it('splits the name into words and converts the numbers', () => {
+    expect(
+      parse({ q: '  Amira   Trab ', specialtyId: '2', cityId: '7', page: '3' })
+        .data,
+    ).toEqual({ q: ['Amira', 'Trab'], specialtyId: 2, cityId: 7, page: 3 });
+  });
+
+  it.each([
+    ['page=0', { page: '0' }],
+    ['a negative city', { cityId: '-1' }],
+    ['a city that is not a number', { cityId: 'abc' }],
+    ['a decimal specialty', { specialtyId: '1.5' }],
+    ['more than 5 words', { q: 'a b c d e f' }],
+    ['more than 100 characters', { q: 'a'.repeat(101) }],
+    ['an unknown parameter', { sort: 'name' }],
+  ])('refuses %s', (_, input) => {
+    expect(parse(input).success).toBe(false);
+  });
+});
+
+describe('escapeLike', () => {
+  it('makes %, _ and \\ match literally', () => {
+    expect(escapeLike('50%_a\\b')).toBe('50\\%\\_a\\\\b');
+  });
+});
+
+describe('buildSearchWhere', () => {
+  it('always keeps only verified doctors with an active account', () => {
+    expect(buildSearchWhere({ q: [] })).toEqual({
+      verificationStatus: 'verified',
+      user: { status: 'active' },
+      AND: [],
+    });
+  });
+
+  it('needs every word in the first or the last name', () => {
+    const where = buildSearchWhere({ q: ['amira', '50%'] });
+    const nameIs = (word: string) => ({
+      user: {
+        OR: [
+          { firstName: { contains: word, mode: 'insensitive' } },
+          { lastName: { contains: word, mode: 'insensitive' } },
+        ],
+      },
+    });
+    expect(where.AND).toEqual([nameIs('amira'), nameIs('50\\%')]);
+  });
+
+  it('adds the specialty and the city only when given', () => {
+    expect(buildSearchWhere({ q: [], specialtyId: 2, cityId: 7 })).toMatchObject(
+      { specialtyId: 2, cityId: 7 },
+    );
+    const where = buildSearchWhere({ q: [] });
+    expect(where).not.toHaveProperty('specialtyId');
+    expect(where).not.toHaveProperty('cityId');
+  });
+});
