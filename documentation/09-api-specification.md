@@ -187,3 +187,19 @@ Adding answers 404 when no active secretary account has this email, or when the 
 |---|---|---|---|
 | `GET /notifications` | Logged in | none | `{ unread, notifications }`, the latest 50, newest first |
 | `POST /notifications/read` | Logged in | `{ ids }`, 1 to 100 | 204. Ids of other people's notifications are ignored |
+
+## Admin
+
+Every route is for admins only: 401 without login, 403 for any other role. Every change writes one row to `audit_logs` (`actor_id`, `action`, `resource_type`, `resource_id`) in the same transaction. Setting the status something already has changes nothing: no notification, no audit row.
+
+| Method and path | Body or query | Success |
+|---|---|---|
+| `GET /admin/doctors` | `?status=pending` (default), `verified` or `rejected` | `[{ id, licenseNumber, verificationStatus, createdAt, specialty, city, user: { id, email, firstName, lastName, status } }]`, oldest first |
+| `PATCH /admin/doctors/:id/verification` | `{ status: "verified" \| "rejected" }` | The doctor, same shape. Notifies them (`doctor_verified` / `doctor_rejected`). 404 for an unknown id |
+| `GET /admin/users` | `?q=&role=&page=` | `{ items: [{ id, email, firstName, lastName, status, createdAt, roles }], total, page, pageSize }`, 20 per page, newest first. Every word of `q` must be in the first name, last name or email |
+| `PATCH /admin/users/:id/status` | `{ status: "active" \| "suspended" }` | The user. 403 when an admin suspends themselves, 404 for an unknown id |
+| `POST /admin/secretaries` | `{ firstName, lastName, email, password }` (password 8 to 72) | 201 + the user. 409 if the email is taken |
+| `POST /admin/specialties` | `{ name, nameAr? }` | 201 + the specialty. 409 for a duplicate name |
+| `POST /admin/cities` | `{ name, governorate, nameAr? }` | 201 + the city. 409 for a duplicate name in the same governorate |
+
+Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.reactivated`, `secretary.created`, `specialty.created`, `city.created`.

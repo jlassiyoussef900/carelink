@@ -37,9 +37,11 @@ flowchart TD
         appointments[appointments]
         notifications[notifications]
         secretaries[secretaries]
+        admin[admin]
     end
     appointments -->|guards| auth
     notifications -->|guards| auth
+    admin -->|passwords| auth
     appointments -->|free slots| availability
     appointments -.->|event| notifications
     features --> prisma[prisma]
@@ -55,6 +57,7 @@ flowchart TD
 | `appointments` | Booking, appointment statuses, and the day, requests and waiting list for doctors and secretaries |
 | `notifications` | Saves a notification when an appointment changes, and lists them |
 | `secretaries` | Which secretary works for which doctor |
+| `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `prisma` | The one connection to the database |
 
 ### Layers

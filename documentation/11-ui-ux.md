@@ -88,3 +88,14 @@ States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix e
 | Notifications | `/notifications` | Loading, empty, unread, all read, service down (with retry) |
 
 The front desk and the doctor dashboard are the same component (`appointments-board.tsx`). Only the buttons differ, and the API decides which ones each person gets.
+
+## Admin
+
+`/admin` (admins only, French, the look of `doctor-theme.ts`), linked as "Administration" in the header and on `/account`. Four sections:
+
+- **Médecins**: three tabs (à vérifier, vérifiés, refusés). Each doctor shows specialty, city, email, licence number and sign-up date, with "Vérifier" and "Refuser" (or "Retirer la vérification"). Refusing asks first. The doctor leaves the list once decided.
+- **Utilisateurs**: search by name or email, a role filter, 20 per page with "Précédent" / "Suivant". "Suspendre" (asks first) or "Réactiver"; no button on your own account.
+- **Créer un compte secrétaire**: name, email and a starting password; the success message says what to give the secretary.
+- **Spécialités et villes**: two add forms.
+
+States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun utilisateur ne correspond."), load failed (with "Réessayer"), success (`role="status"`, always on the page so it's announced) and error (`role="alert"`, the API's French message for 403 and 409). Each list is a new component for each tab, search or page, so an old list is never shown with the new buttons.

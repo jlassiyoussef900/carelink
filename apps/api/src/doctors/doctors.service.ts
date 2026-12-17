@@ -56,7 +56,7 @@ export class DoctorsService {
   /** Verified, active doctors matching the filters, PAGE_SIZE per page. */
   async searchDoctors(query: SearchDoctorsQuery) {
     const where = buildSearchWhere(query);
-    const [total, profiles] = await this.prisma.$transaction([
+    const [total, profiles] = await Promise.all([
       this.prisma.doctorProfile.count({ where }),
       this.prisma.doctorProfile.findMany({
         where,

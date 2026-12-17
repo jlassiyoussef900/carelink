@@ -48,6 +48,13 @@ function AccountView() {
           </Link>
         </p>
       )}
+      {user.roles.includes('admin') && (
+        <p className="mb-6">
+          <Link href="/admin" className="font-medium underline">
+            Open the administration
+          </Link>
+        </p>
+      )}
       <p className="mb-6">
         <Link href="/notifications" className="font-medium underline">
           My notifications

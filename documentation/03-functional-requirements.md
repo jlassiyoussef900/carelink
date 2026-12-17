@@ -90,3 +90,14 @@ Each person documents their own features here.
 | SE-3 | A secretary only sees the appointments of doctors who added them. Once removed, they see nothing more. |
 | SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
 | SE-5 | Everyone can read their own notifications and mark them as read. |
+
+## Admin
+
+| # | Requirement |
+|---|---|
+| AD-1 | An admin sees the doctors waiting for verification, oldest first, with their licence number, and verifies or refuses each one. The doctor gets a notification. A verification can be withdrawn later. |
+| AD-2 | Only verified doctors with an active account appear in the search and can be booked. |
+| AD-3 | An admin finds users by name or email and role, and suspends or reactivates them. A suspended user can't log in, and their open session stops at the next request. An admin can't suspend themselves. |
+| AD-4 | An admin creates secretary accounts (nobody can sign up as one). |
+| AD-5 | An admin adds specialties and cities. They can't be renamed or deleted, because doctors use them. |
+| AD-6 | Every admin change is written to the audit log, in the same transaction as the change. |
