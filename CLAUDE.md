@@ -16,17 +16,18 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `fix/patient-dashboard` fixes the two remarks of the #16 review (warning when the list can't be reloaded, header on phones). Waiting for Oumayma's review.
-2. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
-3. Next: **`feature/admin`** (day 6): verify doctors, manage users.
-4. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+1. `fix/patient-dashboard` (#17) was approved and merged on 2026-12-17.
+2. **Review and merge `fix/appointment-rules` (#18).** It fixes your note on #11 and the two points of your #8 review. It changes `book()`. No migration.
+3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
+4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
+5. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. **Review and merge `fix/patient-dashboard`** (your two remarks of #16).
-2. `feature/secretary` (#11) was approved and merged on 2026-12-17; the migration and the demo data are on Neon. One note in the review for day 7: a secretary who is also the patient of an appointment is seen as `secretary` on it, so they could confirm their own request. #13 and #14 wait for the decision below.
-3. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. #13 and #14 are finished too, and wait for the decision below.
+2. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+3. Test `main` in the browser on your own computer.
 4. Try the prescription scan with a real AI key, with made-up prescriptions.
-5. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
+5. Next: a first draft of `documentation/report.md`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -218,6 +219,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17 (late evening), Oumayma, `fix/appointment-rules`
+- Done: reviewed and merged PR #17. Then: (1) a secretary who is also the patient of an appointment is now the patient on it, so they can't confirm or check in their own request (note of the #11 review); (2) a booking locks the doctor's row (shared) and checks the time again, so a confirmation in the same instant can't leave an open request; (3) a test that confirms two requests at the same moment on a real database. `TAKEN_STATUSES` is now one list. Docs 03, 08 and 13. No migration.
+- Checked: 83 unit and 139 e2e tests on a local database. Without the confirmation lock, the new test fails 2 times out of 3.
+- Stopped at: PR #18 open, waiting for Youssef's review. Not run on Neon yet.
+- Next: **Youssef** reviews. **Both** decide #13 and #14. **Oumayma** starts the report.
 
 ### 2026-12-17 (late evening), Youssef, `fix/patient-dashboard`
 - Done: reviewed #11 (secretary): approved with one note for day 7, merged, `npm run db:deploy` and `npm run db:seed` on Neon; after that, build, 83 unit tests and all 136 e2e tests pass on Neon. Then fixed the two remarks of Oumayma's #16 review: a warning with "Réessayer" when the list can't be reloaded (and the 409 message no longer says the list is up to date), and the header rows wrap on phones (same classes as #13). Doc 11.
