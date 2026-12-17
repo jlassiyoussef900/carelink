@@ -7,13 +7,17 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { AuthUser } from '../common/current-user.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { AvailabilityService } from '../availability/availability.service.js';
+import { tunisDate } from '../availability/tunis-time.js';
 import { isOverlapError } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { inTransaction } from '../prisma/transaction.js';
 import {
   APPOINTMENT_STATUS_CHANGED,
   type AppointmentStatusChanged,
 } from './appointment-events.js';
 import type { ChangeStatus } from './appointments.schemas.js';
+import { ACTIVE_STATUSES, type BookAppointment, findSlot } from './booking.js';
 import { type Actor, checkTransition, nextStatuses } from './transitions.js';
 
 const person = { select: { id: true, firstName: true, lastName: true } };
@@ -56,11 +60,77 @@ export class AppointmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
+    private readonly availability: AvailabilityService,
   ) {}
 
   async getOne(user: AuthUser, id: string) {
     const { row, actor } = await this.findMine(user, id);
     return toView(row, actor);
+  }
+
+  /**
+   * A patient requests a free slot. The appointment starts `pending`; the
+   * doctor confirms it with `changeStatus()`.
+   */
+  async book(user: AuthUser, { doctorId, startsAt }: BookAppointment) {
+    const patient = await this.prisma.patientProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    if (!patient) {
+      throw new ForbiddenException(
+        'Seuls les patients peuvent prendre rendez-vous',
+      );
+    }
+
+    const slots = await this.availability
+      .getFreeSlots(doctorId, { from: tunisDate(startsAt), days: 1 })
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) {
+          throw new NotFoundException('Médecin introuvable');
+        }
+        throw error;
+      });
+    const slot = findSlot(slots, startsAt);
+    if (!slot) throw new ConflictException('Ce créneau n’est plus disponible');
+
+    const row = await inTransaction(this.prisma, async (tx) => {
+      // A second request of the same patient waits here until this one is
+      // saved, then sees it below: no double booking from a double click.
+      await tx.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${patient.id}::uuid FOR UPDATE`;
+      const busy = await tx.appointment.findFirst({
+        where: {
+          patientId: patient.id,
+          status: { in: [...ACTIVE_STATUSES] },
+          startsAt: { lt: slot.endsAt },
+          endsAt: { gt: slot.startsAt },
+        },
+        select: { id: true },
+      });
+      if (busy) {
+        throw new ConflictException(
+          'Vous avez déjà un rendez-vous à cette heure',
+        );
+      }
+      return tx.appointment.create({
+        data: {
+          doctorId,
+          patientId: patient.id,
+          startsAt: slot.startsAt,
+          endsAt: slot.endsAt,
+        },
+        select: appointmentFields,
+      });
+    });
+
+    await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+      appointmentId: row.id,
+      status: 'pending',
+      actor: 'patient',
+      doctorUserId: row.doctor.user.id,
+      patientUserId: row.patient.user.id,
+    } satisfies AppointmentStatusChanged);
+    return toView(row, 'patient');
   }
 
   async changeStatus(user: AuthUser, id: string, { status }: ChangeStatus) {
