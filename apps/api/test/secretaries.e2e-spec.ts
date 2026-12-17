@@ -240,6 +240,31 @@ describe.skipIf(!process.env.DATABASE_URL)('secretaries', () => {
       expect(ids(other.body.waiting)).toEqual([second.id, first.id]);
     }));
 
+  it('gives nothing to someone who is linked but no longer a secretary', () =>
+    rolledBack(async (tx) => {
+      const { doctor, patient, secretary, as, book, link } = await setup(tx);
+      await link();
+      const { id } = await book('confirmed');
+      await tx.userRole.deleteMany({ where: { userId: secretary.id } });
+      await tx.userRole.create({
+        data: { userId: secretary.id, role: 'patient' },
+      });
+
+      const former = await as(secretary.id, 'patient');
+      await former.get('/secretary/doctors').expect(403);
+      await former.get(`/appointments/${id}`).expect(404);
+      await (
+        await as(patient.userId, 'patient')
+      )
+        .patch(`/appointments/${id}/status`)
+        .send({ status: 'cancelled' })
+        .expect(200);
+      const told = await tx.notification.findMany({
+        where: { appointmentId: id },
+      });
+      expect(told.map((n) => n.userId)).toEqual([doctor.userId]);
+    }));
+
   it('tells the doctor and the secretary when a patient cancels', () =>
     rolledBack(async (tx) => {
       const { doctor, patient, secretary, as, book, link } = await setup(tx);

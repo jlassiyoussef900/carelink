@@ -68,10 +68,16 @@ export class AppointmentNotifications {
     });
   }
 
-  /** The doctor and their secretaries. */
+  /** The doctor, and the people who still work as their secretary. */
   private async clinic(doctorUserId: string) {
     const links = await this.prisma.doctorSecretary.findMany({
-      where: { doctor: { userId: doctorUserId } },
+      where: {
+        doctor: { userId: doctorUserId },
+        secretary: {
+          status: 'active',
+          roles: { some: { role: 'secretary' } },
+        },
+      },
       select: { secretaryId: true },
     });
     return [doctorUserId, ...links.map((link) => link.secretaryId)];

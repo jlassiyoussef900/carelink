@@ -16,16 +16,15 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Answer first: is the secretary link OK?** The doctor adds a secretary by email, and one secretary can work for several doctors (PR #11, migration `20261217120000_secretaries_and_waiting_list`).
-2. `feature/booking` (#15) was approved and merged on 2026-12-17. The two small remarks of the review are fixed in #10.
-3. **Review and merge in this order: `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11), `feature/medicines` (#13).** Each PR is built on the one before. #8 includes closing the other requests for a slot, as you proposed. Run `npm install` after. #11 and #13 have a migration: after merging each, run `npm run db:deploy`, then `npm run db:seed`.
-4. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
-5. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
+1. #8, #9, #10 and #15 were approved and merged on 2026-12-17.
+2. In progress: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
+3. **Then review and merge in this order: `feature/secretary` (#11), `feature/medicines` (#13).** Run `npm install` after. #11 and #13 have a migration: after merging each, run `npm run db:deploy`, then `npm run db:seed`.
+4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11), `feature/medicines` (#13) are finished and waiting for Youssef's review. Fix anything he asks for.
+1. `feature/secretary` (#11), `feature/medicines` (#13) are finished and waiting for Youssef's review. Fix anything he asks for.
 2. **Don't run `npm run db:deploy` on the `feature/secretary` or `feature/medicines` branch before #11 is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
-3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`.
+3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -176,16 +175,16 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | done |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | done |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
-| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
-| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
-| 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | in review |
+| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | in progress |
+| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
+| 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | in review |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
-| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
+| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | todo |
 
 ## Documentation and report
@@ -203,7 +202,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
 - **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
 - **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
-- **To agree in `feature/secretary`:** how a secretary is linked to doctors. Proposed and built in the PR: table `doctor_secretaries`, filled by the doctor at `/doctor/secretaries`.
+- ~~How a secretary is linked to doctors~~ **agreed on 2026-12-17 (PR #11):** table `doctor_secretaries`, filled by the doctor at `/doctor/secretaries`.
 - **For `feature/admin` (Youssef):** let the admin create secretary accounts. Nobody can register as one, so today only the demo account exists.
 - **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
@@ -245,6 +244,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Stopped at: draft PR. **The migration is not applied to Neon**, because Youssef hasn't agreed to the link yet. Built on `feature/doctor-pages-design`.
 - Next: **Youssef** answers and reviews. After the merge: `npm run db:deploy`, then `npm run db:seed`.
 - Later (evening): booking and the closing of other requests merged in. A secretary who confirms a request also closes the others. 83 unit and 129 e2e tests pass on a local database.
+- Later (evening): Youssef agreed to the link. Someone who is linked but no longer a secretary gets no more notifications, with a test. `main` merged in (#8, #9, #10). PR ready for review.
 
 ### 2026-12-17, Oumayma, `feature/doctor-pages-design`
 - Done: new look for `/doctors/[id]`, `/doctor/dashboard`, `/doctor/availability` and `/doctor/profile`, shared in `doctor-theme.ts`. Accessibility fixes: changes are announced, the keyboard keeps its place, no sideways scrolling at 320 px, stronger borders and focus. Checked with axe-core and the keyboard. Doc 11. No API change, no migration.
