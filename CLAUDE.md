@@ -228,6 +228,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-16, Oumayma, `feature/availability`
 - Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
 - Stopped at: ready for review. All e2e tests pass on Neon.
+- After Youssef's review (2026-12-17): slot dates no longer depend on the browser, a week can end at midnight, two saves at once can't mix two weeks, unknown slot parameters are refused. 42 unit and 66 e2e tests pass on a local database.
 - Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** starts `feature/appointment-lifecycle`.
 
 ### 2026-12-16, Youssef, `feature/auth`

@@ -39,6 +39,10 @@ describe('availability access', () => {
       'a period shorter than one appointment',
       { slotMinutes: 90, periods: [morning] },
     ],
+    [
+      'a period that ends after midnight',
+      { slotMinutes: 30, periods: [{ ...morning, endMinute: 1441 }] },
+    ],
     ['weekday 8', { slotMinutes: 30, periods: [{ ...morning, weekday: 8 }] }],
     ["another doctor's id", { slotMinutes: 30, periods: [], doctorId: anyId }],
   ])('rejects %s', async (_, body) => {
@@ -46,13 +50,16 @@ describe('availability access', () => {
     await api.put(path).send(body).expect(400);
   });
 
-  it.each(['from=07/01/2030', 'from=2030-02-30', 'days=0', 'days=400'])(
-    'rejects slots with %s',
-    async (query) => {
-      const api = await startApi({});
-      await api.get(`/doctors/${anyId}/slots?${query}`).expect(400);
-    },
-  );
+  it.each([
+    'from=07/01/2030',
+    'from=2030-02-30',
+    'days=0',
+    'days=400',
+    'day=7',
+  ])('rejects slots with %s', async (query) => {
+    const api = await startApi({});
+    await api.get(`/doctors/${anyId}/slots?${query}`).expect(400);
+  });
 });
 
 describe.skipIf(!process.env.DATABASE_URL)('availability', () => {
@@ -111,7 +118,9 @@ describe.skipIf(!process.env.DATABASE_URL)('availability', () => {
         periods: [morning, { ...morning, weekday: 3 }],
       };
       await api.put(path).send(first).expect(200, first);
-      const second = { slotMinutes: 30, periods: [morning] };
+      // Until midnight.
+      const evening = { weekday: 1, startMinute: 1200, endMinute: 1440 };
+      const second = { slotMinutes: 30, periods: [morning, evening] };
       await api.put(path).send(second).expect(200, second);
       await api.get(path).expect(200, second);
     }));
