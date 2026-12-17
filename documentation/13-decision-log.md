@@ -36,3 +36,9 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | One route changes the status, instead of one per action | The state machine already decides what is allowed |
 | 2026-12-16 | Notifications listen to an event | The appointment code doesn't depend on them, and a failed notification doesn't undo the change |
 | 2026-12-17 | Saving a week locks the doctor's row | Two saves at the same moment kept both weeks. Now the second waits and replaces the first |
+| 2026-12-17 | Booking is built on Oumayma's `appointments` module, from her lifecycle branch | One module and one state machine for appointments; she asked for it |
+| 2026-12-17 | Booking creates a `pending` request that the doctor confirms | Request-and-confirm, as the schema and the lifecycle already assume |
+| 2026-12-17 | A patient can't hold two active appointments at the same time, with any doctor | Stops double clicks and impossible schedules |
+| 2026-12-17 | That rule is enforced by locking the patient's row, not by a new constraint | No migration while Oumayma has one open; only one patient's requests wait |
+| 2026-12-17 | Booking messages in French | The page shows them as they are; the doctor pages are in French |
+| 2026-12-17 | Booking calls `$transaction` directly, no helper | In Prisma 7 a transaction inside the e2e tests' transaction becomes a savepoint, so the same code runs in both |
