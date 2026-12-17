@@ -43,3 +43,13 @@ The public doctor profile and the three doctor pages share one file, `apps/web/s
 Checked with axe-core at 1280, 390 and 320 px, in light and dark mode, and with the keyboard. Not checked with a real screen reader.
 
 Still to do on the shared pages: page language set to French, a "skip to content" link, errors announced on sign-up, and darker borders on login and sign-up fields.
+
+## Secretary and notifications
+
+| Screen | Path | States |
+|---|---|---|
+| Front desk (secretary) | `/secretary` | Loading, no doctor yet, one doctor, several doctors (list to choose from), then the same states as the doctor dashboard |
+| My secretaries (doctor) | `/doctor/secretaries` | Loading, empty, added, removed, unknown email, service down (with retry) |
+| Notifications | `/notifications` | Loading, empty, unread, all read, service down (with retry) |
+
+The front desk and the doctor dashboard are the same component (`appointments-board.tsx`). Only the buttons differ, and the API decides which ones each person gets.

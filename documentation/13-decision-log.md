@@ -30,3 +30,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Appointment steps are one table, not `if` checks | One place for the rules; pages get their buttons from the same table |
 | 2026-12-16 | One route changes the status, instead of one per action | The state machine already decides what is allowed |
 | 2026-12-16 | Notifications listen to an event | The appointment code doesn't depend on them, and a failed notification doesn't undo the change |
+| 2026-12-17 | **Proposed, waiting for Youssef:** the doctor adds secretaries by email, and a secretary can work for several doctors | The doctor decides who sees their patients, and real secretaries often serve a shared clinic |
+| 2026-12-17 | A secretary can confirm, cancel and check in, but not start or complete a consultation | The front desk is their job, the consultation is the doctor's |
+| 2026-12-17 | The waiting list follows arrival, not appointment time | It shows who is really there, and the doctor still chooses whom to call |

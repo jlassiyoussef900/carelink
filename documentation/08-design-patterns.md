@@ -23,17 +23,19 @@ The architecture around them is in [07-system-architecture.md](07-system-archite
 ```mermaid
 stateDiagram-v2
     [*] --> pending: patient books
-    pending --> confirmed: doctor, before the start
-    pending --> cancelled: patient or doctor
-    confirmed --> cancelled: patient or doctor, before the start
-    confirmed --> checked_in: doctor, same day
-    confirmed --> no_show: doctor, after the start
+    pending --> confirmed: clinic, before the start
+    pending --> cancelled: patient or clinic
+    confirmed --> cancelled: patient or clinic, before the start
+    confirmed --> checked_in: clinic, same day
+    confirmed --> no_show: clinic, after the start
     checked_in --> in_progress: doctor
     in_progress --> completed: doctor
     completed --> [*]
     cancelled --> [*]
     no_show --> [*]
 ```
+
+"Clinic" is the doctor or their secretary.
 
 `rescheduled` exists in the database, but no step leads to it yet: it needs booking first.
 

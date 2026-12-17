@@ -6,7 +6,7 @@ CareLink is a web app, an API and a database. This page describes what is built 
 
 ```mermaid
 flowchart LR
-    user([Patient or doctor]) --> browser[Browser]
+    user([Patient, doctor or secretary]) --> browser[Browser]
     browser -->|pages| web["Web app<br/>Next.js, port 3000"]
     browser -->|"JSON + login cookie"| api["API<br/>NestJS, port 4000"]
     web -->|public doctor page| api
@@ -36,8 +36,10 @@ flowchart TD
         availability[availability]
         appointments[appointments]
         notifications[notifications]
+        secretaries[secretaries]
     end
     appointments -->|guards| auth
+    notifications -->|guards| auth
     appointments -.->|event| notifications
     features --> prisma[prisma]
     prisma --> db[(PostgreSQL)]
@@ -49,8 +51,9 @@ flowchart TD
 | `reference-data` | Lists of specialties and cities |
 | `doctors` | Doctor profiles, public and private |
 | `availability` | Weekly schedule and free slots |
-| `appointments` | Appointment statuses and the doctor dashboard |
-| `notifications` | Saves a notification when an appointment changes |
+| `appointments` | Appointment statuses, and the day, requests and waiting list for doctors and secretaries |
+| `notifications` | Saves a notification when an appointment changes, and lists them |
+| `secretaries` | Which secretary works for which doctor |
 | `prisma` | The one connection to the database |
 
 ### Layers
@@ -100,7 +103,7 @@ Important rules are checked more than once, each time for a different reason.
 | Place | Why | Example |
 |---|---|---|
 | Web page | Quick, clear message | "La fin doit être après le début" |
-| API | The real protection: a page can be bypassed | Only the appointment's doctor can confirm it |
+| API | The real protection: a page can be bypassed | Only the appointment's doctor or their secretary can confirm it |
 | Database | Still true if two requests arrive together, or if the API has a bug | No two accepted appointments at the same time |
 
 ## Time

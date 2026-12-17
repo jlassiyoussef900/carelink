@@ -16,13 +16,15 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge five PRs in this order: `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`, `docs/architecture`, `feature/doctor-pages-design`.** Each is built on the one before. Run `npm install` after. No migrations.
-2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
-3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
+1. **Answer first: is the secretary link OK?** The doctor adds a secretary by email, and one secretary can work for several doctors (PR `feature/secretary`, migration `20261217120000_secretaries_and_waiting_list`).
+2. **Review and merge six PRs in this order: `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`, `docs/architecture`, `feature/doctor-pages-design`, `feature/secretary`.** Each is built on the one before. Run `npm install` after. Only the last one has a migration: after merging it, run `npm run db:deploy`.
+3. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
+4. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`, `docs/architecture` and `feature/doctor-pages-design` are finished and waiting for Youssef's review. Fix anything he asks for.
-2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
+1. `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`, `docs/architecture`, `feature/doctor-pages-design` and `feature/secretary` are finished and waiting for Youssef's review. Fix anything he asks for.
+2. **Don't run `npm run db:deploy` on the `feature/secretary` branch before Youssef agrees.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -176,7 +178,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | in review |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
-| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | todo |
+| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | in review |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
@@ -198,7 +200,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/booking`:** import `AvailabilityModule` and use `AvailabilityService.getFreeSlots(doctorId, { from, days: 1 })` to check that the requested time is a real free slot. On the web, turn the times in `apps/web/src/app/doctors/[id]/free-slots.tsx` into buttons.
 - **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
 - **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
-- **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
+- **To agree in `feature/secretary`:** how a secretary is linked to doctors. Proposed and built in the PR: table `doctor_secretaries`, filled by the doctor at `/doctor/secretaries`.
+- **For `feature/admin` (Youssef):** let the admin create secretary accounts. Nobody can register as one, so today only the demo account exists.
+- **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
 
 ## Ideas for later (not MVP)
 
@@ -212,6 +216,11 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Oumayma, `feature/secretary`
+- Done: link between doctors and secretaries, `/doctor/secretaries`, front desk `/secretary` with check-in and waiting list (also on the doctor dashboard), `/notifications`, two links on `/account`. Patient requests and cancellations are now sent to the secretaries too. 1 more unit test and 11 more e2e tests, all passing on a local database. Checked in the browser as secretary, doctor and patient. Docs 03, 06 to 09, 11 and 13.
+- Stopped at: draft PR. **The migration is not applied to Neon**, because Youssef hasn't agreed to the link yet. Built on `feature/doctor-pages-design`.
+- Next: **Youssef** answers and reviews. After the merge: `npm run db:deploy`, then `npm run db:seed`.
 
 ### 2026-12-17, Oumayma, `feature/doctor-pages-design`
 - Done: new look for `/doctors/[id]`, `/doctor/dashboard`, `/doctor/availability` and `/doctor/profile`, shared in `doctor-theme.ts`. Accessibility fixes: changes are announced, the keyboard keeps its place, no sideways scrolling at 320 px, stronger borders and focus. Checked with axe-core and the keyboard. Doc 11. No API change, no migration.
