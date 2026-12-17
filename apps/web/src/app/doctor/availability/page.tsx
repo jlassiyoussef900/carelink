@@ -15,6 +15,7 @@ export default function AvailabilityPage() {
           <p className="mt-3 text-slate-700">
             Indiquez votre semaine habituelle. Les patients verront les créneaux
             libres pendant ces heures. Les rendez-vous déjà pris ne changent pas.
+            Pour finir à minuit, écrivez 00:00 comme heure de fin.
           </p>
           <ScheduleEditor />
         </div>
