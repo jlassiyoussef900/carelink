@@ -25,8 +25,14 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Global `SessionGuard` that sets `request.user` but never refuses | Lets the doctor profile routes use `@CurrentUser('doctor')` with no extra guard, while public routes stay public |
 | 2026-12-16 | Keep argon2's default cost even though login takes ~0.25–1 s | Security over speed; lowering it would only affect new passwords anyway |
 | 2026-12-16 | Auth bodies use class-validator for now, the doctor routes use Zod | Auth was written before the Zod decision. Both pipes run side by side; to agree whether to move auth to Zod |
+| 2026-12-16 | Doctor search page in French | Same language as the profile pages it links to; specialty names are French |
+| 2026-12-16 | Search by city, the dropdown grouped by governorate | Matches the MVP wording; the grouping shows the governorate without a second filter |
+| 2026-12-16 | Every word must be in the first or last name; accents not ignored | No schema change; accent-insensitive search would need the `unaccent` extension |
+| 2026-12-16 | Search page rendered on the server, filters in the URL | Shareable links, back button, works without JavaScript |
+| 2026-12-16 | We escape `%` and `_` before Prisma's `contains` | Prisma 7 passes them to LIKE as wildcards (checked); otherwise `%` would list everyone |
 | 2026-12-16 | Free slots are calculated, not stored | They always match the doctor's week and appointments, with nothing to keep in sync |
 | 2026-12-16 | One appointment length for a doctor's whole week | Simple to understand; the database can already store one per period if we need it |
 | 2026-12-16 | Appointment steps are one table, not `if` checks | One place for the rules; pages get their buttons from the same table |
 | 2026-12-16 | One route changes the status, instead of one per action | The state machine already decides what is allowed |
 | 2026-12-16 | Notifications listen to an event | The appointment code doesn't depend on them, and a failed notification doesn't undo the change |
+| 2026-12-17 | Saving a week locks the doctor's row | Two saves at the same moment kept both weeks. Now the second waits and replaces the first |
