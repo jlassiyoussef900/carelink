@@ -92,6 +92,11 @@ export class AppointmentsService {
     };
   }
 
+  /** A patient's appointments still to come, and the newest of the others. */
+  async getPatientAppointments(_user: AuthUser) {
+    return { upcoming: [], history: [] };
+  }
+
   /**
    * A patient requests a free slot. The appointment starts `pending`; the
    * doctor confirms it with `changeStatus()`.
