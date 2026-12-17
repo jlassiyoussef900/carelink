@@ -7,6 +7,14 @@ import type { Actor } from './transitions.js';
  */
 export const APPOINTMENT_STATUS_CHANGED = 'appointment.status_changed';
 
+/**
+ * `requested`: a patient asks to move (or replaces a request). `done`: the
+ * clinic moved it. `accepted`, `refused`, `withdrawn`: what became of a
+ * move request.
+ */
+export type AppointmentMove =
+  'requested' | 'done' | 'accepted' | 'refused' | 'withdrawn';
+
 export interface AppointmentStatusChanged {
   appointmentId: string;
   status: AppointmentStatus;
@@ -14,6 +22,8 @@ export interface AppointmentStatusChanged {
   actor: Actor;
   /** The request was closed because another patient got this time. */
   slotTaken?: boolean;
+  /** Set when this is about moving an appointment. */
+  move?: AppointmentMove;
   doctorUserId: string;
   patientUserId: string;
 }
