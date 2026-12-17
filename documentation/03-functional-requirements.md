@@ -25,3 +25,14 @@ Each person documents their own features here.
 | DS-4 | Results are sorted by last name, 20 per page, and show the public profile fields only (DP-6). |
 | DS-5 | The filters are in the page address, so a search can be shared, bookmarked and reached with the back button. |
 | DS-6 | A wrong value in the address (for example `page=abc`) is ignored instead of showing an error. A name search that is too long is shortened to 5 words and 100 characters. |
+
+## Availability
+
+| # | Requirement |
+|---|---|
+| AV-1 | A doctor sets a usual week: one or more working periods per day, and the length of an appointment. |
+| AV-2 | Periods on the same day can't overlap, and each must fit at least one appointment. |
+| AV-3 | Anyone can see the free slots of a verified doctor, up to 31 days at a time. |
+| AV-4 | A slot is free when it is in the future and touches no accepted appointment. A pending request doesn't take the slot. |
+| AV-5 | Changing the week doesn't change or cancel appointments that are already booked. |
+| AV-6 | Times are always shown in Tunis time, wherever the visitor is. |

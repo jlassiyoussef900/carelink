@@ -30,3 +30,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Every word must be in the first or last name; accents not ignored | No schema change; accent-insensitive search would need the `unaccent` extension |
 | 2026-12-16 | Search page rendered on the server, filters in the URL | Shareable links, back button, works without JavaScript |
 | 2026-12-16 | We escape `%` and `_` before Prisma's `contains` | Prisma 7 passes them to LIKE as wildcards (checked); otherwise `%` would list everyone |
+| 2026-12-16 | Free slots are calculated, not stored | They always match the doctor's week and appointments, with nothing to keep in sync |
+| 2026-12-16 | One appointment length for a doctor's whole week | Simple to understand; the database can already store one per period if we need it |
+| 2026-12-17 | Saving a week locks the doctor's row | Two saves at the same moment kept both weeks. Now the second waits and replaces the first |

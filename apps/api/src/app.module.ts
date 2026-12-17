@@ -5,6 +5,7 @@ import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ReferenceDataModule } from './reference-data/reference-data.module.js';
@@ -20,6 +21,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     AuthModule,
     ReferenceDataModule,
     DoctorsModule,
+    AvailabilityModule,
   ],
   controllers: [AppController],
   providers: [

@@ -135,8 +135,12 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 **For the booking and lifecycle features:** don't check first and then write, because two requests can both pass the check. Write, then turn this error into a `409 Conflict`:
 
 ```ts
-error.code === 'P2039' &&
-  error.meta.driverAdapterError.cause.code === '23P01'; // exclusion violation
+import { isOverlapError } from '../prisma/errors.js';
+
+catch (error) {
+  if (isOverlapError(error)) throw new ConflictException('This slot was just taken');
+  throw error;
+}
 ```
 
 ## Dates and times
@@ -171,4 +175,4 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 
 - **Which doctors a secretary works for.** `feature/secretary` needs this for its ownership checks.
 - **Waiting list**, and the check-in time that orders it (`feature/secretary`).
-- **Days off and holidays** (`feature/availability`).
+- **Days off and holidays.** Doctors can only describe a usual week.

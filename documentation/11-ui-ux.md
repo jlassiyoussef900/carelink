@@ -22,3 +22,10 @@ A GET form with the filters in the address: name, specialty, and city grouped by
 The page cleans the address before calling the API: bad ids or page numbers are dropped, and a name search longer than 5 words or 100 characters is shortened, so a hand-edited link never shows an error.
 
 Known limit: after a search the form is redrawn with the new values, so the keyboard focus goes back to the top of the page, as with a classic form submit.
+
+## Availability
+
+| Screen | Path | States |
+|---|---|---|
+| My hours (doctor) | `/doctor/availability` | Loading, no profile yet, closed day, invalid hours, saved, service down (with retry). Sends visitors who aren't logged in to `/login` |
+| Free slots | On `/doctors/[id]` | Loading, slots by day, no free slot, service down (with retry). Moves 7 days at a time |
