@@ -24,8 +24,19 @@ const hourFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   hourCycle: "h23",
 });
-/** en-CA writes dates as YYYY-MM-DD, which is what the API expects. */
-const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone });
+const numericDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** YYYY-MM-DD for the API. Built from parts, as browsers order them differently. */
+function tunisDate(date: Date): string {
+  const parts = numericDate.formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
 
 function groupByDay(slots: Slot[]): [string, Slot[]][] {
   const days = new Map<string, Slot[]>();
@@ -44,7 +55,7 @@ export function FreeSlots({ doctorId }: { doctorId: string }) {
 
   useEffect(() => {
     let ignore = false;
-    const from = isoDate.format(new Date(Date.now() + week * 7 * DAY_MS));
+    const from = tunisDate(new Date(Date.now() + week * 7 * DAY_MS));
     api<Slot[]>(`/doctors/${doctorId}/slots?from=${from}&days=7`).then(
       (slots) => !ignore && setResult({ week, slots }),
       () => !ignore && setResult({ week }),

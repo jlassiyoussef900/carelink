@@ -62,6 +62,14 @@ describe('freeSlots', () => {
     expect(starts({ ...base, now })).toEqual(['2030-01-07T09:00']);
   });
 
+  it('goes up to midnight', () => {
+    const evening = { ...morning, startMinute: 23 * 60, endMinute: 24 * 60 };
+    expect(starts({ ...base, periods: [evening] })).toEqual([
+      '2030-01-07T22:00',
+      '2030-01-07T22:30',
+    ]);
+  });
+
   it('puts slots in time order', () => {
     const early = { ...morning, startMinute: 7 * 60, endMinute: 7 * 60 + 30 };
     expect(starts({ ...base, periods: [morning, early] })[0]).toBe(

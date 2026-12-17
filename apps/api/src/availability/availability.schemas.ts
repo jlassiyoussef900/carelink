@@ -1,14 +1,13 @@
 import { z } from 'zod';
 
-const minuteOfDay = z.int().min(0).max(1439);
-
 const periodSchema = z
   .strictObject({
     /** 1 = Monday ... 7 = Sunday. */
     weekday: z.int().min(1).max(7),
     /** Minutes after midnight in Tunis: 540 = 09:00. */
-    startMinute: minuteOfDay,
-    endMinute: minuteOfDay,
+    startMinute: z.int().min(0).max(1439),
+    /** 1440 is midnight at the end of the day. */
+    endMinute: z.int().min(1).max(1440),
   })
   .refine((period) => period.endMinute > period.startMinute, {
     error: 'A period must end after it starts',
@@ -41,7 +40,7 @@ export const saveScheduleSchema = z
   );
 export type SaveSchedule = z.infer<typeof saveScheduleSchema>;
 
-export const slotsQuerySchema = z.object({
+export const slotsQuerySchema = z.strictObject({
   /** First day, as YYYY-MM-DD in Tunis. Today when left out. */
   from: z.iso.date().optional(),
   days: z.coerce.number().int().min(1).max(31).default(7),

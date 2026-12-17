@@ -1,9 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { isOverlapError } from '../prisma/errors.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveSchedule, SlotsQuery } from './availability.schemas.js';
 import { freeSlots, type Slot } from './free-slots.js';
@@ -35,24 +30,26 @@ export class AvailabilityService {
   async saveSchedule(userId: string, schedule: SaveSchedule) {
     const id = await this.ownDoctorId(userId);
     const { slotMinutes, periods } = schedule;
-    try {
-      // One nested write, so the old week is kept if anything fails.
-      await this.prisma.doctorProfile.update({
-        where: { id },
-        data: {
-          availabilities: {
-            deleteMany: {},
-            create: periods.map((period) => ({ ...period, slotMinutes })),
-          },
-        },
-      });
-    } catch (error) {
-      // Two saves at the same moment, for example from two open tabs.
-      if (isOverlapError(error)) {
-        throw new ConflictException('Your schedule was just changed elsewhere');
-      }
-      throw error;
-    }
+    // All or nothing, so the old week is kept if anything fails.
+    await this.prisma.$transaction(
+      async (tx) => {
+        // Two saves at the same moment, for example from two open tabs, would
+        // each miss the other's rows and keep both weeks. The lock makes the
+        // second one wait, then replace the first.
+        await tx.$queryRaw`
+          SELECT id FROM doctor_profiles WHERE id = ${id}::uuid FOR UPDATE`;
+        await tx.availability.deleteMany({ where: { doctorId: id } });
+        await tx.availability.createMany({
+          data: periods.map((period) => ({
+            ...period,
+            slotMinutes,
+            doctorId: id,
+          })),
+        });
+      },
+      // Neon can need a few seconds to wake up.
+      { maxWait: 10_000, timeout: 15_000 },
+    );
     return this.getSchedule(userId);
   }
 
