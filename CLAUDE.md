@@ -212,7 +212,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 
 ### 2026-12-17, Oumayma, `feature/doctor-dashboard`
 - Done: `GET /doctors/me/dashboard` and the page `/doctor/dashboard` (requests to answer, appointments by day, a button for each possible step), a menu for the doctor pages, and a link to it on `/account`. 2 more e2e tests. Checked in the browser with a real login. Docs 03, 09 and 11.
-- Stopped at: built on `feature/appointment-lifecycle`, so it can only be merged after it. Tested on a local PostgreSQL, **not yet on Neon**.
+- Stopped at: built on `feature/appointment-lifecycle`, so it can only be merged after it. All 77 e2e tests pass on Neon.
 - Next: **Youssef** reviews the three open PRs in order. **Both** agree on the link between secretaries and doctors, then **Oumayma** starts `feature/secretary`.
 
 ### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
