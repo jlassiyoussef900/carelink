@@ -154,6 +154,22 @@ Messages are in French.
 
 How it stays correct with two requests at once: the patient's row is locked (`SELECT … FOR UPDATE`) while the check and the insert run, so a second request of the same patient waits and then sees the first. An e2e test sends two requests at the same moment and expects one 201 and one 409; without the lock it got two 201s.
 
+## Patient dashboard
+
+`GET /patients/me/appointments`. Logged-in patient only. No query parameters (an unknown one is refused).
+
+**Answer (200):** `{ upcoming, history }`, two lists of appointments in the usual shape (see Appointments), with the patient's `nextStatuses`.
+- `upcoming`: status `pending`, `confirmed`, `checked_in` or `in_progress`, and not ended yet. Soonest first.
+- `history`: all the others. Newest first, at most 20.
+
+A user with the `patient` role but no patient profile gets two empty lists. Cancelling uses `PATCH /appointments/:id/status` with `{ "status": "cancelled" }`.
+
+| Error | When |
+|---|---|
+| 400 | Unknown query parameter |
+| 401 | Not logged in |
+| 403 | Not a patient |
+
 ## Secretaries
 
 | Method and path | Who | Body | Success |

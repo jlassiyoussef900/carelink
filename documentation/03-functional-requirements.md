@@ -72,6 +72,15 @@ Each person documents their own features here.
 | DD-5 | The page updates itself every minute. |
 | DD-6 | Confirming a request cancels the other requests for that time with the same doctor, and tells those patients that the time went to someone else. The doctor sees this before confirming. |
 
+## Patient dashboard
+
+| # | Requirement |
+|---|---|
+| PD-1 | A logged-in patient sees their appointments that are still active and not ended (pending, confirmed, checked in, in progress), soonest first. |
+| PD-2 | They also see a history of the others (ended, cancelled, absent, requests nobody answered), newest first, the last 20. |
+| PD-3 | They can cancel an appointment when the state machine allows it (a request at any time, a confirmed appointment before it starts), after confirming the choice. |
+| PD-4 | Nobody sees another patient's appointments. |
+
 ## Secretary
 
 | # | Requirement |

@@ -141,3 +141,11 @@ export type Notifications = {
     } | null;
   }[];
 };
+
+/** `GET /patients/me/appointments`. */
+export type PatientAppointments = {
+  /** Active and not ended, soonest first. */
+  upcoming: Appointment[];
+  /** Everything else, newest first, at most 20. */
+  history: Appointment[];
+};
