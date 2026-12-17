@@ -42,6 +42,6 @@ import { SessionGuard } from './session.guard.js';
     RolesGuard,
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
-  exports: [AuthService, JwtModule, JwtAuthGuard, RolesGuard],
+  exports: [AuthService, PasswordService, JwtModule, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

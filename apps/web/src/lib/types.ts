@@ -150,6 +150,42 @@ export type PatientAppointments = {
   history: Appointment[];
 };
 
+export type VerificationStatus = 'pending' | 'verified' | 'rejected';
+export type UserStatus = 'active' | 'suspended';
+
+export type AdminDoctor = {
+  id: string;
+  licenseNumber: string;
+  verificationStatus: VerificationStatus;
+  createdAt: string;
+  specialty: { id: number; name: string };
+  city: { id: number; name: string; governorate: string };
+  user: {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    status: UserStatus;
+  };
+};
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: UserStatus;
+  createdAt: string;
+  roles: Role[];
+};
+
+export type AdminUserPage = {
+  items: AdminUser[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
 export type StockStatus = "available" | "low" | "out_of_stock";
 
 export type Medicine = {
