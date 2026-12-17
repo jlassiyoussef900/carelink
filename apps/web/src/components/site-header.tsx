@@ -32,6 +32,14 @@ export function SiteHeader() {
             </Link>
             {user ? (
               <>
+                {user.roles.includes('patient') && (
+                  <Link
+                    href="/patient/appointments"
+                    className="hover:underline"
+                  >
+                    Mes rendez-vous
+                  </Link>
+                )}
                 <Link href="/account" className="hover:underline">
                   {user.firstName} {user.lastName}
                 </Link>

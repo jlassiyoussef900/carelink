@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
@@ -8,6 +9,7 @@ import {
   card,
   cardTitle,
   goodNotice,
+  link,
   muted,
   secondaryButton,
 } from "@/lib/doctor-theme";
@@ -166,6 +168,14 @@ export function FreeSlots({
         className={notice && `mt-5 ${goodNotice}`}
       >
         {notice}
+        {notice && (
+          <>
+            {" "}
+            <Link href="/patient/appointments" className={link}>
+              Voir mes rendez-vous
+            </Link>
+          </>
+        )}
       </p>
       {user && !isPatient && (
         <p className={`mt-4 ${muted}`}>
