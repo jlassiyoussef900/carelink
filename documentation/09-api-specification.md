@@ -8,6 +8,37 @@ Errors look like this; `message` is a list of strings when the request is invali
 { "statusCode": 404, "message": "Doctor not found", "error": "Not Found" }
 ```
 
+## Authentication
+
+Logging in or registering sets the httpOnly cookie `carelink_token` (24 hours). Browsers send it automatically: the web app calls the API through `apiFetch()` / `api()` in `apps/web/src/lib/api.ts`, which uses `credentials: 'include'`. Other clients can send `Authorization: Bearer <token>` instead.
+
+| Method and path | Who | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST /auth/register` | Anyone | `email`, `password` (8–72), `firstName`, `lastName`, `phone?`, `role` (`patient` or `doctor`) | 201 + user, cookie set | 400 invalid, 409 email taken |
+| `POST /auth/login` | Anyone | `email`, `password` | 200 + user, cookie set | 400 invalid, 401 wrong email or password, 429 more than 5 tries a minute |
+| `POST /auth/logout` | Anyone | none | 204, cookie cleared | none |
+| `GET /auth/me` | Logged in | none | 200 + user | 401 not logged in or session expired |
+
+**User:** `{ id, email, firstName, lastName, phone, roles: ["patient" | "doctor" | "secretary" | "admin"], hasDoctorProfile }`. Emails are saved in lowercase.
+
+### Protecting a route (for other features)
+
+`SessionGuard` runs on every route: when a valid token is sent, it puts the user in `request.user`. It never refuses a request itself. Protect a route in one of two ways:
+
+```ts
+// 1. One role, short form (used by the doctor profile routes)
+@Get('me')
+getOwn(@CurrentUser('doctor') user: AuthUser) {} // from common/current-user.ts: 401 or 403 by itself
+
+// 2. Several roles, or the full user (email, names...): import AuthModule in your module
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('doctor', 'secretary')
+@Get('mine')
+mine(@CurrentUser() user: AuthUser) {} // from auth/current-user.decorator.ts
+```
+
+Not logged in gives 401, wrong role gives 403. Ownership (for example "this appointment is mine") is checked in each feature's service.
+
 ## Doctor profiles
 
 | Method and path | Who | Answer |

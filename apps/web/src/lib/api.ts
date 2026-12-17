@@ -1,4 +1,5 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
 export class ApiError extends Error {
   constructor(
@@ -9,26 +10,52 @@ export class ApiError extends Error {
   }
 }
 
+function messageFrom(body: unknown, status: number): string {
+  if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+  const message = (body as { message?: unknown } | null)?.message;
+  if (Array.isArray(message)) return message.join('. ');
+  if (typeof message === 'string') return message;
+  return 'Something went wrong. Please try again.';
+}
+
 /**
- * Calls the CareLink API, for example `api<City[]>("/cities")`.
- * Every page goes through here, so this is the one place to add the login token.
+ * Every call to the API goes through here, so the login cookie is always sent
+ * (`credentials: 'include'`). Status 0 means the server could not be reached.
  */
-export async function api<T>(
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      cache: 'no-store',
+      ...init,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...init.headers },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      'Cannot reach the server. Check your connection and try again.',
+    );
+  }
+  if (res.status === 204) return undefined as T;
+  const body: unknown = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status));
+  return body as T;
+}
+
+/**
+ * Shorter form, for example `api<City[]>('/cities')` or
+ * `api('/doctors/me', { method: 'PUT', body })`. Same as apiFetch.
+ */
+export function api<T>(
   path: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  return apiFetch<T>(path, {
     method: options.method,
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(
-      response.status,
-      error?.message?.toString() ?? response.statusText,
-    );
-  }
-  return response.json();
 }
