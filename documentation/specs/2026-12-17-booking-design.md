@@ -115,7 +115,7 @@ On the doctor's public page, in Oumayma's "Créneaux libres" section.
   - 409: the API's message in the box (`role="alert"`), and the slot list reloads.
   - Other errors: "La demande n'a pas pu être envoyée. Réessayez."
 - `page.tsx`: passes `doctorName` to `FreeSlots`.
-- `lib/types.ts`: the `Appointment` type (the API answer).
+- No new web type: the page does not read the answer, and Oumayma’s PR #8 adds appointment types to `lib/types.ts`.
 
 There is no "my appointments" page here: that is `feature/patient-dashboard`.
 
