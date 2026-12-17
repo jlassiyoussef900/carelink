@@ -16,9 +16,9 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge the `feature/availability` PR, then the `feature/appointment-lifecycle` PR**, which is built on it. Run `npm install` after. No migrations.
-2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
-3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
+1. `feature/doctor-search` is in review (PR #12). PR #6 (availability) was reviewed: changes requested; check her fixes, then review #7.
+2. **Continue `feature/booking`** (this branch, built on `feature/appointment-lifecycle`). Plan: `documentation/plans/2026-12-17-booking.md`. Tasks 1–3 are done (`POST /appointments`). First apply the code review of tasks 1–3 (see the session log), then tasks 4–8.
+3. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
 1. Run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6).
@@ -173,7 +173,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | done |
 | 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | in review |
-| 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
+| 4 | `feature/booking` (transactional, no double-booking) | Youssef | in progress |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | in review |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | todo |
@@ -211,6 +211,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Youssef, `feature/booking` (not finished)
+- Done: spec and plan (`documentation/specs/2026-12-17-booking-design.md`, `documentation/plans/2026-12-17-booking.md`). Branch made from `feature/appointment-lifecycle`, as asked. `POST /appointments` (patient only): checks the slot with `getFreeSlots`, locks the patient row, refuses an overlapping active appointment of the patient (any doctor), creates a `pending` request and sends the event, so the doctor is notified. French messages. Unit tests and 17 e2e tests pass; all 92 e2e tests pass.
+- Also: `booking` adds `AvailabilityService` to `AppointmentsService`; `appointments.e2e-spec.ts` got the extra constructor argument.
+- Stopped at: code review of tasks 1–3 done, fixes not applied yet: (1) remove `prisma/transaction.ts` and call `$transaction` directly (Prisma 7 transaction clients can open nested ones, as savepoints); (2) give the transaction `{ maxWait: 10_000, timeout: 10_000 }` for Neon; (3) refuse booking with your own doctor profile; add tests for a patient without profile and a partial overlap.
+- Next: **Youssef** applies these fixes, then tasks 4–8 (the two-requests-at-once test, the booking box on `/doctors/[id]`, browser check, docs, PR as a draft until #6 and #7 are merged).
 
 ### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
 - Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
