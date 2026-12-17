@@ -16,14 +16,14 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/patient-dashboard` is finished and waiting for Oumayma's review. Fix anything she asks for.
+1. `feature/patient-dashboard` (#16) is finished and waiting for Oumayma's review. Fix anything she asks for.
 2. **Review `feature/secretary` (#11).** The secretary link is agreed (comment on #11, 2026-12-17). It has a migration: after merging, `npm run db:deploy`, then `npm run db:seed`. Check that the API refuses to link an account without the `secretary` role.
 3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** Both are outside the MVP in this file ("Not in MVP: AI, pharmacies"), #13 has a migration and #14 needs an AI key. See Blockers / requests.
 4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
 5. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. **Review and merge `feature/patient-dashboard`.** It adds `GET /patients/me/appointments` and `getPatientAppointments()` to your `AppointmentsService`, the page `/patient/appointments`, a header link, and a link in the booking message of `free-slots.tsx`.
+1. **Review and merge `feature/patient-dashboard` (#16).** It adds `GET /patients/me/appointments` and `getPatientAppointments()` to your `AppointmentsService`, the page `/patient/appointments`, a header link, and a link in the booking message of `free-slots.tsx`.
 2. #8, #9 and #10 were approved and merged on 2026-12-17. #11, #13 and #14 are waiting for Youssef's review (#11 first).
 3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`.
 
@@ -219,7 +219,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-17 (evening), Youssef, `feature/patient-dashboard`
 - Done: reviewed and merged #8 (doctor dashboard), #9 (architecture docs) and #10 (doctor pages' look), and answered the secretary question on #11 (agreed). Built `GET /patients/me/appointments` (`{ upcoming, history }`: active and not ended, soonest first; the others, newest first, last 20) and the page `/patient/appointments` with "Annuler", using the look of #10. Links in the header and after a booking. Every cancelled appointment shows "Annulé", because the database doesn't keep who cancelled or why. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 09, 11 and 13.
 - Checked: build, lint, 82 unit tests, 124 e2e tests on Neon (6 new). Browser check by Youssef passed.
-- Stopped at: PR open, waiting for Oumayma's review.
+- Stopped at: PR #16 open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews the patient dashboard. **Youssef** reviews #11, decides #13 and #14 with Oumayma, then starts `feature/admin`.
 
 ### 2026-12-17 (evening), Oumayma, `feature/doctor-pages-design`
@@ -268,7 +268,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Done: `GET /doctors` search (name, specialty, city; every word must be in the first or last name; `%` and `_` escaped; verified and active doctors only; 20 per page, sorted by last name) and the French page `/doctors` (GET form with the filters in the URL, cities grouped by governorate, paging, loading, empty and error states). Links from the home page and header. 22 unit tests, 17 e2e tests on Neon, manual browser check passed (10 points). Docs 03, 09, 11 and 13; spec and plan in `documentation/specs` and `documentation/plans`.
 - Also: PR #5 (auth) was reviewed and merged by Oumayma; merged `main` into this branch.
 - Known limit: after a search the keyboard focus goes back to the top of the page (classic form behaviour).
-- Stopped at: PR open, waiting for Oumayma's review.
+- Stopped at: PR #16 open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews and merges `feature/doctor-search`. **Youssef** reviews PR #6 (availability), then starts `feature/booking`.
 - Reviewed and merged by Oumayma (PR #12), with three small remarks.
 
@@ -287,7 +287,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
 - Note: PR #4 was merged by its author, without the review the team rules ask for. Login takes ~0.25 s (up to 1 s when Neon wakes up) because of argon2; we keep it.
-- Stopped at: PR open, waiting for Oumayma's review.
+- Stopped at: PR #16 open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews and merges `feature/auth`, then continues `feature/availability`. **Youssef** starts `feature/doctor-search`.
 
 ### 2026-12-16, `feature/doctor-profiles` (Oumayma's task)
