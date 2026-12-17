@@ -16,14 +16,16 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/booking` (#15) was approved and merged on 2026-12-17. The two small remarks of the review are fixed in #10.
-2. **Review and merge in this order: `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10).** Each PR is built on the one before. #8 includes closing the other requests for a slot, as you proposed. Run `npm install` after. No migrations.
-3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
-4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
+1. `feature/patient-dashboard` is finished and waiting for Oumayma's review. Fix anything she asks for.
+2. **Review `feature/secretary` (#11).** The secretary link is agreed (comment on #11, 2026-12-17). It has a migration: after merging, `npm run db:deploy`, then `npm run db:seed`. Check that the API refuses to link an account without the `secretary` role.
+3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** Both are outside the MVP in this file ("Not in MVP: AI, pharmacies"), #13 has a migration and #14 needs an AI key. See Blockers / requests.
+4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
+5. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10) are finished and waiting for Youssef's review. Fix anything he asks for.
-2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
+1. **Review and merge `feature/patient-dashboard`.** It adds `GET /patients/me/appointments` and `getPatientAppointments()` to your `AppointmentsService`, the page `/patient/appointments`, a header link, and a link in the booking message of `free-slots.tsx`.
+2. #8, #9 and #10 were approved and merged on 2026-12-17. #11, #13 and #14 are waiting for Youssef's review (#11 first).
+3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -173,14 +175,14 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | done |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | done |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
-| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
-| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
-| 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | in review |
+| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | in review |
+| 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
+| 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
-| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
+| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | todo |
 
 ## Documentation and report
@@ -190,7 +192,6 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
-- **For `feature/patient-dashboard` (Youssef):** add the patient's list next to `getDoctorDashboard()` in `AppointmentsService`, so it returns the same `Appointment` shape (`apps/web/src/lib/types.ts`). Show a button for each of `nextStatuses`: for a patient that is only `cancelled`. A request closed because the slot went to someone else is `cancelled`; its notification (type `appointment_cancelled`) says why.
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
@@ -199,7 +200,8 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
 - **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
-- **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
+- ~~To agree before `feature/secretary`: how a secretary is linked to doctors~~ **agreed 2026-12-17:** the doctor adds a secretary by email, and one secretary can work for several doctors (`doctor_secretaries`, in #11).
+- **To decide (both): #13 (medicines) and #14 (AI prescription scan).** This file lists AI and pharmacies as "Not in MVP". Both PRs are finished, but they add a migration (#13) and need an AI key (#14, not tried with the real AI yet). Options: merge them as extras, keep them for after the demo, or leave them out. Decide before day 7.
 
 ## Ideas for later (not MVP)
 
@@ -213,6 +215,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17 (evening), Youssef, `feature/patient-dashboard`
+- Done: reviewed and merged #8 (doctor dashboard), #9 (architecture docs) and #10 (doctor pages' look), and answered the secretary question on #11 (agreed). Built `GET /patients/me/appointments` (`{ upcoming, history }`: active and not ended, soonest first; the others, newest first, last 20) and the page `/patient/appointments` with "Annuler", using the look of #10. Links in the header and after a booking. Every cancelled appointment shows "Annulé", because the database doesn't keep who cancelled or why. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 09, 11 and 13.
+- Checked: build, lint, 82 unit tests, 124 e2e tests on Neon (6 new). Browser check by Youssef passed.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews the patient dashboard. **Youssef** reviews #11, decides #13 and #14 with Oumayma, then starts `feature/admin`.
 
 ### 2026-12-17 (evening), Oumayma, `feature/doctor-pages-design`
 - Done: merged booking into the new look. The free times are buttons in the new design. Fixed the two remarks of the #15 review: the box closes when the week changes, and the keyboard focus goes to the green message or back to the time. The note about other requests for the same time is in the new dashboard.
