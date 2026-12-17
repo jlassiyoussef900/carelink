@@ -36,3 +36,15 @@ Each person documents their own features here.
 | AV-4 | A slot is free when it is in the future and touches no accepted appointment. A pending request doesn't take the slot. |
 | AV-5 | Changing the week doesn't change or cancel appointments that are already booked. |
 | AV-6 | Times are always shown in Tunis time, wherever the visitor is. |
+
+## Appointment lifecycle
+
+| # | Requirement |
+|---|---|
+| AL-1 | An appointment only follows the steps of the state machine (`08-design-patterns.md`). `completed`, `cancelled`, `no_show` and `rescheduled` are final. |
+| AL-2 | The doctor confirms or refuses a request, checks the patient in, and starts and completes the consultation. |
+| AL-3 | The patient can only cancel. Nobody can cancel a confirmed appointment once it has started. |
+| AL-4 | Check-in is only possible on the day of the appointment, and "no show" only after its start time. |
+| AL-5 | Only one request can be confirmed for the same time. |
+| AL-6 | Only the doctor and the patient of an appointment can see or change it. |
+| AL-7 | When an appointment is confirmed or cancelled, the other person gets a notification. |

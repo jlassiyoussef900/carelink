@@ -1,0 +1,131 @@
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import type { AuthUser } from '../common/current-user.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { isOverlapError } from '../prisma/errors.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  APPOINTMENT_STATUS_CHANGED,
+  type AppointmentStatusChanged,
+} from './appointment-events.js';
+import type { ChangeStatus } from './appointments.schemas.js';
+import { type Actor, checkTransition, nextStatuses } from './transitions.js';
+
+const person = { select: { id: true, firstName: true, lastName: true } };
+
+const appointmentFields = {
+  id: true,
+  startsAt: true,
+  endsAt: true,
+  status: true,
+  doctor: { select: { id: true, specialty: true, user: person } },
+  patient: { select: { id: true, user: person } },
+} satisfies Prisma.AppointmentSelect;
+
+type AppointmentRow = Prisma.AppointmentGetPayload<{
+  select: typeof appointmentFields;
+}>;
+
+/** What the API answers. `nextStatuses` depends on who is asking, and when. */
+function toView(row: AppointmentRow, actor: Actor) {
+  const { doctor, patient, ...appointment } = row;
+  return {
+    ...appointment,
+    doctor: {
+      id: doctor.id,
+      firstName: doctor.user.firstName,
+      lastName: doctor.user.lastName,
+      specialty: doctor.specialty,
+    },
+    patient: {
+      id: patient.id,
+      firstName: patient.user.firstName,
+      lastName: patient.user.lastName,
+    },
+    nextStatuses: nextStatuses(row, actor, new Date()),
+  };
+}
+
+@Injectable()
+export class AppointmentsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventEmitter2,
+  ) {}
+
+  async getOne(user: AuthUser, id: string) {
+    const { row, actor } = await this.findMine(user, id);
+    return toView(row, actor);
+  }
+
+  async changeStatus(user: AuthUser, id: string, { status }: ChangeStatus) {
+    const { row, actor } = await this.findMine(user, id);
+    const result = checkTransition(row, status, actor, new Date());
+    if (!result.allowed) {
+      throw result.reason === 'role'
+        ? new ForbiddenException(result.message)
+        : new ConflictException(result.message);
+    }
+
+    const updated = await this.saveStatus(row, status);
+    await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+      appointmentId: id,
+      status,
+      actor,
+      doctorUserId: row.doctor.user.id,
+      patientUserId: row.patient.user.id,
+    } satisfies AppointmentStatusChanged);
+    return toView(updated, actor);
+  }
+
+  private async saveStatus(
+    row: AppointmentRow,
+    status: ChangeStatus['status'],
+  ) {
+    try {
+      return await this.prisma.appointment.update({
+        // Also matching the old status makes a second, simultaneous change fail.
+        where: { id: row.id, status: row.status },
+        data: { status },
+        select: appointmentFields,
+      });
+    } catch (error) {
+      if (isOverlapError(error)) {
+        throw new ConflictException(
+          'Another appointment is already confirmed at this time',
+        );
+      }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new ConflictException('This appointment was just changed');
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * The appointment, if the user is its doctor or its patient. Anyone else gets
+   * the same 404 as for an id that doesn't exist.
+   */
+  private async findMine(user: AuthUser, id: string) {
+    const row = await this.prisma.appointment.findUnique({
+      where: { id },
+      select: appointmentFields,
+    });
+    const actor: Actor | undefined =
+      row?.doctor.user.id === user.id && user.roles.includes('doctor')
+        ? 'doctor'
+        : row?.patient.user.id === user.id && user.roles.includes('patient')
+          ? 'patient'
+          : undefined;
+    if (!row || !actor) throw new NotFoundException('Appointment not found');
+    return { row, actor };
+  }
+}

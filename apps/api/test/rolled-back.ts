@@ -24,7 +24,8 @@ export function useRolledBack() {
           await test(tx);
           throw new Rollback();
         },
-        { timeout: 25_000 },
+        // Connecting to the remote database can take longer than the default 2 s.
+        { maxWait: 15_000, timeout: 25_000 },
       )
       .catch((error: unknown) => {
         if (!(error instanceof Rollback)) throw error;
