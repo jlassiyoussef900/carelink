@@ -15,7 +15,7 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
         <Link
           href="/"
           className="text-lg font-semibold text-teal-700 dark:text-teal-400"
@@ -23,9 +23,12 @@ export function SiteHeader() {
           CareLink
         </Link>
         {!loading && (
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <Link href="/doctors" className="hover:underline">
               Trouver un médecin
+            </Link>
+            <Link href="/medicines" className="hover:underline">
+              Médicaments
             </Link>
             {user ? (
               <>

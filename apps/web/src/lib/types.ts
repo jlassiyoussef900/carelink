@@ -141,3 +141,21 @@ export type Notifications = {
     } | null;
   }[];
 };
+
+export type StockStatus = "available" | "low" | "out_of_stock";
+
+export type Medicine = {
+  id: string;
+  name: string;
+  molecule: string;
+  dosage: string;
+  form: string;
+  stock: StockStatus;
+  stockUpdatedAt: string;
+};
+
+/** Alternatives have the same molecule, dosage and form. In stock first. */
+export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
+
+/** At most 20 items; `total` counts every match. */
+export type MedicineSearchResult = { items: Medicine[]; total: number };
