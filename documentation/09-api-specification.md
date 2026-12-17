@@ -203,3 +203,12 @@ Every route is for admins only: 401 without login, 403 for any other role. Every
 | `POST /admin/cities` | `{ name, governorate, nameAr? }` | 201 + the city. 409 for a duplicate name in the same governorate |
 
 Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.reactivated`, `secretary.created`, `specialty.created`, `city.created`.
+
+## Medicines
+
+| Method and path | Who | Success |
+|---|---|---|
+| `GET /medicines?q=amoxicilline` | Everyone | `{ items, total }`, 20 items at most, by name. Without `q`: all of them |
+| `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
+
+A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.

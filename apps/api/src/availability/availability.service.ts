@@ -1,10 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { AppointmentStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveSchedule, SlotsQuery } from './availability.schemas.js';
 import { freeSlots, type Slot } from './free-slots.js';
 import { startOfTunisDay, tunisDate } from './tunis-time.js';
 
 const DEFAULT_SLOT_MINUTES = 30;
+
+/**
+ * An appointment in one of these statuses takes the doctor's time. They are the
+ * ones of the `appointments_no_doctor_overlap` constraint in the database.
+ */
+export const TAKEN_STATUSES = [
+  'confirmed',
+  'checked_in',
+  'in_progress',
+  'completed',
+] as const satisfies readonly AppointmentStatus[];
 
 @Injectable()
 export class AvailabilityService {
@@ -70,10 +82,7 @@ export class AvailabilityService {
         availabilities: true,
         appointments: {
           where: {
-            // The statuses of the `appointments_no_doctor_overlap` constraint.
-            status: {
-              in: ['confirmed', 'checked_in', 'in_progress', 'completed'],
-            },
+            status: { in: [...TAKEN_STATUSES] },
             startsAt: { lt: startOfTunisDay(from, query.days) },
             endsAt: { gt: startOfTunisDay(from) },
           },

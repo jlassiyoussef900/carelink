@@ -38,6 +38,7 @@ flowchart TD
         notifications[notifications]
         secretaries[secretaries]
         admin[admin]
+        medicines[medicines]
     end
     appointments -->|guards| auth
     notifications -->|guards| auth
@@ -58,6 +59,7 @@ flowchart TD
 | `notifications` | Saves a notification when an appointment changes, and lists them |
 | `secretaries` | Which secretary works for which doctor |
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
+| `medicines` | Medicine search, stock and other brands |
 | `prisma` | The one connection to the database |
 
 ### Layers

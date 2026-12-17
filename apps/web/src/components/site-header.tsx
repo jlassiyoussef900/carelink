@@ -27,6 +27,9 @@ export function SiteHeader() {
             <Link href="/doctors" className="hover:underline">
               Trouver un médecin
             </Link>
+            <Link href="/medicines" className="hover:underline">
+              Médicaments
+            </Link>
             {user ? (
               <>
                 {user.roles.includes('patient') && (

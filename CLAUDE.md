@@ -16,32 +16,30 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/admin` is finished and waiting for Oumayma's review. Fix anything she asks for.
-2. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
-3. Small fixes (day 7): a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-4. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+1. `feature/admin` (#19) was approved and merged on 2026-12-17.
+2. **Review and merge `fix/appointment-rules` (#18).** It fixes your note on #11 and the two points of your #8 review. It changes `book()`. No migration.
+3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
+4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. **Review and merge `feature/admin`** (Youssef's PR). No migration. Please try `/admin` at 390 and 320 px too. #17 (patient dashboard fixes) was merged on 2026-12-17.
+1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. It covers the points of the #8 and #11 reviews (own request of a secretary, two confirmations at once, booking during a confirmation).
 2. **Decide #13 (medicines) and #14 (AI prescription scan) with Youssef** (see Blockers / requests). Until then, leave them as drafts.
    - If #13 is merged: after the merge, `npm install`, `npm run db:deploy`, then `npm run db:seed` (it adds the invented medicines).
    - If #14 stays: try it with a real AI key and a few made-up, handwritten prescriptions. The key goes in the root `.env.local` (`ANTHROPIC_API_KEY`), never in git. Write in the PR how it went.
+3. Test `main` in the browser on your own computer.
 
 *Rules to keep*
-3. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
-4. After pulling `main`: `npm install` (#11 added packages), and `npm run db:deploy` if a merged PR has a migration. #11's migration is already applied on Neon (2026-12-17).
+4. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
+5. After pulling `main`: `npm install`, and `npm run db:deploy` if a merged PR has a migration. #11's migration is already applied on Neon (2026-12-17).
 
-*Day 7: fixes from the reviews (in a `fix/*` branch, PR to Youssef)*
-5. From the #11 review: a secretary who is also the patient of an appointment is seen as `secretary` in `actorFor()`, so they could confirm their own request. Check the patient side first when the user is the patient, or refuse staff steps on your own appointment. Add a test.
-6. From the #8 review: a test that confirms two overlapping requests at the same moment on the real database (like "booking at the same moment" in `apps/api/test/booking.e2e-spec.ts`): one 200, one 409, no deadlock.
-7. From the #8 review: the rare race where a booking checked the free slots just before a confirmation and still adds a `pending` request for that time. One way: in `book()`, lock the doctor row as `changeStatus()` does and check confirmed appointments there. It's in Youssef's booking code, so tell him if you take it, or leave it to him.
-8. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
+*Day 7*
+6. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
 
 *Day 8–9*
-9. `docs/architecture`: `feature/admin` adds `admin` to the module diagram in `documentation/07-system-architecture.md`; check it when you review.
-10. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
+7. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -163,7 +161,8 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 - **Doctor:** profile, availability, confirm/reject requests, today's appointments.
 - **Secretary:** manage appointments, check-in, waiting list.
 - **Admin:** verify doctors, manage users, specialties and cities.
-- **Not in MVP:** medical records, prescriptions, telemedicine, AI, payments, CNAM, pharmacies, labs.
+- **Medicines (proposed on 2026-12-17 by Oumayma, to decide by both):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
+- **Not in MVP:** medical records, telemedicine, payments, CNAM, pharmacies, labs.
 
 ## Design patterns we use (document these!)
 
@@ -194,8 +193,10 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | done |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
-| 6 | `feature/admin` (verify doctors, manage users) | Youssef | in review |
+| 6 | `feature/admin` (verify doctors, manage users) | Youssef | done |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
+| 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
@@ -242,6 +243,13 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Stopped at: PR open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews `feature/admin`. **Both** decide #13 and #14. **Youssef** does the day 7 fixes.
 
+### 2026-12-17 (late evening), Oumayma, `fix/appointment-rules`
+- Done: reviewed and merged PR #17. Then: (1) a secretary who is also the patient of an appointment is now the patient on it, so they can't confirm or check in their own request (note of the #11 review); (2) a booking locks the doctor's row (shared) and checks the time again, so a confirmation in the same instant can't leave an open request; (3) a test that confirms two requests at the same moment on a real database. `TAKEN_STATUSES` is now one list. Docs 03, 08 and 13. No migration.
+- Checked: 83 unit and 139 e2e tests on a local database. Without the confirmation lock, the new test fails 2 times out of 3.
+- Stopped at: PR #18 open, waiting for Youssef's review. Not run on Neon yet.
+- Next: **Youssef** reviews. **Both** decide #13 and #14. **Oumayma** starts the report.
+- Later (night): reviewed and merged PR #19 (admin), and merged `main` in. 83 unit and 154 e2e tests pass on a local database.
+
 ### 2026-12-17 (late evening), Youssef, `fix/patient-dashboard`
 - Done: reviewed #11 (secretary): approved with one note for day 7, merged, `npm run db:deploy` and `npm run db:seed` on Neon; after that, build, 83 unit tests and all 136 e2e tests pass on Neon. Then fixed the two remarks of Oumayma's #16 review: a warning with "Réessayer" when the list can't be reloaded (and the 409 message no longer says the list is up to date), and the header rows wrap on phones (same classes as #13). Doc 11.
 - Stopped at: PR open, waiting for Oumayma's review. The header at 390 and 320 px was not checked in a browser yet.
@@ -264,6 +272,14 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Known limit: a patient who books in the same instant as the confirmation can still leave one `pending` request. The doctor can refuse it.
 - Stopped at: PR #8 is ready for review.
 - Next: **Youssef** reviews #8, then starts `feature/patient-dashboard`.
+
+### 2026-12-17, Oumayma, `feature/medicines`
+- Done: table `medicines`, `GET /medicines` and `GET /medicines/:id`, pages `/medicines` and `/medicines/[id]`, 17 invented medicines in the demo data, 2 unit tests and 10 e2e tests, all passing on a local database. Checked in the browser and with axe-core. Docs 03, 06, 07, 09, 11 and 13.
+- Also: a "Médicaments" link in the shared header, which now wraps on phones instead of being squeezed (remark 2 of the PR #12 review).
+- Stopped at: draft PR, built on `feature/secretary`. The migration is not applied to Neon.
+- Next: **Oumayma** chooses the AI provider for `feature/prescription-scan`. The key goes in the root `.env.local`, never in git.
+- Later (evening): booking and the closing of other requests merged in. Unit tests: 85 passed, e2e tests: 138 passed, on a local database.
+- Later (evening): `main` with the patient dashboard merged in. Whether this goes into the project is still to decide with Youssef (see Blockers / requests).
 
 ### 2026-12-17, Oumayma, `feature/secretary`
 - Done: link between doctors and secretaries, `/doctor/secretaries`, front desk `/secretary` with check-in and waiting list (also on the doctor dashboard), `/notifications`, two links on `/account`. Patient requests and cancellations are now sent to the secretaries too. 1 more unit test and 11 more e2e tests, all passing on a local database. Checked in the browser as secretary, doctor and patient. Docs 03, 06 to 09, 11 and 13.

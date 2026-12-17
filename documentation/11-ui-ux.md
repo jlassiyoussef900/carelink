@@ -99,3 +99,12 @@ The front desk and the doctor dashboard are the same component (`appointments-bo
 - **Spécialités et villes**: two add forms.
 
 States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun utilisateur ne correspond."), load failed (with "Réessayer"), success (`role="status"`, always on the page so it's announced) and error (`role="alert"`, the API's French message for 403 and 409). Each list is a new component for each tab, search or page, so an old list is never shown with the new buttons.
+
+## Medicines
+
+| Screen | Path | States |
+|---|---|---|
+| Search | `/medicines` | Loading, results, nothing found, service down (with retry) |
+| One medicine | `/medicines/[id]` | With other brands, without other brands, not found, service down (with retry) |
+
+The stock is shown with a text and an icon, never with a colour alone.

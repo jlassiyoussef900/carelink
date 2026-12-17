@@ -60,6 +60,7 @@ Each person documents their own features here.
 | BK-5 | The doctor and their secretaries are notified of each new request. |
 | BK-6 | A visitor who is not logged in sees the free times; choosing one leads to the login page and back to the doctor. |
 | BK-7 | A doctor who is also a patient can't book with their own profile. |
+| BK-8 | A time that is confirmed for someone else while a booking is being sent is refused, so no request stays open for a taken time. |
 
 ## Doctor dashboard
 
@@ -90,6 +91,7 @@ Each person documents their own features here.
 | SE-3 | A secretary only sees the appointments of doctors who added them. Once removed, they see nothing more. |
 | SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
 | SE-5 | Everyone can read their own notifications and mark them as read. |
+| SE-6 | A secretary who is also a patient can't confirm or check in their own appointment. On it, they can only do what a patient can. |
 
 ## Admin
 
@@ -101,3 +103,13 @@ Each person documents their own features here.
 | AD-4 | An admin creates secretary accounts (nobody can sign up as one). |
 | AD-5 | An admin adds specialties and cities. They can't be renamed or deleted, because doctors use them. |
 | AD-6 | Every admin change is written to the audit log, in the same transaction as the change. |
+
+## Medicines
+
+| # | Requirement |
+|---|---|
+| ME-1 | Anyone can search a medicine by brand or molecule, with or without accents, without logging in. |
+| ME-2 | Each medicine shows its stock: available, low or out of stock, and when it was updated. |
+| ME-3 | A medicine shows the other brands with exactly the same molecule, dosage and form, those in stock first. |
+| ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
+| ME-5 | Brands and stock are invented, and every medicine page says so. |
