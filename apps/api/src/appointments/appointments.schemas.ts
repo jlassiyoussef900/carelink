@@ -22,3 +22,9 @@ export const dashboardQuerySchema = z.strictObject({
   date: z.iso.date().optional(),
 });
 export type DashboardQuery = z.infer<typeof dashboardQuerySchema>;
+
+/** The patient's list takes no parameter; an unknown one is refused. */
+export const patientAppointmentsQuerySchema = z.strictObject({});
+export type PatientAppointmentsQuery = z.infer<
+  typeof patientAppointmentsQuerySchema
+>;

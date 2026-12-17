@@ -21,6 +21,9 @@ import { type Actor, checkTransition, nextStatuses } from './transitions.js';
 
 const person = { select: { id: true, firstName: true, lastName: true } };
 
+/** How many past or closed appointments the patient's history shows. */
+const HISTORY_LIMIT = 20;
+
 const appointmentFields = {
   id: true,
   startsAt: true,
@@ -126,6 +129,34 @@ export class AppointmentsService {
       requests: views(requests),
       waiting: views(waiting),
     };
+  }
+
+  /**
+   * A patient's active appointments that haven't ended (soonest first), and
+   * the newest of all the others. Only the logged-in patient's own.
+   */
+  async getPatientAppointments(user: AuthUser) {
+    const mine = { patient: { userId: user.id } };
+    const upcoming = {
+      status: { in: [...ACTIVE_STATUSES] },
+      endsAt: { gt: new Date() },
+    } satisfies Prisma.AppointmentWhereInput;
+    const [upcomingRows, historyRows] = await Promise.all([
+      this.prisma.appointment.findMany({
+        where: { ...mine, ...upcoming },
+        select: appointmentFields,
+        orderBy: [{ startsAt: 'asc' }, { createdAt: 'asc' }],
+      }),
+      this.prisma.appointment.findMany({
+        where: { ...mine, NOT: upcoming },
+        select: appointmentFields,
+        orderBy: [{ startsAt: 'desc' }, { createdAt: 'desc' }],
+        take: HISTORY_LIMIT,
+      }),
+    ]);
+    const views = (rows: AppointmentRow[]) =>
+      rows.map((row) => toView(row, 'patient'));
+    return { upcoming: views(upcomingRows), history: views(historyRows) };
   }
 
   /**

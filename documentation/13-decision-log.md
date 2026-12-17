@@ -46,6 +46,10 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | Booking messages in French | The page shows them as they are; the doctor pages are in French |
 | 2026-12-17 | Booking calls `$transaction` directly, no helper | In Prisma 7 a transaction inside the e2e tests' transaction becomes a savepoint, so the same code runs in both |
 | 2026-12-17 | Confirming a request cancels the other requests for that time | They can never be confirmed, and they stop the patient from booking another doctor at that hour. Proposed by Youssef |
-| 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's idea, Youssef agreed) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
+| 2026-12-17 | One label, "Annulé", for every cancelled appointment on the patient's page | The database keeps only the status, not who cancelled or why; the notification gives the reason. No migration |
+| 2026-12-17 | The patient's page has two lists: upcoming, and the last 20 others | Enough for a patient and the demo; no paging |
+| 2026-12-17 | `GET /patients/me/appointments` mirrors `GET /doctors/me/dashboard` | The server decides the split, so the page stays simple |
+| 2026-12-17 | The patient's page uses the doctor pages' look | Patients book on `/doctors/[id]`, which already has it; one look in one visit |
+| 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |

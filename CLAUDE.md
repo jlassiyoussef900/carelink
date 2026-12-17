@@ -16,15 +16,17 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. #8, #9, #10 and #15 were approved and merged on 2026-12-17.
-2. In progress: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
-3. **Then review and merge in this order: `feature/secretary` (#11), `feature/medicines` (#13).** Run `npm install` after. #11 and #13 have a migration: after merging each, run `npm run db:deploy`, then `npm run db:seed`.
-4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
+1. `feature/patient-dashboard` (#16) was approved and merged on 2026-12-17. Two small remarks are in the review.
+2. **Review and merge `feature/secretary` (#11).** The link is agreed. The API checks the `secretary` role when the doctor adds someone and on every access. It has a migration: after merging, run `npm install`, `npm run db:deploy`, then `npm run db:seed`.
+3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
+4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
+5. Small fixes (day 7): the two remarks of the #16 review (a warning when the list can't be reloaded, and the header on phones), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/secretary` (#11), `feature/medicines` (#13) are finished and waiting for Youssef's review. Fix anything he asks for.
-2. **Don't run `npm run db:deploy` on the `feature/secretary` or `feature/medicines` branch before #11 is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
-3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
+1. `feature/secretary` (#11) is finished and waiting for Youssef's review. Fix anything he asks for. #13 and #14 are finished too, and wait for the decision below.
+2. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+3. Try the prescription scan with a real AI key, with made-up prescriptions.
+4. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -146,7 +148,7 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 - **Doctor:** profile, availability, confirm/reject requests, today's appointments.
 - **Secretary:** manage appointments, check-in, waiting list.
 - **Admin:** verify doctors, manage users, specialties and cities.
-- **Medicines (added on 2026-12-17, agreed by both):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
+- **Medicines (proposed on 2026-12-17 by Oumayma, to decide by both):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
 - **Not in MVP:** medical records, telemedicine, payments, CNAM, pharmacies, labs.
 
 ## Design patterns we use (document these!)
@@ -175,7 +177,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | done |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | done |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
-| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | in progress |
+| 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | done |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
@@ -194,7 +196,6 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
-- **For `feature/patient-dashboard` (Youssef):** add the patient's list next to `getDoctorDashboard()` in `AppointmentsService`, so it returns the same `Appointment` shape (`apps/web/src/lib/types.ts`). Show a button for each of `nextStatuses`: for a patient that is only `cancelled`. A request closed because the slot went to someone else is `cancelled`; its notification (type `appointment_cancelled`) says why.
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
@@ -206,6 +207,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/admin` (Youssef):** let the admin create secretary accounts. Nobody can register as one, so today only the demo account exists.
 - **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
+- **To decide (both): #13 (medicines) and #14 (AI prescription scan).** They were not in the first MVP. Both PRs are finished. #13 adds a migration. #14 needs an AI key and was not tried with the real AI yet. Options: merge them as extras, keep them for after the demo, or leave them out. **Oumayma wants them in:** medicine shortages are what makes CareLink different. Decide before day 7.
 
 ## Ideas for later (not MVP)
 
@@ -219,6 +221,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17 (evening), Youssef, `feature/patient-dashboard`
+- Done: reviewed and merged #8 (doctor dashboard), #9 (architecture docs) and #10 (doctor pages' look), and answered the secretary question on #11 (agreed). Built `GET /patients/me/appointments` (`{ upcoming, history }`: active and not ended, soonest first; the others, newest first, last 20) and the page `/patient/appointments` with "Annuler", using the look of #10. Links in the header and after a booking. Every cancelled appointment shows "Annulé", because the database doesn't keep who cancelled or why. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 09, 11 and 13.
+- Checked: build, lint, 82 unit tests, 124 e2e tests on Neon (6 new). Browser check by Youssef passed.
+- Stopped at: PR #16 open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews the patient dashboard. **Youssef** reviews #11, decides #13 and #14 with Oumayma, then starts `feature/admin`.
 
 ### 2026-12-17 (evening), Oumayma, `feature/doctor-pages-design`
 - Done: merged booking into the new look. The free times are buttons in the new design. Fixed the two remarks of the #15 review: the box closes when the week changes, and the keyboard focus goes to the green message or back to the time. The note about other requests for the same time is in the new dashboard.
@@ -238,6 +246,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Stopped at: draft PR, built on `feature/secretary`. The migration is not applied to Neon.
 - Next: **Oumayma** chooses the AI provider for `feature/prescription-scan`. The key goes in the root `.env.local`, never in git.
 - Later (evening): booking and the closing of other requests merged in. Unit tests: 85 passed, e2e tests: 138 passed, on a local database.
+- Later (evening): `main` with the patient dashboard merged in. Whether this goes into the project is still to decide with Youssef (see Blockers / requests).
 
 ### 2026-12-17, Oumayma, `feature/secretary`
 - Done: link between doctors and secretaries, `/doctor/secretaries`, front desk `/secretary` with check-in and waiting list (also on the doctor dashboard), `/notifications`, two links on `/account`. Patient requests and cancellations are now sent to the secretaries too. 1 more unit test and 11 more e2e tests, all passing on a local database. Checked in the browser as secretary, doctor and patient. Docs 03, 06 to 09, 11 and 13.
@@ -245,6 +254,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Next: **Youssef** answers and reviews. After the merge: `npm run db:deploy`, then `npm run db:seed`.
 - Later (evening): booking and the closing of other requests merged in. A secretary who confirms a request also closes the others. 83 unit and 129 e2e tests pass on a local database.
 - Later (evening): Youssef agreed to the link. Someone who is linked but no longer a secretary gets no more notifications, with a test. `main` merged in (#8, #9, #10). PR ready for review.
+- Later (evening): reviewed and merged PR #16 (patient dashboard), and merged `main` in. 83 unit and 136 e2e tests pass on a local database.
 
 ### 2026-12-17, Oumayma, `feature/doctor-pages-design`
 - Done: new look for `/doctors/[id]`, `/doctor/dashboard`, `/doctor/availability` and `/doctor/profile`, shared in `doctor-theme.ts`. Accessibility fixes: changes are announced, the keyboard keeps its place, no sideways scrolling at 320 px, stronger borders and focus. Checked with axe-core and the keyboard. Doc 11. No API change, no migration.
