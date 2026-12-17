@@ -110,24 +110,25 @@ An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 
 | Method and path | Who | Answer |
 |---|---|---|
-| `GET /appointments/:id` | Its patient or its doctor | The appointment |
-| `PATCH /appointments/:id/status` | Its patient or its doctor | The appointment with its new status |
-| `GET /doctors/me/dashboard?date=2026-12-21` | Doctor | `{ date, appointments, requests }` |
+| `GET /appointments/:id` | Its patient, its doctor or the doctor's secretary | The appointment |
+| `PATCH /appointments/:id/status` | Same | The appointment with its new status |
+| `GET /doctors/me/dashboard?date=2026-12-21` | Doctor | `{ date, appointments, requests, waiting }` |
+| `GET /secretary/doctors/:doctorId/dashboard?date=2026-12-21` | Secretary of this doctor | Same. 404 for any other doctor |
 
 **Body:** `{ "status": "confirmed" }`. Possible values: `confirmed`, `cancelled`, `checked_in`, `in_progress`, `completed`, `no_show`. Refusing a request is `cancelled`.
 
 **Confirming** also cancels the doctor's other `pending` requests that overlap this time, in the same transaction. Each of those patients gets an `appointment_cancelled` notification that says the time went to someone else.
 
-**Appointment:** `{ id, startsAt, endsAt, status, doctor: { id, firstName, lastName, specialty }, patient: { id, firstName, lastName }, nextStatuses }`.
+**Appointment:** `{ id, startsAt, endsAt, status, checkedInAt, doctor: { id, firstName, lastName, specialty }, patient: { id, firstName, lastName }, nextStatuses }`.
 `nextStatuses` lists what this user can do right now, so a page only needs to show a button for each of them.
 
-**Dashboard:** `appointments` are those of one day in Tunis (today by default), without requests, cancelled or rescheduled ones. `requests` are all the `pending` ones, whatever their day.
+**Dashboard:** `appointments` are those of one day in Tunis (today by default), without requests, cancelled or rescheduled ones. `requests` are all the `pending` ones, whatever their day. `waiting` are the patients who arrived today and haven't been seen, in order of arrival.
 
 | Error | When |
 |---|---|
 | 400 | Unknown status or invalid date |
 | 401 | Not logged in |
-| 403 | Not a patient or doctor, or this step belongs to the other person |
+| 403 | Not a patient, doctor or secretary, or this step belongs to the other person |
 | 404 | Doesn't exist, or belongs to other people |
 | 409 | Step not possible from this status or at this time, time already taken, or changed by someone else at that moment |
 
@@ -168,3 +169,21 @@ A user with the `patient` role but no patient profile gets two empty lists. Canc
 | 400 | Unknown query parameter |
 | 401 | Not logged in |
 | 403 | Not a patient |
+
+## Secretaries
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `GET /doctors/me/secretaries` | Doctor | none | `[{ id, firstName, lastName, email }]` |
+| `POST /doctors/me/secretaries` | Doctor | `{ email }` | 201 + the secretary. Adding someone twice changes nothing |
+| `DELETE /doctors/me/secretaries/:id` | Doctor | none | 204 |
+| `GET /secretary/doctors` | Secretary | none | `[{ id, firstName, lastName, specialty }]` |
+
+Adding answers 404 when no active secretary account has this email, or when the doctor has no profile yet. The answer is the same for a patient's email, so it can't be used to find out who has an account.
+
+## Notifications
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `GET /notifications` | Logged in | none | `{ unread, notifications }`, the latest 50, newest first |
+| `POST /notifications/read` | Logged in | `{ ids }`, 1 to 100 | 204. Ids of other people's notifications are ignored |

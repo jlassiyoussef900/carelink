@@ -42,12 +42,12 @@ Each person documents their own features here.
 | # | Requirement |
 |---|---|
 | AL-1 | An appointment only follows the steps of the state machine (`08-design-patterns.md`). `completed`, `cancelled`, `no_show` and `rescheduled` are final. |
-| AL-2 | The doctor confirms or refuses a request, checks the patient in, and starts and completes the consultation. |
+| AL-2 | The doctor or their secretary confirms or refuses a request and checks the patient in. Only the doctor starts and completes the consultation. |
 | AL-3 | The patient can only cancel. Nobody can cancel a confirmed appointment once it has started. |
 | AL-4 | Check-in is only possible on the day of the appointment, and "no show" only after its start time. |
 | AL-5 | Only one request can be confirmed for the same time. |
-| AL-6 | Only the doctor and the patient of an appointment can see or change it. |
-| AL-7 | When an appointment is confirmed or cancelled, the other person gets a notification. |
+| AL-6 | Only the doctor, the doctor's secretaries and the patient of an appointment can see or change it. |
+| AL-7 | When an appointment is confirmed or cancelled, the other side gets a notification. For the clinic, that is the doctor and their secretaries. |
 
 ## Booking
 
@@ -57,7 +57,7 @@ Each person documents their own features here.
 | BK-2 | Only a real free slot can be requested: on the doctor's schedule, in the future, and not taken by a confirmed appointment. |
 | BK-3 | Several patients may request the same slot; the doctor confirms one (the database refuses a second confirmation). |
 | BK-4 | A patient can't have two active appointments (pending, confirmed, checked in or in progress) at the same time, with any doctor, even with two requests at the same moment. |
-| BK-5 | The doctor is notified of each new request. |
+| BK-5 | The doctor and their secretaries are notified of each new request. |
 | BK-6 | A visitor who is not logged in sees the free times; choosing one leads to the login page and back to the doctor. |
 | BK-7 | A doctor who is also a patient can't book with their own profile. |
 
@@ -80,3 +80,13 @@ Each person documents their own features here.
 | PD-2 | They also see a history of the others (ended, cancelled, absent, requests nobody answered), newest first, the last 20. |
 | PD-3 | They can cancel an appointment when the state machine allows it (a request at any time, a confirmed appointment before it starts), after confirming the choice. |
 | PD-4 | Nobody sees another patient's appointments. |
+
+## Secretary
+
+| # | Requirement |
+|---|---|
+| SE-1 | A doctor adds a secretary with the email of an existing secretary account, and can remove them at any time. |
+| SE-2 | A secretary can work for several doctors, and a doctor can have several secretaries. |
+| SE-3 | A secretary only sees the appointments of doctors who added them. Once removed, they see nothing more. |
+| SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
+| SE-5 | Everyone can read their own notifications and mark them as read. |

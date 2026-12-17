@@ -78,3 +78,13 @@ Still to do on the shared pages: page language set to French, a "skip to content
 | Historique | The same rows, with "Terminé", "Annulé", "Absent", "Reporté", or "Sans réponse" for a request nobody answered. Empty: "Aucun rendez-vous passé." |
 
 States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix est définitif."), cancelling ("Annulation…"), cancelled (green message, announced by screen readers; the keyboard focus goes to "À venir"), cancel failed (session expired; "Ce rendez-vous vient de changer. La liste est à jour."; service down). Checked in the browser by Youssef.
+
+## Secretary and notifications
+
+| Screen | Path | States |
+|---|---|---|
+| Front desk (secretary) | `/secretary` | Loading, no doctor yet, one doctor, several doctors (list to choose from), then the same states as the doctor dashboard |
+| My secretaries (doctor) | `/doctor/secretaries` | Loading, empty, added, removed, unknown email, service down (with retry) |
+| Notifications | `/notifications` | Loading, empty, unread, all read, service down (with retry) |
+
+The front desk and the doctor dashboard are the same component (`appointments-board.tsx`). Only the buttons differ, and the API decides which ones each person gets.

@@ -22,7 +22,7 @@ import { bookSchema, type BookAppointment } from './booking.js';
 
 @Controller('appointments')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('patient', 'doctor')
+@Roles('patient', 'doctor', 'secretary')
 export class AppointmentsController {
   constructor(private readonly appointments: AppointmentsService) {}
 

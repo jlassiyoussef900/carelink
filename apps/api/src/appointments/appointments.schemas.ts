@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const appointmentIdSchema = z.uuid();
 
+export const doctorIdSchema = z.uuid();
+
 export const changeStatusSchema = z.strictObject({
   // `pending` and `rescheduled` are set by booking, never by hand.
   status: z.enum([

@@ -29,6 +29,7 @@ const appointmentFields = {
   startsAt: true,
   endsAt: true,
   status: true,
+  checkedInAt: true,
   doctor: { select: { id: true, specialty: true, user: person } },
   patient: { select: { id: true, user: person } },
 } satisfies Prisma.AppointmentSelect;
@@ -70,28 +71,63 @@ export class AppointmentsService {
     return toView(row, actor);
   }
 
-  /** A doctor's appointments of one day, and every request still to answer. */
-  async getDoctorDashboard(user: AuthUser, query: DashboardQuery) {
-    const date = query.date ?? tunisDate(new Date());
-    const find = (where: Prisma.AppointmentWhereInput) =>
+  getDoctorDashboard(user: AuthUser, query: DashboardQuery) {
+    return this.getDashboard({ userId: user.id }, 'doctor', query);
+  }
+
+  /** The same page for a secretary, for one of the doctors they work for. */
+  async getSecretaryDashboard(
+    user: AuthUser,
+    doctorId: string,
+    query: DashboardQuery,
+  ) {
+    if (!(await this.worksFor(user, doctorId))) {
+      throw new NotFoundException('Doctor not found');
+    }
+    return this.getDashboard({ id: doctorId }, 'secretary', query);
+  }
+
+  /**
+   * A doctor's appointments of one day, every request still to answer, and the
+   * patients who are waiting now, first arrived first.
+   */
+  private async getDashboard(
+    doctor: Prisma.DoctorProfileWhereInput,
+    actor: Actor,
+    query: DashboardQuery,
+  ) {
+    const today = tunisDate(new Date());
+    const date = query.date ?? today;
+    const onDay = (day: string) => ({
+      gte: startOfTunisDay(day),
+      lt: startOfTunisDay(day, 1),
+    });
+    const find = (
+      where: Prisma.AppointmentWhereInput,
+      first: Prisma.AppointmentOrderByWithRelationInput[] = [],
+    ) =>
       this.prisma.appointment.findMany({
-        where: { ...where, doctor: { userId: user.id } },
+        where: { ...where, doctor },
         select: appointmentFields,
-        orderBy: [{ startsAt: 'asc' }, { createdAt: 'asc' }],
+        orderBy: [...first, { startsAt: 'asc' }, { createdAt: 'asc' }],
       });
-    const [appointments, requests] = await Promise.all([
+    const [appointments, requests, waiting] = await Promise.all([
       find({
-        startsAt: { gte: startOfTunisDay(date), lt: startOfTunisDay(date, 1) },
+        startsAt: onDay(date),
         status: { notIn: ['pending', 'cancelled', 'rescheduled'] },
       }),
       find({ status: 'pending' }),
+      find({ startsAt: onDay(today), status: 'checked_in' }, [
+        { checkedInAt: 'asc' },
+      ]),
     ]);
     const views = (rows: AppointmentRow[]) =>
-      rows.map((row) => toView(row, 'doctor'));
+      rows.map((row) => toView(row, actor));
     return {
       date,
       appointments: views(appointments),
       requests: views(requests),
+      waiting: views(waiting),
     };
   }
 
@@ -239,7 +275,10 @@ export class AppointmentsService {
       db.appointment.update({
         // Also matching the old status makes a second, simultaneous change fail.
         where: { id: row.id, status: row.status },
-        data: { status },
+        data: {
+          status,
+          ...(status === 'checked_in' && { checkedInAt: new Date() }),
+        },
         select: appointmentFields,
       });
     try {
@@ -273,6 +312,14 @@ export class AppointmentsService {
     }
   }
 
+  private async worksFor(user: AuthUser, doctorId: string) {
+    if (!user.roles.includes('secretary')) return false;
+    const link = await this.prisma.doctorSecretary.findUnique({
+      where: { doctorId_secretaryId: { doctorId, secretaryId: user.id } },
+    });
+    return link !== null;
+  }
+
   /**
    * Once a slot is given to one patient, the other requests for that time can
    * never be confirmed. Closing them lets those patients book elsewhere.
@@ -294,21 +341,27 @@ export class AppointmentsService {
   }
 
   /**
-   * The appointment, if the user is its doctor or its patient. Anyone else gets
-   * the same 404 as for an id that doesn't exist.
+   * The appointment, if the user is its doctor, the doctor's secretary or its
+   * patient. Anyone else gets the same 404 as for an id that doesn't exist.
    */
   private async findMine(user: AuthUser, id: string) {
     const row = await this.prisma.appointment.findUnique({
       where: { id },
       select: appointmentFields,
     });
-    const actor: Actor | undefined =
-      row?.doctor.user.id === user.id && user.roles.includes('doctor')
-        ? 'doctor'
-        : row?.patient.user.id === user.id && user.roles.includes('patient')
-          ? 'patient'
-          : undefined;
+    const actor = row && (await this.actorFor(user, row));
     if (!row || !actor) throw new NotFoundException('Appointment not found');
     return { row, actor };
+  }
+
+  private async actorFor(
+    user: AuthUser,
+    { doctor, patient }: AppointmentRow,
+  ): Promise<Actor | undefined> {
+    const { id, roles } = user;
+    if (doctor.user.id === id && roles.includes('doctor')) return 'doctor';
+    if (await this.worksFor(user, doctor.id)) return 'secretary';
+    if (patient.user.id === id && roles.includes('patient')) return 'patient';
+    return undefined;
   }
 }

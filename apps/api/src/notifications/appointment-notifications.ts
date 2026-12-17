@@ -10,14 +10,12 @@ import type {
 } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-/** The other statuses happen at the clinic, so nobody needs a message. */
-const messages: Partial<
+type Messages = Partial<
   Record<AppointmentStatus, { type: NotificationType; content: string }>
-> = {
-  pending: {
-    type: 'appointment_requested',
-    content: 'Nouvelle demande de rendez-vous.',
-  },
+>;
+
+/** The other statuses happen at the clinic, so nobody needs a message. */
+const forPatient: Messages = {
   confirmed: {
     type: 'appointment_confirmed',
     content: 'Votre rendez-vous est confirmé.',
@@ -25,6 +23,16 @@ const messages: Partial<
   cancelled: {
     type: 'appointment_cancelled',
     content: 'Votre rendez-vous a été annulé.',
+  },
+};
+const forClinic: Messages = {
+  pending: {
+    type: 'appointment_requested',
+    content: 'Nouvelle demande de rendez-vous.',
+  },
+  cancelled: {
+    type: 'appointment_cancelled',
+    content: 'Le patient a annulé son rendez-vous.',
   },
 };
 
@@ -35,7 +43,7 @@ const slotTakenMessage = {
     'Ce créneau a été attribué à un autre patient. Vous pouvez choisir un autre horaire.',
 } as const;
 
-/** Tells the other person when an appointment is requested or changes. */
+/** Tells the other side when an appointment is requested or changes. */
 @Injectable()
 export class AppointmentNotifications {
   constructor(private readonly prisma: PrismaService) {}
@@ -43,15 +51,35 @@ export class AppointmentNotifications {
   // If this fails, Nest logs the error and the appointment keeps its new status.
   @OnEvent(APPOINTMENT_STATUS_CHANGED)
   async notify(event: AppointmentStatusChanged) {
-    const message = event.slotTaken ? slotTakenMessage : messages[event.status];
+    const byPatient = event.actor === 'patient';
+    const message = event.slotTaken
+      ? slotTakenMessage
+      : (byPatient ? forClinic : forPatient)[event.status];
     if (!message) return;
-    await this.prisma.notification.create({
-      data: {
+    const userIds = byPatient
+      ? await this.clinic(event.doctorUserId)
+      : [event.patientUserId];
+    await this.prisma.notification.createMany({
+      data: userIds.map((userId) => ({
         ...message,
+        userId,
         appointmentId: event.appointmentId,
-        userId:
-          event.actor === 'doctor' ? event.patientUserId : event.doctorUserId,
-      },
+      })),
     });
+  }
+
+  /** The doctor, and the people who still work as their secretary. */
+  private async clinic(doctorUserId: string) {
+    const links = await this.prisma.doctorSecretary.findMany({
+      where: {
+        doctor: { userId: doctorUserId },
+        secretary: {
+          status: 'active',
+          roles: { some: { role: 'secretary' } },
+        },
+      },
+      select: { secretaryId: true },
+    });
+    return [doctorUserId, ...links.map((link) => link.secretaryId)];
   }
 }

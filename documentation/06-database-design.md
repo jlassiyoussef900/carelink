@@ -24,6 +24,8 @@ erDiagram
     specialties ||--o{ doctor_profiles : practises
     doctor_profiles ||--o{ availabilities : "works during"
     doctor_profiles ||--o{ appointments : gives
+    doctor_profiles ||--o{ doctor_secretaries : "is helped by"
+    users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
     appointments |o--o| appointments : "rescheduled from"
     appointments |o--o{ notifications : "is about"
@@ -76,6 +78,10 @@ erDiagram
         smallint end_minute
         smallint slot_minutes
     }
+    doctor_secretaries {
+        uuid doctor_id PK, FK
+        uuid secretary_id PK, FK "a user"
+    }
     appointments {
         uuid id PK
         uuid patient_id FK
@@ -83,6 +89,7 @@ erDiagram
         timestamptz starts_at
         timestamptz ends_at
         appointment_status status
+        timestamptz checked_in_at "orders the waiting list"
         uuid rescheduled_from_id FK, UK
     }
     notifications {
@@ -112,6 +119,8 @@ erDiagram
 - **Appointments point to profiles, not users.** The database then refuses an appointment whose "doctor" has no doctor profile.
 - **Availability is a weekly pattern** in Tunis local time, stored as minutes after midnight. Free slots are calculated from it and from the booked appointments; they are not stored.
 - **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
+- **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
+- **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.
 - **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
 
 ## Rules enforced by the database
@@ -167,12 +176,10 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Role | Email |
 |---|---|
 | Admin | `admin@carelink.test` |
-| Secretary | `secretary@carelink.test` |
+| Secretary | `secretary@carelink.test` (works for Dr Amira and Dr Karim) |
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
 
 ## Not modelled yet
 
-- **Which doctors a secretary works for.** `feature/secretary` needs this for its ownership checks.
-- **Waiting list**, and the check-in time that orders it (`feature/secretary`).
 - **Days off and holidays.** Doctors can only describe a usual week.
