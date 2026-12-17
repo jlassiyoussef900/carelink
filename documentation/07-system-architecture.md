@@ -38,6 +38,7 @@ flowchart TD
         notifications[notifications]
     end
     appointments -->|guards| auth
+    appointments -->|free slots| availability
     appointments -.->|event| notifications
     features --> prisma[prisma]
     prisma --> db[(PostgreSQL)]
@@ -47,9 +48,9 @@ flowchart TD
 |---|---|
 | `auth` | Accounts, login, logout, guards |
 | `reference-data` | Lists of specialties and cities |
-| `doctors` | Doctor profiles, public and private |
+| `doctors` | Doctor search, and doctor profiles, public and private |
 | `availability` | Weekly schedule and free slots |
-| `appointments` | Appointment statuses and the doctor dashboard |
+| `appointments` | Booking, appointment statuses and the doctor dashboard |
 | `notifications` | Saves a notification when an appointment changes |
 | `prisma` | The one connection to the database |
 
@@ -87,7 +88,7 @@ sequenceDiagram
     Controller->>Service: changeStatus()
     Service->>DB: read the appointment
     Note over Service: not theirs: 404<br/>step not allowed: 409
-    Service->>DB: save the new status
+    Service->>DB: save the new status, close the other requests for that time
     Note over DB: overlaps another one: 409
     Service-->>Web: updated appointment
     Web-->>Doctor: new status and buttons
