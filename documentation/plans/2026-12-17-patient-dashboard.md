@@ -669,17 +669,23 @@ In `apps/web/src/components/site-header.tsx`, inside `{user ? (<>`, before the l
 
 - [ ] **Step 2: After a booking**
 
-In `apps/web/src/app/doctors/[id]/free-slots.tsx`, add `import Link from "next/link";` to the imports, and replace the notice paragraph's content `{notice}` with:
+Since PR #10, the message paragraph (`role="status"`, `ref={status}`) is always on the page and empty until a booking is sent, so screen readers announce it. Keep that paragraph; add the link only when there is a message.
+
+In `apps/web/src/app/doctors/[id]/free-slots.tsx`, add `import Link from "next/link";` to the imports, and replace `{notice}` inside that paragraph with:
 
 ```tsx
-          {notice}{" "}
-          <Link
-            href="/patient/appointments"
-            className="font-medium underline"
-          >
-            Voir mes rendez-vous
-          </Link>
+        {notice}
+        {notice && (
+          <>
+            {" "}
+            <Link href="/patient/appointments" className={link}>
+              Voir mes rendez-vous
+            </Link>
+          </>
+        )}
 ```
+
+and add `link` to the names imported from `@/lib/doctor-theme`.
 
 - [ ] **Step 3: Build and lint**
 
