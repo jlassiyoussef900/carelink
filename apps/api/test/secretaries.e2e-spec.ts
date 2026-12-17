@@ -240,6 +240,38 @@ describe.skipIf(!process.env.DATABASE_URL)('secretaries', () => {
       expect(ids(other.body.waiting)).toEqual([second.id, first.id]);
     }));
 
+  it("doesn't let a secretary confirm their own request as a patient", () =>
+    rolledBack(async (tx) => {
+      const { doctor, patient, secretary, book, link } = await setup(tx);
+      await link();
+      const own = await tx.patientProfile.create({
+        data: { userId: secretary.id },
+      });
+      const mine = await book('pending', undefined, own.id);
+      const other = await book(
+        'pending',
+        new Date('2030-01-07T09:00:00Z'),
+        patient.id,
+      );
+      const desk = await startApi(tx, {
+        id: secretary.id,
+        roles: ['patient', 'secretary'],
+      });
+
+      const { body } = await desk
+        .get(`/secretary/doctors/${doctor.id}/dashboard`)
+        .expect(200);
+      expect(body.requests).toMatchObject([
+        { id: mine.id, nextStatuses: ['cancelled'] },
+        { id: other.id, nextStatuses: ['confirmed', 'cancelled'] },
+      ]);
+      const change = (id: string, status: string) =>
+        desk.patch(`/appointments/${id}/status`).send({ status });
+      await change(mine.id, 'confirmed').expect(403);
+      await change(mine.id, 'cancelled').expect(200);
+      await change(other.id, 'confirmed').expect(200);
+    }));
+
   it('gives nothing to someone who is linked but no longer a secretary', () =>
     rolledBack(async (tx) => {
       const { doctor, patient, secretary, as, book, link } = await setup(tx);

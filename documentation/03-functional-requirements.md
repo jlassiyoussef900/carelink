@@ -60,6 +60,7 @@ Each person documents their own features here.
 | BK-5 | The doctor and their secretaries are notified of each new request. |
 | BK-6 | A visitor who is not logged in sees the free times; choosing one leads to the login page and back to the doctor. |
 | BK-7 | A doctor who is also a patient can't book with their own profile. |
+| BK-8 | A time that is confirmed for someone else while a booking is being sent is refused, so no request stays open for a taken time. |
 
 ## Doctor dashboard
 
@@ -90,6 +91,7 @@ Each person documents their own features here.
 | SE-3 | A secretary only sees the appointments of doctors who added them. Once removed, they see nothing more. |
 | SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
 | SE-5 | Everyone can read their own notifications and mark them as read. |
+| SE-6 | A secretary who is also a patient can't confirm or check in their own appointment. On it, they can only do what a patient can. |
 
 ## Medicines
 
