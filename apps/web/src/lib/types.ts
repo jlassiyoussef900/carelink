@@ -203,3 +203,87 @@ export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
 
 /** At most 20 items; `total` counts every match. */
 export type MedicineSearchResult = { items: Medicine[]; total: number };
+
+export type EntryKind = "condition" | "allergy" | "vaccination" | "consultation";
+export type AllergySeverity = "mild" | "moderate" | "severe";
+
+/** One line of a medical record. Dates are YYYY-MM-DD. */
+export type MedicalEntry = {
+  id: string;
+  kind: EntryKind;
+  title: string;
+  details: string | null;
+  occurredOn: string;
+  endedOn: string | null;
+  reaction: string | null;
+  severity: AllergySeverity | null;
+  dose: string | null;
+  appointmentId: string | null;
+  followUpOn: string | null;
+  /** Who wrote it: the patient, or a doctor. */
+  source: "patient" | "doctor";
+  author: { firstName: string; lastName: string } | null;
+  /** It replaced an earlier version. */
+  corrected: boolean;
+  createdAt: string;
+  /** The logged-in user wrote it, so they can correct or remove it. */
+  canChange: boolean;
+};
+
+/** What `POST .../record` takes. */
+export type EntryBody =
+  | {
+      kind: "condition";
+      title: string;
+      occurredOn: string;
+      endedOn?: string;
+      details?: string;
+    }
+  | {
+      kind: "allergy";
+      title: string;
+      occurredOn: string;
+      reaction?: string;
+      severity?: AllergySeverity;
+      details?: string;
+    }
+  | {
+      kind: "vaccination";
+      title: string;
+      occurredOn: string;
+      dose?: string;
+      details?: string;
+    }
+  | {
+      kind: "consultation";
+      appointmentId: string;
+      title: string;
+      details: string;
+      followUpOn?: string;
+    };
+
+export type RecordShares = {
+  doctors: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    specialty: Specialty;
+    /** Null when the record isn't shared with this doctor. */
+    sharedAt: string | null;
+  }[];
+};
+
+export type SharedPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+  sharedAt: string;
+};
+
+export type DoctorPatientRecord = {
+  patient: Omit<SharedPatient, "sharedAt">;
+  entries: MedicalEntry[];
+  /** Completed appointments of this doctor that have no summary yet. */
+  toSummarize: { id: string; startsAt: string }[];
+};
