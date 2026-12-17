@@ -5,7 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AvailabilityService } from '../availability/availability.service.js';
+import {
+  AvailabilityService,
+  TAKEN_STATUSES,
+} from '../availability/availability.service.js';
 import { startOfTunisDay, tunisDate } from '../availability/tunis-time.js';
 import type { AuthUser } from '../common/current-user.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -58,6 +61,10 @@ function toView(row: AppointmentRow, actor: Actor) {
   };
 }
 
+/** On your own appointment you are the patient, whatever your job is. */
+const isPatientOf = (user: AuthUser, { patient }: AppointmentRow) =>
+  patient.user.id === user.id;
+
 @Injectable()
 export class AppointmentsService {
   constructor(
@@ -72,7 +79,7 @@ export class AppointmentsService {
   }
 
   getDoctorDashboard(user: AuthUser, query: DashboardQuery) {
-    return this.getDashboard({ userId: user.id }, 'doctor', query);
+    return this.getDashboard({ userId: user.id }, user, 'doctor', query);
   }
 
   /** The same page for a secretary, for one of the doctors they work for. */
@@ -84,7 +91,7 @@ export class AppointmentsService {
     if (!(await this.worksFor(user, doctorId))) {
       throw new NotFoundException('Doctor not found');
     }
-    return this.getDashboard({ id: doctorId }, 'secretary', query);
+    return this.getDashboard({ id: doctorId }, user, 'secretary', query);
   }
 
   /**
@@ -93,7 +100,8 @@ export class AppointmentsService {
    */
   private async getDashboard(
     doctor: Prisma.DoctorProfileWhereInput,
-    actor: Actor,
+    user: AuthUser,
+    role: Actor,
     query: DashboardQuery,
   ) {
     const today = tunisDate(new Date());
@@ -122,7 +130,7 @@ export class AppointmentsService {
       ]),
     ]);
     const views = (rows: AppointmentRow[]) =>
-      rows.map((row) => toView(row, actor));
+      rows.map((row) => toView(row, isPatientOf(user, row) ? 'patient' : role));
     return {
       date,
       appointments: views(appointments),
@@ -211,6 +219,23 @@ export class AppointmentsService {
           throw new ConflictException(
             'Vous avez déjà un rendez-vous à cette heure',
           );
+        }
+        // The slot was free when we looked, but the doctor may have confirmed
+        // someone else since. A confirmation locks the doctor's row, so it is
+        // either visible here, or it waits and then closes this request.
+        // Bookings share the lock: they don't wait for each other.
+        await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${doctorId}::uuid FOR SHARE`;
+        const taken = await tx.appointment.findFirst({
+          where: {
+            doctorId,
+            status: { in: [...TAKEN_STATUSES] },
+            startsAt: { lt: slot.endsAt },
+            endsAt: { gt: slot.startsAt },
+          },
+          select: { id: true },
+        });
+        if (taken) {
+          throw new ConflictException('Ce créneau n’est plus disponible');
         }
         return tx.appointment.create({
           data: {
@@ -356,12 +381,15 @@ export class AppointmentsService {
 
   private async actorFor(
     user: AuthUser,
-    { doctor, patient }: AppointmentRow,
+    row: AppointmentRow,
   ): Promise<Actor | undefined> {
     const { id, roles } = user;
-    if (doctor.user.id === id && roles.includes('doctor')) return 'doctor';
-    if (await this.worksFor(user, doctor.id)) return 'secretary';
-    if (patient.user.id === id && roles.includes('patient')) return 'patient';
+    // First, so that a secretary can't confirm their own request.
+    if (isPatientOf(user, row)) {
+      return roles.includes('patient') ? 'patient' : undefined;
+    }
+    if (row.doctor.user.id === id && roles.includes('doctor')) return 'doctor';
+    if (await this.worksFor(user, row.doctor.id)) return 'secretary';
     return undefined;
   }
 }
