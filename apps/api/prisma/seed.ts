@@ -178,6 +178,11 @@ function demoAppointmentId(n: number): string {
   return `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 }
 
+/** Same idea for the medical entries. */
+function demoEntryId(n: number): string {
+  return `00000000-0000-7000-8001-${String(n).padStart(12, '0')}`;
+}
+
 async function seed(tx: Prisma.TransactionClient) {
   const cityIds = new Map<string, number>();
   for (const city of cities) {
@@ -424,6 +429,57 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's record: two entries of his own, one by Dr Amira, shared with her.
+  const sami = patientIds.get('sami')!;
+  const amira = doctorIds.get('amira')!;
+  const entries: Omit<Prisma.MedicalEntryUncheckedCreateInput, 'patientId'>[] =
+    [
+      {
+        kind: 'condition',
+        title: 'Asthme',
+        details: 'Inhalateur en cas de crise.',
+        occurredOn: new Date('2012-09-01'),
+        source: 'patient',
+        authorId: sami.userId,
+      },
+      {
+        kind: 'vaccination',
+        title: 'Grippe saisonnière',
+        dose: '1 dose',
+        occurredOn: new Date('2026-10-15'),
+        source: 'patient',
+        authorId: sami.userId,
+      },
+      {
+        kind: 'allergy',
+        title: 'Pénicilline',
+        reaction: 'Urticaire',
+        severity: 'moderate',
+        occurredOn: new Date('2019-04-20'),
+        source: 'doctor',
+        authorId: amira.userId,
+      },
+    ];
+  // Corrections made in the browser point to these; they let go (SET NULL).
+  await tx.medicalEntry.deleteMany({
+    where: { id: { in: entries.map((_, i) => demoEntryId(i + 1)) } },
+  });
+  for (const [index, entry] of entries.entries()) {
+    await tx.medicalEntry.create({
+      data: { ...entry, id: demoEntryId(index + 1), patientId: sami.profileId },
+    });
+  }
+  const openShare = {
+    patientId: sami.profileId,
+    doctorId: amira.profileId,
+    revokedAt: null,
+  };
+  if (!(await tx.recordShare.findFirst({ where: openShare }))) {
+    await tx.recordShare.create({
+      data: { patientId: sami.profileId, doctorId: amira.profileId },
+    });
+  }
+
   for (const [name, molecule, dosage, form, stock] of medicines) {
     const stockNow = { stock, stockUpdatedAt: new Date() };
     await tx.medicine.upsert({
@@ -445,6 +501,7 @@ async function seed(tx: Prisma.TransactionClient) {
     patients: patients.length,
     appointments: appointments.length,
     medicines: medicines.length,
+    medicalEntries: entries.length,
   };
 }
 
