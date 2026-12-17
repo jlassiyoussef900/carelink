@@ -11,6 +11,7 @@ import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { PrescriptionsModule } from './prescriptions/prescriptions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SecretariesModule } from './secretaries/secretaries.module.js';
 import { ReferenceDataModule } from './reference-data/reference-data.module.js';
@@ -32,6 +33,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     NotificationsModule,
     SecretariesModule,
     MedicinesModule,
+    PrescriptionsModule,
   ],
   controllers: [AppController],
   providers: [
