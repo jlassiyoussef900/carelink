@@ -17,7 +17,7 @@ export const changeStatusSchema = z.strictObject({
 });
 export type ChangeStatus = z.infer<typeof changeStatusSchema>;
 
-export const dashboardQuerySchema = z.object({
+export const dashboardQuerySchema = z.strictObject({
   /** The day to show, as YYYY-MM-DD in Tunis. Today when left out. */
   date: z.iso.date().optional(),
 });
