@@ -11,6 +11,7 @@ import {
   type NotificationType,
   type Prisma,
 } from '../src/generated/prisma/client.js';
+import { toSearchText } from '../src/medicines/search-text.js';
 
 /** argon2id hash of the shared demo password: CareLink123! */
 const DEMO_PASSWORD_HASH =
@@ -33,6 +34,27 @@ const cities = [
   { name: 'Gabès', nameAr: 'قابس', governorate: 'Gabès' },
   { name: 'Gafsa', nameAr: 'قفصة', governorate: 'Gafsa' },
 ];
+
+/** Real molecules, but invented brands and invented stock. */
+const medicines = [
+  ['Amoxidemo', 'Amoxicilline', '1 g', 'comprimé', 'out_of_stock'],
+  ['Moxifict', 'Amoxicilline', '1 g', 'comprimé', 'available'],
+  ['Amoxitest', 'Amoxicilline', '1 g', 'comprimé', 'low'],
+  ['Amoxidemo', 'Amoxicilline', '500 mg', 'gélule', 'available'],
+  ['Dolodemo', 'Paracétamol', '500 mg', 'comprimé', 'available'],
+  ['Paratest', 'Paracétamol', '500 mg', 'comprimé', 'available'],
+  ['Fictidol', 'Paracétamol', '500 mg', 'comprimé', 'low'],
+  ['Dolodemo', 'Paracétamol', '1 g', 'comprimé', 'available'],
+  ['Amlodemo', 'Amlodipine', '5 mg', 'comprimé', 'low'],
+  ['Tensifict', 'Amlodipine', '5 mg', 'comprimé', 'available'],
+  ['Amlodemo', 'Amlodipine', '10 mg', 'comprimé', 'available'],
+  ['Metfodemo', 'Metformine', '850 mg', 'comprimé', 'out_of_stock'],
+  ['Glucotest', 'Metformine', '850 mg', 'comprimé', 'low'],
+  ['Omedemo', 'Oméprazole', '20 mg', 'gélule', 'available'],
+  ['Gastrofict', 'Oméprazole', '20 mg', 'gélule', 'out_of_stock'],
+  ['Lorademo', 'Loratadine', '10 mg', 'comprimé', 'available'],
+  ['Salbudemo', 'Salbutamol', '100 µg', 'spray', 'out_of_stock'],
+] as const;
 
 const specialties = [
   { name: 'Médecine générale', nameAr: 'طب عام' },
@@ -402,10 +424,27 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  for (const [name, molecule, dosage, form, stock] of medicines) {
+    const stockNow = { stock, stockUpdatedAt: new Date() };
+    await tx.medicine.upsert({
+      where: { name_dosage_form: { name, dosage, form } },
+      create: {
+        name,
+        molecule,
+        dosage,
+        form,
+        searchText: toSearchText(name, molecule),
+        ...stockNow,
+      },
+      update: stockNow,
+    });
+  }
+
   return {
     doctors: doctors.length,
     patients: patients.length,
     appointments: appointments.length,
+    medicines: medicines.length,
   };
 }
 

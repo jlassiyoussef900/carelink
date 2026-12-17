@@ -48,6 +48,14 @@ enum AppointmentStatus {
   @@map("appointment_status")
 }
 
+enum StockStatus {
+  available
+  low
+  out_of_stock
+
+  @@map("stock_status")
+}
+
 enum NotificationType {
   appointment_requested
   appointment_confirmed
@@ -117,6 +125,25 @@ model Specialty {
   doctors DoctorProfile[]
 
   @@map("specialties")
+}
+
+/// A medicine as it is sold: one brand, one dosage, one form. Two rows with the
+/// same molecule, dosage and form are alternatives to each other.
+model Medicine {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  /// Brand name, without the dosage.
+  name           String
+  molecule       String
+  dosage         String
+  form           String
+  stock          StockStatus
+  stockUpdatedAt DateTime    @default(now()) @map("stock_updated_at") @db.Timestamptz(3)
+  /// Name and molecule in lower case, without accents. See toSearchText().
+  searchText     String      @map("search_text")
+
+  @@unique([name, dosage, form])
+  @@index([molecule, dosage, form])
+  @@map("medicines")
 }
 
 model PatientProfile {
