@@ -268,7 +268,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Done: `GET /doctors` search (name, specialty, city; every word must be in the first or last name; `%` and `_` escaped; verified and active doctors only; 20 per page, sorted by last name) and the French page `/doctors` (GET form with the filters in the URL, cities grouped by governorate, paging, loading, empty and error states). Links from the home page and header. 22 unit tests, 17 e2e tests on Neon, manual browser check passed (10 points). Docs 03, 09, 11 and 13; spec and plan in `documentation/specs` and `documentation/plans`.
 - Also: PR #5 (auth) was reviewed and merged by Oumayma; merged `main` into this branch.
 - Known limit: after a search the keyboard focus goes back to the top of the page (classic form behaviour).
-- Stopped at: PR #16 open, waiting for Oumayma's review.
+- Stopped at: PR open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews and merges `feature/doctor-search`. **Youssef** reviews PR #6 (availability), then starts `feature/booking`.
 - Reviewed and merged by Oumayma (PR #12), with three small remarks.
 
@@ -287,7 +287,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
 - Note: PR #4 was merged by its author, without the review the team rules ask for. Login takes ~0.25 s (up to 1 s when Neon wakes up) because of argon2; we keep it.
-- Stopped at: PR #16 open, waiting for Oumayma's review.
+- Stopped at: PR open, waiting for Oumayma's review.
 - Next: **Oumayma** reviews and merges `feature/auth`, then continues `feature/availability`. **Youssef** starts `feature/doctor-search`.
 
 ### 2026-12-16, `feature/doctor-profiles` (Oumayma's task)
