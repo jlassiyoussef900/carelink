@@ -1,4 +1,4 @@
-export type Role = "patient" | "doctor" | "secretary" | "admin";
+export type Role = 'patient' | 'doctor' | 'secretary' | 'admin';
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -17,7 +17,7 @@ export interface RegisterInput {
   firstName: string;
   lastName: string;
   phone?: string;
-  role: "patient" | "doctor";
+  role: 'patient' | 'doctor';
 }
 
 export type Specialty = { id: number; name: string; nameAr: string | null };
@@ -43,7 +43,7 @@ export type Doctor = {
 /** What doctors see of their own profile. */
 export type OwnDoctorProfile = Doctor & {
   licenseNumber: string;
-  verificationStatus: "pending" | "verified" | "rejected";
+  verificationStatus: 'pending' | 'verified' | 'rejected';
 };
 
 /** Answer of GET /doctors (search). */
@@ -71,14 +71,14 @@ export type Schedule = {
 export type Slot = { startsAt: string; endsAt: string };
 
 export type AppointmentStatus =
-  | "pending"
-  | "confirmed"
-  | "checked_in"
-  | "in_progress"
-  | "completed"
-  | "cancelled"
-  | "no_show"
-  | "rescheduled";
+  | 'pending'
+  | 'confirmed'
+  | 'checked_in'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show'
+  | 'rescheduled';
 
 export type Appointment = {
   id: string;
