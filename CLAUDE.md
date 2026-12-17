@@ -22,12 +22,25 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
 5. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
-**Oumayma (`oumaymabentaher`):**
-1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. #13 and #14 are finished too, and wait for the decision below.
-2. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+**Oumayma (`oumaymabentaher`):** everything that is still open for you, in order. (Youssef's list of 2026-12-17, which missed the merge of #17, updated.)
+
+*Now*
+1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. It covers the day 7 points of the #8 and #11 reviews.
+2. **Decide #13 (medicines) and #14 (AI prescription scan) with Youssef** (see Blockers / requests). Until then, leave them as drafts.
+   - If #13 is merged: after the merge, `npm install`, `npm run db:deploy`, then `npm run db:seed` (it adds the invented medicines).
+   - If #14 stays: try it with a real AI key and a few made-up, handwritten prescriptions. The key goes in the root `.env.local` (`ANTHROPIC_API_KEY`), never in git. Write in the PR how it went.
 3. Test `main` in the browser on your own computer.
-4. Try the prescription scan with a real AI key, with made-up prescriptions.
-5. Next: a first draft of `documentation/report.md`.
+
+*Rules to keep*
+4. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
+5. After pulling `main`: `npm install`, and `npm run db:deploy` if a merged PR has a migration. #11's migration is already applied on Neon (2026-12-17).
+
+*Day 7*
+6. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
+
+*Day 8–9*
+7. Add `admin` to the module diagram in `documentation/07-system-architecture.md` once `feature/admin` is merged.
+8. A first draft of `documentation/report.md` (both write it): the idea, who it helps, how it's used, and the documentation and design content.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
