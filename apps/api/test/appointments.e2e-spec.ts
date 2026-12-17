@@ -24,6 +24,15 @@ describe('appointment access', () => {
     await api.get(`/appointments/${anyId}`).expect(403);
   });
 
+  it('keeps the dashboard for doctors', async () => {
+    const path = '/doctors/me/dashboard';
+    await (await startApi({})).get(path).expect(401);
+    const patient = await startApi({}, { id: anyId, roles: ['patient'] });
+    await patient.get(path).expect(403);
+    const doctor = await startApi({}, { id: anyId, roles: ['doctor'] });
+    await doctor.get(`${path}?date=tomorrow`).expect(400);
+  });
+
   it.each(['pending', 'rescheduled', 'done'])(
     'rejects the status %s',
     async (status) => {
@@ -64,11 +73,12 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
     const book = (
       status: AppointmentStatus,
       startsAt = new Date('2030-01-07T08:00:00Z'),
+      patientId = patient.id,
     ) =>
       tx.appointment.create({
         data: {
           doctorId: doctor.id,
-          patientId: patient.id,
+          patientId,
           startsAt,
           endsAt: new Date(startsAt.getTime() + 30 * 60_000),
           status,
@@ -90,7 +100,8 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       expect(response.status, JSON.stringify(response.body)).toBe(expected);
       return response.body;
     };
-    return { book, change, doctorUser, patientUser, strangerUser };
+    const strangerId = stranger.id;
+    return { book, change, doctorUser, patientUser, strangerUser, strangerId };
   }
 
   it('goes from request to completed, and tells the patient it is confirmed', () =>
@@ -153,14 +164,76 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       await change(strangerUser, id, 'cancelled', 404);
     }));
 
-  it('answers 409 when the second request for a slot is confirmed', () =>
+  it('closes the other requests for a slot once one is confirmed', () =>
     rolledBack(async (tx) => {
-      const { book, change, doctorUser } = await setup(tx);
-      const first = await book('pending');
-      const second = await book('pending');
+      const {
+        book,
+        change,
+        doctorUser,
+        patientUser,
+        strangerUser,
+        strangerId,
+      } = await setup(tx);
+      const at = (time: string) => new Date(`2030-01-07T${time}:00Z`);
+      const first = await book('pending', at('08:00'));
+      const same = await book('pending', at('08:00'), strangerId);
+      const partly = await book('pending', at('08:15'), strangerId);
+      // These two only touch the confirmed time, so they stay open.
+      const before = await book('pending', at('07:30'), strangerId);
+      const after = await book('pending', at('08:30'), strangerId);
       await change(doctorUser, first.id, 'confirmed', 200);
-      const { message } = await change(doctorUser, second.id, 'confirmed', 409);
+
+      const rows = await tx.appointment.findMany({
+        where: { doctor: { userId: doctorUser.id } },
+      });
+      const status = Object.fromEntries(rows.map((r) => [r.id, r.status]));
+      expect(status).toEqual({
+        [first.id]: 'confirmed',
+        [same.id]: 'cancelled',
+        [partly.id]: 'cancelled',
+        [before.id]: 'pending',
+        [after.id]: 'pending',
+      });
+
+      const notifications = await tx.notification.findMany({
+        where: { appointmentId: { in: rows.map((r) => r.id) } },
+      });
+      const told = (id: string) =>
+        notifications.filter((n) => n.appointmentId === id);
+      expect(notifications).toHaveLength(3);
+      expect(told(first.id)).toMatchObject([
+        { userId: patientUser.id, type: 'appointment_confirmed' },
+      ]);
+      for (const { id } of [same, partly]) {
+        expect(told(id)).toMatchObject([
+          {
+            userId: strangerUser.id,
+            type: 'appointment_cancelled',
+            content: expect.stringContaining('attribué à un autre patient'),
+          },
+        ]);
+      }
+      await change(doctorUser, same.id, 'confirmed', 409);
+    }));
+
+  it('keeps every request open when the confirmation is refused', () =>
+    rolledBack(async (tx) => {
+      const { book, change, doctorUser, strangerId } = await setup(tx);
+      await book('confirmed');
+      const request = await book('pending');
+      const other = await book('pending', undefined, strangerId);
+      const { message } = await change(
+        doctorUser,
+        request.id,
+        'confirmed',
+        409,
+      );
       expect(message).toMatch(/already confirmed/);
+      expect(
+        await tx.appointment.count({
+          where: { id: { in: [request.id, other.id] }, status: 'pending' },
+        }),
+      ).toBe(2);
     }));
 
   it('refuses a change when someone else changed it at the same moment', () =>
@@ -180,13 +253,44 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
         update: (args: Prisma.AppointmentUpdateArgs) =>
           tx.appointment.update(args),
       };
+      const db = {
+        appointment,
+        $queryRaw: () => Promise.resolve([]),
+        $transaction: (run: (inner: unknown) => unknown) => run(db),
+      };
       const service = new AppointmentsService(
-        { appointment } as unknown as PrismaService,
+        db as unknown as PrismaService,
         new EventEmitter2(),
         {} as AvailabilityService,
       );
       await expect(
         service.changeStatus(doctorUser, id, { status: 'confirmed' }),
       ).rejects.toThrow('just changed');
+    }));
+
+  it("shows a doctor one day and all open requests, but nobody else's", () =>
+    rolledBack(async (tx) => {
+      const { book, doctorUser, strangerUser } = await setup(tx);
+      // 2030-01-07 in Tunis runs from 23:00 UTC the day before to 23:00 UTC.
+      const first = await book('confirmed', new Date('2030-01-06T23:00:00Z'));
+      const last = await book('completed', new Date('2030-01-07T22:30:00Z'));
+      await book('confirmed', new Date('2030-01-06T22:30:00Z'));
+      await book('confirmed', new Date('2030-01-07T23:00:00Z'));
+      await book('cancelled');
+      const request = await book('pending', new Date('2030-02-01T08:00:00Z'));
+
+      const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
+      const path = '/doctors/me/dashboard?date=2030-01-07';
+      const api = await startApi(tx, doctorUser);
+      const { body } = await api.get(path).expect(200);
+      expect(body.date).toBe('2030-01-07');
+      expect(ids(body.appointments)).toEqual([first.id, last.id]);
+      expect(ids(body.requests)).toEqual([request.id]);
+      expect(body.requests[0].nextStatuses).toEqual(['confirmed', 'cancelled']);
+
+      const other = await startApi(tx, { ...strangerUser, roles: ['doctor'] });
+      await other
+        .get(path)
+        .expect(200, { date: '2030-01-07', appointments: [], requests: [] });
     }));
 });

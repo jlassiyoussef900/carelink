@@ -41,3 +41,11 @@ On the doctor's page, the free times are buttons.
 | Doctor, secretary, admin | Nothing: the times are labels, with "Seuls les patients peuvent prendre rendez-vous." |
 
 Confirmation box states: asking (day, time, length, "Le médecin doit confirmer votre demande."), sending ("Envoi…"), sent (green message, the list reloads), refused (the API's message, and for a taken time the list reloads), session expired ("Votre session a expiré. Reconnectez-vous."), failed ("La demande n’a pas pu être envoyée. Réessayez.").
+
+## Doctor dashboard
+
+| Screen | Path | States |
+|---|---|---|
+| My appointments (doctor) | `/doctor/dashboard` | Loading, no request, no appointment that day, step refused, page out of date, service down (with retry). Sends visitors who aren't logged in to `/login` |
+
+The doctor pages share a menu: Rendez-vous, Mes horaires, Mon profil.

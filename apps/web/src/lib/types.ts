@@ -69,3 +69,36 @@ export type Schedule = {
 
 /** A free time slot, as ISO dates. */
 export type Slot = { startsAt: string; endsAt: string };
+
+export type AppointmentStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'checked_in'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show'
+  | 'rescheduled';
+
+export type Appointment = {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  status: AppointmentStatus;
+  doctor: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    specialty: Specialty;
+  };
+  patient: { id: string; firstName: string; lastName: string };
+  /** What the logged-in user can do now: show one button for each. */
+  nextStatuses: AppointmentStatus[];
+};
+
+export type DoctorDashboard = {
+  /** YYYY-MM-DD in Tunis. */
+  date: string;
+  appointments: Appointment[];
+  requests: Appointment[];
+};

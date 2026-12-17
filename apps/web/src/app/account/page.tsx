@@ -34,6 +34,13 @@ function AccountView() {
           so patients can find you.
         </div>
       )}
+      {user.roles.includes('doctor') && (
+        <p className="mb-6">
+          <Link href="/doctor/dashboard" className="font-medium underline">
+            Open my appointments
+          </Link>
+        </p>
+      )}
       <button
         onClick={handleLogout}
         className="rounded-lg border border-zinc-300 px-4 py-2 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"

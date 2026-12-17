@@ -60,3 +60,14 @@ Each person documents their own features here.
 | BK-5 | The doctor is notified of each new request. |
 | BK-6 | A visitor who is not logged in sees the free times; choosing one leads to the login page and back to the doctor. |
 | BK-7 | A doctor who is also a patient can't book with their own profile. |
+
+## Doctor dashboard
+
+| # | Requirement |
+|---|---|
+| DD-1 | A doctor sees every request still to answer, earliest first, whatever its day. |
+| DD-2 | A doctor sees the appointments of one day, today by default, and can move to other days. |
+| DD-3 | Each appointment only offers the steps that are possible now (see "Appointment lifecycle"). |
+| DD-4 | Refusing, cancelling and "absent" are final, so the doctor is asked to confirm first. |
+| DD-5 | The page updates itself every minute. |
+| DD-6 | Confirming a request cancels the other requests for that time with the same doctor, and tells those patients that the time went to someone else. The doctor sees this before confirming. |
