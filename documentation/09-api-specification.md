@@ -116,6 +116,8 @@ An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 
 **Body:** `{ "status": "confirmed" }`. Possible values: `confirmed`, `cancelled`, `checked_in`, `in_progress`, `completed`, `no_show`. Refusing a request is `cancelled`.
 
+**Confirming** also cancels the doctor's other `pending` requests that overlap this time, in the same transaction. Each of those patients gets an `appointment_cancelled` notification that says the time went to someone else.
+
 **Appointment:** `{ id, startsAt, endsAt, status, doctor: { id, firstName, lastName, specialty }, patient: { id, firstName, lastName }, nextStatuses }`.
 `nextStatuses` lists what this user can do right now, so a page only needs to show a button for each of them.
 

@@ -42,3 +42,4 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | That rule is enforced by locking the patient's row, not by a new constraint | No migration while Oumayma has one open; only one patient's requests wait |
 | 2026-12-17 | Booking messages in French | The page shows them as they are; the doctor pages are in French |
 | 2026-12-17 | Booking calls `$transaction` directly, no helper | In Prisma 7 a transaction inside the e2e tests' transaction becomes a savepoint, so the same code runs in both |
+| 2026-12-17 | Confirming a request cancels the other requests for that time | They can never be confirmed, and they stop the patient from booking another doctor at that hour. Proposed by Youssef |

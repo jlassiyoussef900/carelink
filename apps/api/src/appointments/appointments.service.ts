@@ -178,14 +178,25 @@ export class AppointmentsService {
         : new ConflictException(result.message);
     }
 
-    const updated = await this.saveStatus(row, status);
+    const { updated, closed } = await this.saveStatus(row, status);
+    const doctorUserId = row.doctor.user.id;
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
       actor,
-      doctorUserId: row.doctor.user.id,
+      doctorUserId,
       patientUserId: row.patient.user.id,
     } satisfies AppointmentStatusChanged);
+    for (const request of closed) {
+      await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+        appointmentId: request.id,
+        status: 'cancelled',
+        slotTaken: true,
+        actor,
+        doctorUserId,
+        patientUserId: request.patient.userId,
+      } satisfies AppointmentStatusChanged);
+    }
     return toView(updated, actor);
   }
 
@@ -193,13 +204,28 @@ export class AppointmentsService {
     row: AppointmentRow,
     status: ChangeStatus['status'],
   ) {
-    try {
-      return await this.prisma.appointment.update({
+    const save = (db: Prisma.TransactionClient) =>
+      db.appointment.update({
         // Also matching the old status makes a second, simultaneous change fail.
         where: { id: row.id, status: row.status },
         data: { status },
         select: appointmentFields,
       });
+    try {
+      if (status !== 'confirmed') {
+        return { updated: await save(this.prisma), closed: [] };
+      }
+      return await this.prisma.$transaction(
+        async (tx) => {
+          // Two confirmations of the same doctor wait for each other here.
+          // Without this, each could wait for the request the other one closes.
+          await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${row.doctor.id}::uuid FOR NO KEY UPDATE`;
+          const updated = await save(tx);
+          return { updated, closed: await this.closeOtherRequests(tx, row) };
+        },
+        // Neon can need a few seconds to wake up.
+        { maxWait: 10_000, timeout: 10_000 },
+      );
     } catch (error) {
       if (isOverlapError(error)) {
         throw new ConflictException(
@@ -214,6 +240,26 @@ export class AppointmentsService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Once a slot is given to one patient, the other requests for that time can
+   * never be confirmed. Closing them lets those patients book elsewhere.
+   */
+  private closeOtherRequests(
+    tx: Prisma.TransactionClient,
+    row: AppointmentRow,
+  ) {
+    return tx.appointment.updateManyAndReturn({
+      where: {
+        doctorId: row.doctor.id,
+        status: 'pending',
+        startsAt: { lt: row.endsAt },
+        endsAt: { gt: row.startsAt },
+      },
+      data: { status: 'cancelled' },
+      select: { id: true, patient: { select: { userId: true } } },
+    });
   }
 
   /**

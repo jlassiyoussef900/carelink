@@ -65,6 +65,17 @@ function actionText(from: AppointmentStatus, to: AppointmentStatus): string {
   }
 }
 
+/** Requests that the API closes when this one is confirmed. */
+function countRivals(request: Appointment, requests: Appointment[]): number {
+  const time = Date.parse;
+  return requests.filter(
+    (other) =>
+      other.id !== request.id &&
+      time(other.startsAt) < time(request.endsAt) &&
+      time(other.endsAt) > time(request.startsAt),
+  ).length;
+}
+
 /** These can't be undone and are bad news for the patient, so ask first. */
 const needsConfirmation: AppointmentStatus[] = ["cancelled", "no_show"];
 
@@ -185,7 +196,13 @@ export function Dashboard() {
         ) : (
           <ul className={listStyle}>
             {data.requests.map((request) => (
-              <Row key={request.id} appointment={request} showDate {...actions} />
+              <Row
+                key={request.id}
+                appointment={request}
+                showDate
+                rivals={countRivals(request, data.requests)}
+                {...actions}
+              />
             ))}
           </ul>
         )}
@@ -232,11 +249,14 @@ export function Dashboard() {
 function Row({
   appointment,
   showDate = false,
+  rivals = 0,
   busyId,
   onChange,
 }: {
   appointment: Appointment;
   showDate?: boolean;
+  /** How many other requests ask for the same time. */
+  rivals?: number;
   busyId?: string;
   onChange: (appointment: Appointment, status: AppointmentStatus) => void;
 }) {
@@ -253,6 +273,13 @@ function Row({
           {showDate && `${dayFormat.format(start)}, `}
           {timeFormat.format(start)} à {timeFormat.format(end)}
         </p>
+        {rivals > 0 && nextStatuses.includes("confirmed") && (
+          <p className="mt-1 text-sm text-amber-900">
+            {rivals === 1
+              ? "Une autre demande pour cette heure. Elle sera annulée si vous confirmez celle-ci."
+              : `${rivals} autres demandes pour cette heure. Elles seront annulées si vous confirmez celle-ci.`}
+          </p>
+        )}
       </div>
       {statusText[status] && (
         <span

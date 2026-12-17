@@ -28,6 +28,13 @@ const messages: Partial<
   },
 };
 
+/** The doctor didn't refuse this request: the time went to someone else. */
+const slotTakenMessage = {
+  type: 'appointment_cancelled',
+  content:
+    'Ce créneau a été attribué à un autre patient. Vous pouvez choisir un autre horaire.',
+} as const;
+
 /** Tells the other person when an appointment is requested or changes. */
 @Injectable()
 export class AppointmentNotifications {
@@ -36,7 +43,7 @@ export class AppointmentNotifications {
   // If this fails, Nest logs the error and the appointment keeps its new status.
   @OnEvent(APPOINTMENT_STATUS_CHANGED)
   async notify(event: AppointmentStatusChanged) {
-    const message = messages[event.status];
+    const message = event.slotTaken ? slotTakenMessage : messages[event.status];
     if (!message) return;
     await this.prisma.notification.create({
       data: {
