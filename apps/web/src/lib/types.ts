@@ -45,3 +45,11 @@ export type OwnDoctorProfile = Doctor & {
   licenseNumber: string;
   verificationStatus: 'pending' | 'verified' | 'rejected';
 };
+
+/** Answer of GET /doctors (search). */
+export type DoctorSearchResult = {
+  items: Doctor[];
+  total: number;
+  page: number;
+  pageSize: number;
+};

@@ -69,3 +69,21 @@ It replaces the whole profile, so an optional field that is left out is cleared.
 | 401 | Not logged in |
 | 403 | Logged in, but not as a doctor |
 | 409 | Licence number already used |
+
+## Doctor search
+
+`GET /doctors?q=&specialtyId=&cityId=&page=`. Anyone, no login.
+
+| Parameter | Rule |
+|---|---|
+| `q` | Optional, at most 100 characters and 5 words. Each word must be in the first or last name (case ignored) |
+| `specialtyId`, `cityId` | Optional whole numbers (digits only, up to 2147483647). An id that doesn't exist gives no results |
+| `page` | Optional, from 1 to 1000 (default 1). 20 results per page |
+
+An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
+
+**Answer:** `{ items, total, page, pageSize }`. Each item has the public profile fields: `id`, `firstName`, `lastName`, `bio`, `clinicAddress`, `specialty`, `city`. Sorted by last name, then first name.
+
+| Error | When |
+|---|---|
+| 400 | `page` or an id is not a whole number in range, more than 5 words, more than 100 characters, a NUL character in `q`, or an unknown parameter |

@@ -16,12 +16,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/auth` is finished and waiting for Oumayma's review. Fix anything she asks for.
-2. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
+1. `feature/doctor-search` is finished and waiting for Oumayma's review. Fix anything she asks for.
+2. **Review Oumayma's `feature/availability` PR (#6)**, which `feature/booking` needs. Her other PRs (#7 to #11) are drafts.
+3. Then start **`feature/booking`** (day 4) from the updated `main`: transactional booking, no double-booking (turn error `23P01` into a 409, see Blockers / requests).
 
 **Oumayma (`oumaymabentaher`):**
-1. **Review and merge the `feature/auth` PR** (`gh pr list`), then run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6). It has no migration.
-2. After the merge, log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
+1. **Review and merge the `feature/doctor-search` PR.** It adds a small `GET /doctors` route and `searchDoctors()` to your `doctors.controller.ts` and `doctors.service.ts` (reusing `publicFields` and `flatten`). No migration. If not done yet: `npm install` and `JWT_SECRET` (at least 32 characters) in your root `.env.local`, then log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile`.
+2. `feature/doctor-pages-design` (PR #10) may touch the same pages: the search page links to `/doctors/[id]`, and the home page and header now link to `/doctors`.
 3. Continue **`feature/availability`** (day 3): weekly schedule and free slots, with the `Availability` model. Protect routes as in `documentation/09-api-specification.md`, "Protecting a route".
 4. Decide with Youssef whether auth's request bodies move from class-validator to Zod (see Blockers / requests).
 
@@ -167,9 +168,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 |---|---|---|---|
 | 1 | `main` (initial setup: skeleton, CLAUDE.md, docs) | Youssef | done |
 | 1 | `feature/database-schema` (Prisma schema + fake seed data) | Oumayma | done |
-| 2 | `feature/auth` (register, login, JWT, roles) | Youssef | in review |
+| 2 | `feature/auth` (register, login, JWT, roles) | Youssef | done |
 | 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | done |
-| 3 | `feature/doctor-search` (search API + page) | Youssef | todo |
+| 3 | `feature/doctor-search` (search API + page) | Youssef | in review |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | todo |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | todo |
@@ -192,6 +193,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR if we both agree.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
+- **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments with error `23P01`. Turn it into a 409; example in `documentation/06-database-design.md`.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
@@ -205,6 +207,13 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Youssef, `feature/doctor-search`
+- Done: `GET /doctors` search (name, specialty, city; every word must be in the first or last name; `%` and `_` escaped; verified and active doctors only; 20 per page, sorted by last name) and the French page `/doctors` (GET form with the filters in the URL, cities grouped by governorate, paging, loading, empty and error states). Links from the home page and header. 22 unit tests, 17 e2e tests on Neon, manual browser check passed (10 points). Docs 03, 09, 11 and 13; spec and plan in `documentation/specs` and `documentation/plans`.
+- Also: PR #5 (auth) was reviewed and merged by Oumayma; merged `main` into this branch.
+- Known limit: after a search the keyboard focus goes back to the top of the page (classic form behaviour).
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews and merges `feature/doctor-search`. **Youssef** reviews PR #6 (availability), then starts `feature/booking`.
 
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
