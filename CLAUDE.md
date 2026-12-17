@@ -21,12 +21,27 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 3. Next: **`feature/admin`** (day 6): verify doctors, manage users.
 4. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
-**Oumayma (`oumaymabentaher`):**
-1. **Review and merge `fix/patient-dashboard`** (your two remarks of #16).
-2. `feature/secretary` (#11) was approved and merged on 2026-12-17; the migration and the demo data are on Neon. One note in the review for day 7: a secretary who is also the patient of an appointment is seen as `secretary` on it, so they could confirm their own request. #13 and #14 wait for the decision below.
-3. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
-4. Try the prescription scan with a real AI key, with made-up prescriptions.
-5. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
+**Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
+
+*Now*
+1. **Review and merge #17 (`fix/patient-dashboard`)**: your two remarks of #16. Please look at the header at 390 and 320 px in the browser: Youssef couldn't check it yet. #13 changes the same header with the same classes, so they merge cleanly.
+2. **Decide #13 (medicines) and #14 (AI prescription scan) with Youssef** (see Blockers / requests). Until then, leave them as drafts.
+   - If #13 is merged: after the merge, `npm install`, `npm run db:deploy`, then `npm run db:seed` (it adds the invented medicines).
+   - If #14 stays: try it with a real AI key and a few made-up, handwritten prescriptions. The key goes in the root `.env.local` (`ANTHROPIC_API_KEY`), never in git. Write in the PR how it went.
+
+*Rules to keep*
+3. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
+4. After pulling `main`: `npm install` (#11 added packages), and `npm run db:deploy` if a merged PR has a migration. #11's migration is already applied on Neon (2026-12-17).
+
+*Day 7: fixes from the reviews (in a `fix/*` branch, PR to Youssef)*
+5. From the #11 review: a secretary who is also the patient of an appointment is seen as `secretary` in `actorFor()`, so they could confirm their own request. Check the patient side first when the user is the patient, or refuse staff steps on your own appointment. Add a test.
+6. From the #8 review: a test that confirms two overlapping requests at the same moment on the real database (like "booking at the same moment" in `apps/api/test/booking.e2e-spec.ts`): one 200, one 409, no deadlock.
+7. From the #8 review: the rare race where a booking checked the free slots just before a confirmation and still adds a `pending` request for that time. One way: in `book()`, lock the doctor row as `changeStatus()` does and check confirmed appointments there. It's in Youssef's booking code, so tell him if you take it, or leave it to him.
+8. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
+
+*Day 8–9*
+9. `docs/architecture`: add `admin`, `secretaries` and `notifications` to the module diagram in `documentation/07-system-architecture.md` once `feature/admin` is merged.
+10. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
