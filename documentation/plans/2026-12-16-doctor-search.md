@@ -507,17 +507,19 @@ const isId = (value: string) => /^[1-9]\d{0,8}$/.test(value);
 const MAX_PAGE = 1000;
 
 /**
- * Reads the filters from the URL and drops what the API would refuse
- * (a hand-typed `page=abc`, too many words...), so the page never fails on a bad link.
+ * Reads the filters from the URL and fixes or drops what the API would refuse
+ * (a hand-typed `page=abc`...), so the page never fails on a bad link.
+ * A name that is too long is shortened to the first 5 words and 100 characters
+ * instead of being ignored, so the search still filters.
  */
 export function readFilters(params: RawParams): SearchFilters {
-  const q = first(params.q).trim().replace(/\s+/g, " ");
-  const wordCount = q ? q.split(" ").length : 0;
+  const words = first(params.q).replace(/\0/g, "").split(/\s+/).filter(Boolean);
+  const q = words.slice(0, 5).join(" ").slice(0, 100).trim();
   const specialtyId = first(params.specialtyId);
   const cityId = first(params.cityId);
   const page = first(params.page);
   return {
-    q: q.length <= 100 && wordCount <= 5 && !q.includes("\0") ? q : "",
+    q,
     specialtyId: isId(specialtyId) ? specialtyId : "",
     cityId: isId(cityId) ? cityId : "",
     page: isId(page) && Number(page) <= MAX_PAGE ? Number(page) : 1,
@@ -857,7 +859,7 @@ git commit -m "feat(search): add doctor search page"
 
 ### Task 6: Manual check in the browser
 
-- [ ] **Step 1:** Run `npm run dev:api` and `npm run dev:web` in the background. Wait until `http://localhost:4000/api` and `http://localhost:3000` answer.
+- [x] **Step 1:** Run `npm run dev:api` and `npm run dev:web` in the background. Wait until `http://localhost:4000/api` and `http://localhost:3000` answer.
 - [ ] **Step 2:** At http://localhost:3000/doctors, check each of these and note the result:
   1. No filters: 4 doctors (Nizar, Karim, Leila, Amira in that order), no Rania, "4 médecins trouvés".
   2. Name "amira": only Amira. "AMIRA trab": only Amira. "amira gharbi": the empty message with "Effacer les filtres".

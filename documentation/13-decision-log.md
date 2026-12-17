@@ -18,3 +18,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-16 | Requests are validated with Zod schemas | Built into NestJS 12 (`StandardSchemaValidationPipe`); the type comes from the schema, so there is no separate DTO class |
 | 2026-12-16 | A new licence number or specialty cancels the verification | The admin approved those exact details |
 | 2026-12-16 | Doctors edit `/doctors/me`, never `/doctors/:id` | The profile comes from the logged-in user, so nobody can edit someone else's |
+| 2026-12-16 | Doctor search page in French | Same language as the profile pages it links to; specialty names are French |
+| 2026-12-16 | Search by city, the dropdown grouped by governorate | Matches the MVP wording; the grouping shows the governorate without a second filter |
+| 2026-12-16 | Every word must be in the first or last name; accents not ignored | No schema change; accent-insensitive search would need the `unaccent` extension |
+| 2026-12-16 | Search page rendered on the server, filters in the URL | Shareable links, back button, works without JavaScript |
+| 2026-12-16 | We escape `%` and `_` before Prisma's `contains` | Prisma 7 passes them to LIKE as wildcards (checked); otherwise `%` would list everyone |
