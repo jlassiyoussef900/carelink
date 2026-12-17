@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -10,12 +18,23 @@ import {
   type ChangeStatus,
 } from './appointments.schemas.js';
 import { AppointmentsService } from './appointments.service.js';
+import { bookSchema, type BookAppointment } from './booking.js';
 
 @Controller('appointments')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('patient', 'doctor', 'secretary')
 export class AppointmentsController {
   constructor(private readonly appointments: AppointmentsService) {}
+
+  /** A patient requests a free slot. The class allows doctors too; this route doesn't. */
+  @Post()
+  @Roles('patient')
+  book(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: bookSchema }) body: BookAppointment,
+  ) {
+    return this.appointments.book(user, body);
+  }
 
   @Get(':id')
   getOne(

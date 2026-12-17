@@ -39,6 +39,13 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | A secretary can confirm, cancel and check in, but not start or complete a consultation | The front desk is their job, the consultation is the doctor's |
 | 2026-12-17 | The waiting list follows arrival, not appointment time | It shows who is really there, and the doctor still chooses whom to call |
 | 2026-12-17 | Saving a week locks the doctor's row | Two saves at the same moment kept both weeks. Now the second waits and replaces the first |
+| 2026-12-17 | Booking is built on Oumayma's `appointments` module, from her lifecycle branch | One module and one state machine for appointments; she asked for it |
+| 2026-12-17 | Booking creates a `pending` request that the doctor confirms | Request-and-confirm, as the schema and the lifecycle already assume |
+| 2026-12-17 | A patient can't hold two active appointments at the same time, with any doctor | Stops double clicks and impossible schedules |
+| 2026-12-17 | That rule is enforced by locking the patient's row, not by a new constraint | No migration while Oumayma has one open; only one patient's requests wait |
+| 2026-12-17 | Booking messages in French | The page shows them as they are; the doctor pages are in French |
+| 2026-12-17 | Booking calls `$transaction` directly, no helper | In Prisma 7 a transaction inside the e2e tests' transaction becomes a savepoint, so the same code runs in both |
+| 2026-12-17 | Confirming a request cancels the other requests for that time | They can never be confirmed, and they stop the patient from booking another doctor at that hour. Proposed by Youssef |
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's idea, Youssef agreed) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
