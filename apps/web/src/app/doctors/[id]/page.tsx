@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { avatar, card, initials, muted, title } from "@/lib/doctor-theme";
 import type { Doctor } from "@/lib/types";
 import { FreeSlots } from "./free-slots";
 
@@ -23,29 +24,49 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   const doctor = await getDoctor(id);
 
   return (
-    <article>
-      <p className="font-medium text-teal-700">{doctor.specialty.name}</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-        Dr {doctor.firstName} {doctor.lastName}
-      </h1>
-      <p className="mt-3 inline-block rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-800">
-        Vérifié par CareLink
-      </p>
-
-      <h2 className="mt-10 text-lg font-semibold">Présentation</h2>
-      <p className="mt-2 whitespace-pre-line text-slate-700">
-        {doctor.bio ?? "Ce médecin n’a pas encore ajouté de présentation."}
-      </p>
-
-      <h2 className="mt-8 text-lg font-semibold">Cabinet</h2>
-      <address className="mt-2 not-italic text-slate-700">
-        {doctor.clinicAddress && <div>{doctor.clinicAddress}</div>}
-        <div>
-          {doctor.city.name}, gouvernorat de {doctor.city.governorate}
+    <div className="grid items-start gap-6 lg:grid-cols-3">
+      <article className={card}>
+        <div aria-hidden="true" className={`${avatar} size-22 rounded-[28px] text-3xl`}>
+          {initials(doctor.firstName, doctor.lastName)}
         </div>
-      </address>
+        <h1 className={`${title} mt-5 text-3xl leading-tight`}>
+          Dr {doctor.firstName} {doctor.lastName}
+        </h1>
+        <p className="mt-1 text-lg font-semibold text-[#0B5750]">
+          {doctor.specialty.name}
+        </p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D8EFEA] py-1.5 pr-3.5 pl-2.5 text-sm font-semibold text-[#0B5750]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-5 shrink-0"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.7 2.5L16 9.5" />
+          </svg>
+          Vérifié par CareLink
+        </p>
+
+        <h2 className="mt-7 text-lg font-bold">Présentation</h2>
+        <p className={`mt-1.5 whitespace-pre-line ${muted}`}>
+          {doctor.bio ?? "Ce médecin n’a pas encore ajouté de présentation."}
+        </p>
+
+        <h2 className="mt-6 text-lg font-bold">Cabinet</h2>
+        <address className={`mt-1.5 not-italic ${muted}`}>
+          {doctor.clinicAddress && <div>{doctor.clinicAddress}</div>}
+          <div>
+            {doctor.city.name}, gouvernorat de {doctor.city.governorate}
+          </div>
+        </address>
+      </article>
 
       <FreeSlots doctorId={doctor.id} />
-    </article>
+    </div>
   );
 }

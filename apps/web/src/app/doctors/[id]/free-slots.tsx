@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { card, cardTitle, muted, secondaryButton } from "@/lib/doctor-theme";
 import type { Slot } from "@/lib/types";
 
 const timeZone = "Africa/Tunis";
@@ -17,6 +18,11 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone,
   hour: "2-digit",
   minute: "2-digit",
+});
+const hourFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone,
+  hour: "2-digit",
+  hourCycle: "h23",
 });
 /** en-CA writes dates as YYYY-MM-DD, which is what the API expects. */
 const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone });
@@ -51,20 +57,20 @@ export function FreeSlots({ doctorId }: { doctorId: string }) {
   const current = result?.week === week ? result : undefined;
 
   return (
-    <section aria-labelledby="slots-title" className="mt-10">
+    <section aria-labelledby="slots-title" className={`${card} lg:col-span-2`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="slots-title" className="text-lg font-semibold">
+        <h2 id="slots-title" className={cardTitle}>
           Créneaux libres
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setWeek(week - 1)}
-            disabled={week === 0}
-            className={weekButton}
+            onClick={() => setWeek(Math.max(0, week - 1))}
+            aria-disabled={week === 0}
+            className={secondaryButton}
           >
             7 jours précédents
           </button>
-          <button onClick={() => setWeek(week + 1)} className={weekButton}>
+          <button onClick={() => setWeek(week + 1)} className={secondaryButton}>
             7 jours suivants
           </button>
         </div>
@@ -83,35 +89,49 @@ export function FreeSlots({ doctorId }: { doctorId: string }) {
               setResult(undefined);
               setAttempt(attempt + 1);
             }}
-            className={`${weekButton} mt-3`}
+            className={`${secondaryButton} mt-3`}
           >
             Réessayer
           </button>
         </div>
       )}
       {current?.slots?.length === 0 && (
-        <p className="mt-4 text-slate-700">
+        <p role="status" className={`mt-5 ${muted}`}>
           Aucun créneau libre sur ces 7 jours.
         </p>
       )}
       {groupByDay(current?.slots ?? []).map(([day, slots]) => (
-        <div key={day} className="mt-5">
-          <h3 className="font-medium first-letter:uppercase">{day}</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {slots.map((slot) => (
-              <li
-                key={slot.startsAt}
-                className="rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900"
-              >
-                {timeFormat.format(new Date(slot.startsAt))}
-              </li>
-            ))}
-          </ul>
+        <div key={day} className="mt-6 border-t border-[#DCEBE8] pt-5">
+          <h3 className="text-lg font-bold first-letter:uppercase">{day}</h3>
+          <SlotList
+            label="Matin"
+            slots={slots.filter((slot) => !isAfternoon(slot))}
+          />
+          <SlotList label="Après-midi" slots={slots.filter(isAfternoon)} />
         </div>
       ))}
     </section>
   );
 }
 
-const weekButton =
-  "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50";
+const isAfternoon = (slot: Slot) =>
+  Number(hourFormat.format(new Date(slot.startsAt))) >= 12;
+
+function SlotList({ label, slots }: { label: string; slots: Slot[] }) {
+  if (slots.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <h4 className={`font-semibold ${muted}`}>{label}</h4>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {slots.map((slot) => (
+          <li
+            key={slot.startsAt}
+            className="rounded-xl bg-[#E6F5F1] px-4 py-2 font-semibold tabular-nums text-[#0B5750]"
+          >
+            {timeFormat.format(new Date(slot.startsAt))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
