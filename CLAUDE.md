@@ -16,12 +16,12 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge three PRs in this order: `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`.** Each is built on the one before. Run `npm install` after. No migrations.
+1. **Review and merge four PRs in this order: `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard`, `docs/architecture`.** Each is built on the one before. Run `npm install` after. No migrations.
 2. Small fixes from the review of `feature/auth`: reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 3. Then start **`feature/doctor-search`** (day 3) from the updated `main`: search verified doctors by name, specialty and city (API + page). Uses her `/specialties`, `/cities` and public doctor profile.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/availability`, `feature/appointment-lifecycle` and `feature/doctor-dashboard` are finished and waiting for Youssef's review. Fix anything he asks for.
+1. `feature/availability`, `feature/appointment-lifecycle`, `feature/doctor-dashboard` and `docs/architecture` are finished and waiting for Youssef's review. Fix anything he asks for.
 2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
@@ -151,10 +151,10 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 | Pattern | Where |
 |---|---|
 | Modular monolith | One NestJS app split into modules (auth, users, doctors, appointments...) |
-| Repository / data mapper | Prisma service layer between controllers and the database |
+| Data mapper | Prisma, called from the services (no extra repository classes) |
 | Dependency injection | NestJS providers |
 | State machine | Appointment status: pending → confirmed → checked_in → in_progress → completed (or cancelled / no_show / rescheduled) |
-| Guard / Strategy | Auth guards (JWT strategy) and role + ownership checks in one central place |
+| Guard | Login and role checks before a route runs. Ownership is checked in each service |
 | Observer (events) | Notifications triggered by appointment events |
 | DTO + validation | Request validation on every endpoint, with Zod: `@Body({ schema })`. Example: `apps/api/src/doctors/doctors.schemas.ts` |
 
@@ -178,7 +178,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
-| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | todo |
+| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
 | 9 | `docs/report` (final report + demo) | Both | todo |
 
 ## Documentation and report
@@ -209,6 +209,11 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Oumayma, `docs/architecture`
+- Done: docs 07 (architecture, modules, path of a request) and 08 (seven design patterns with their place in the code). Corrected two rows of the pattern table in this file to match the code.
+- Stopped at: built on `feature/doctor-dashboard`, so it can only be merged after it.
+- Next: add doctor search, booking and admin to the module diagram when they are merged.
 
 ### 2026-12-17, Oumayma, `feature/doctor-dashboard`
 - Done: `GET /doctors/me/dashboard` and the page `/doctor/dashboard` (requests to answer, appointments by day, a button for each possible step), a menu for the doctor pages, and a link to it on `/account`. 2 more e2e tests. Checked in the browser with a real login. Docs 03, 09 and 11.
