@@ -16,19 +16,16 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/admin` (#19) was approved and merged on 2026-12-17.
-2. **Review and merge `fix/appointment-rules` (#18).** It fixes your note on #11 and the two points of your #8 review. It changes `book()`. No migration.
-3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
-4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+1. #18 (appointment rules) and #13 (medicines) were approved and merged on 2026-12-17. If you haven't yet: `npm run db:deploy`, `npm run db:seed`, and the e2e tests on Neon.
+2. **Review and merge `feature/prescription-scan` (#14) again.** The web build passes now. No migration. Run `npm install` after.
+3. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+4. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. It covers the points of the #8 and #11 reviews (own request of a secretary, two confirmations at once, booking during a confirmation).
-2. **Decide #13 (medicines) and #14 (AI prescription scan) with Youssef** (see Blockers / requests). Until then, leave them as drafts.
-   - If #13 is merged: after the merge, `npm install`, `npm run db:deploy`, then `npm run db:seed` (it adds the invented medicines).
-   - If #14 stays: try it with a real AI key and a few made-up, handwritten prescriptions. The key goes in the root `.env.local` (`ANTHROPIC_API_KEY`), never in git. Write in the PR how it went.
+1. `feature/prescription-scan` (#14): the build problem of Youssef's review is fixed. Fix anything else he asks for.
+2. Try the scan with a real AI key and a few made-up, handwritten prescriptions. The key goes in the root `.env.local` (`ANTHROPIC_API_KEY`), never in git. Write in the PR how it went.
 3. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -161,7 +158,7 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 - **Doctor:** profile, availability, confirm/reject requests, today's appointments.
 - **Secretary:** manage appointments, check-in, waiting list.
 - **Admin:** verify doctors, manage users, specialties and cities.
-- **Medicines (proposed on 2026-12-17 by Oumayma, to decide by both):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
+- **Medicines (extra, agreed by both on 2026-12-17):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
 - **Not in MVP:** medical records, telemedicine, payments, CNAM, pharmacies, labs.
 
 ## Design patterns we use (document these!)
@@ -195,7 +192,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | done |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
-| 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
+| 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | in review |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
@@ -220,7 +217,8 @@ Status: `todo` / `in progress` / `in review` / `done`
 - ~~For `feature/admin`: let the admin create secretary accounts~~ **done in `feature/admin`** (`/admin`, "Créer un compte secrétaire").
 - **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
-- **To decide (both): #13 (medicines) and #14 (AI prescription scan).** They were not in the first MVP. Both PRs are finished. #13 adds a migration. #14 needs an AI key and was not tried with the real AI yet. Options: merge them as extras, keep them for after the demo, or leave them out. **Oumayma wants them in:** medicine shortages are what makes CareLink different. Decide before day 7.
+- ~~To decide: #13 (medicines) and #14 (AI prescription scan)~~ **agreed on 2026-12-17: both are in.**
+- **For later (from the #13 review):** nobody can change a medicine's stock yet, only the demo data sets it. An admin or pharmacy page would make it real.
 
 ## Ideas for later (not MVP)
 
@@ -280,6 +278,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Next: **Oumayma** tries it with a few handwritten, made-up prescriptions.
 - Later (evening): booking and the closing of other requests merged in. 103 unit and 147 e2e tests pass on a local database, with a stand-in for the AI.
 - Later (evening): `main` with the patient dashboard merged in. Still to decide with Youssef, like #13.
+- Later (night): Youssef and Oumayma agreed to take #13 and #14 in, and #13 and #18 are merged. Fixed the build problem of the #14 review: the tabs read the URL inside `<Suspense>`, and the same links show while it loads. Full web build, 103 unit and 172 e2e tests pass (local database, stand-in for the AI). Still not tried with the real AI.
 
 ### 2026-12-17, Oumayma, `feature/medicines`
 - Done: table `medicines`, `GET /medicines` and `GET /medicines/:id`, pages `/medicines` and `/medicines/[id]`, 17 invented medicines in the demo data, 2 unit tests and 10 e2e tests, all passing on a local database. Checked in the browser and with axe-core. Docs 03, 06, 07, 09, 11 and 13.

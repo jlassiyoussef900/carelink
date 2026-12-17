@@ -57,7 +57,7 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | An admin can't suspend themselves | So there is always an admin who can undo a mistake |
 | 2026-12-17 | Every admin change writes one `audit_logs` row in the same transaction | The master brief asks for logged admin access; never a change without its row or the reverse |
 | 2026-12-17 | The doctor search reads the count and the page with `Promise.all`, not `$transaction([...])` | The array form ran outside the e2e test transaction, so tests couldn't see their own rows. Same as the patient dashboard |
-| 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
+| 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, agreed by both) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
 | 2026-12-17 | Prescriptions are read by Claude Sonnet 5.5 (Anthropic) | It reads photos and answers in a fixed format. A scan costs about one US cent. Only `prescription-reader.ts` knows about it |
