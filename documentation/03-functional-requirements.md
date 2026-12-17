@@ -48,3 +48,15 @@ Each person documents their own features here.
 | AL-5 | Only one request can be confirmed for the same time. |
 | AL-6 | Only the doctor and the patient of an appointment can see or change it. |
 | AL-7 | When an appointment is confirmed or cancelled, the other person gets a notification. |
+
+## Booking
+
+| # | Requirement |
+|---|---|
+| BK-1 | A logged-in patient requests an appointment on one of a doctor's free slots. The request is `pending` until the doctor confirms it. |
+| BK-2 | Only a real free slot can be requested: on the doctor's schedule, in the future, and not taken by a confirmed appointment. |
+| BK-3 | Several patients may request the same slot; the doctor confirms one (the database refuses a second confirmation). |
+| BK-4 | A patient can't have two active appointments (pending, confirmed, checked in or in progress) at the same time, with any doctor, even with two requests at the same moment. |
+| BK-5 | The doctor is notified of each new request. |
+| BK-6 | A visitor who is not logged in sees the free times; choosing one leads to the login page and back to the doctor. |
+| BK-7 | A doctor who is also a patient can't book with their own profile. |

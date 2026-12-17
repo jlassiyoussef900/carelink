@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Slot } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
+import { BookSlot } from "./book-slot";
 
 const timeZone = "Africa/Tunis";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -42,10 +45,35 @@ function groupByDay(slots: Slot[]): [string, Slot[]][] {
 }
 
 /** The doctor's free slots, one week at a time, starting today. */
-export function FreeSlots({ doctorId }: { doctorId: string }) {
+export function FreeSlots({
+  doctorId,
+  doctorName,
+}: {
+  doctorId: string;
+  doctorName: string;
+}) {
   const [week, setWeek] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ week: number; slots?: Slot[] }>();
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const [selected, setSelected] = useState<Slot>();
+  const [notice, setNotice] = useState<string>();
+  const isPatient = !!user?.roles.includes("patient");
+
+  function reload() {
+    setResult(undefined);
+    setAttempt((n) => n + 1);
+  }
+
+  function choose(slot: Slot) {
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(`/doctors/${doctorId}`)}`);
+      return;
+    }
+    setNotice(undefined);
+    setSelected(slot);
+  }
 
   useEffect(() => {
     let ignore = false;
@@ -110,19 +138,63 @@ export function FreeSlots({ doctorId }: { doctorId: string }) {
           <h3 className="font-medium first-letter:uppercase">{day}</h3>
           <ul className="mt-2 flex flex-wrap gap-2">
             {slots.map((slot) => (
-              <li
-                key={slot.startsAt}
-                className="rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900"
-              >
-                {timeFormat.format(new Date(slot.startsAt))}
+              <li key={slot.startsAt}>
+                {loading || (user && !isPatient) ? (
+                  <span className={slotLabel}>
+                    {timeFormat.format(new Date(slot.startsAt))}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => choose(slot)}
+                    aria-pressed={selected?.startsAt === slot.startsAt}
+                    className={slotButton}
+                  >
+                    {timeFormat.format(new Date(slot.startsAt))}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         </div>
       ))}
+      {user && !isPatient && (
+        <p className="mt-4 text-sm text-slate-700">
+          Seuls les patients peuvent prendre rendez-vous.
+        </p>
+      )}
+      {notice && (
+        <p
+          role="status"
+          className="mt-6 rounded-lg bg-green-50 p-3 text-green-800"
+        >
+          {notice}
+        </p>
+      )}
+      {selected && (
+        <BookSlot
+          key={selected.startsAt}
+          doctorId={doctorId}
+          doctorName={doctorName}
+          slot={selected}
+          onCancel={() => setSelected(undefined)}
+          onBooked={() => {
+            setSelected(undefined);
+            setNotice(
+              `Demande envoyée. Le Dr ${doctorName} doit la confirmer.`,
+            );
+            reload();
+          }}
+          onTaken={reload}
+        />
+      )}
     </section>
   );
 }
 
 const weekButton =
   "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50";
+const slotLabel =
+  "inline-block rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900";
+const slotButton =
+  "rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-700 aria-pressed:bg-teal-700 aria-pressed:text-white";
