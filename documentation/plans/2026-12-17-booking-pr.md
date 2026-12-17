@@ -9,7 +9,7 @@ A logged-in patient requests an appointment on one of a doctor's free slots (`PO
 
 ## Merge order
 
-This branch is built on `feature/appointment-lifecycle`, so it shows PR #7's commits too. **Merge #7 first**, then mark this one ready. PR #6 (availability) is already merged.
+Built on `feature/appointment-lifecycle`. PR #6 (availability) and PR #7 (lifecycle) are merged, and `main` is merged into this branch, so this PR shows only the booking changes.
 
 ## Files of yours it touches (Oumayma)
 

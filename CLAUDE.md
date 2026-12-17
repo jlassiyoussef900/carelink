@@ -16,8 +16,8 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review PR #7 (`feature/appointment-lifecycle`)** and merge it if it is ready. PR #6 (availability) was approved and merged on 2026-12-17.
-2. `feature/booking` is finished: draft PR until #7 is merged, then ready for Oumayma's review. Fix anything she asks for.
+1. PR #6 (availability) and PR #7 (appointment lifecycle) were approved and merged on 2026-12-17.
+2. `feature/booking` is finished, but its PR is **not opened yet** (GitHub answered 500, see Blockers / requests). Open it, not as a draft any more, then fix anything Oumayma asks for.
 3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`.
 4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
@@ -25,8 +25,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 1. Run `npm install` and add `JWT_SECRET` (at least 32 characters) to your root `.env.local` (see First-time setup, step 6).
 2. Log in as `dr.amira@carelink.test` / `CareLink123!` and check `/doctor/profile` in the browser. Youssef already checked that it loads and saves.
 3. `feature/availability` was approved and merged (PR #6).
-4. `feature/appointment-lifecycle` (PR #7) is waiting for Youssef's review. Fix anything he asks for.
-5. Review the `feature/booking` PR after #7 is merged. It adds `book()` to your `AppointmentsService`, a `POST /appointments` route to your controller, and booking buttons to `free-slots.tsx`.
+4. `feature/appointment-lifecycle` was approved and merged (PR #7). Read the two follow-ups in the review: the other pending requests for a slot stay `pending` once one is confirmed (let's agree who closes them), and the message language.
+5. Review the `feature/booking` PR once it is opened. It adds `book()` to your `AppointmentsService`, a `POST /appointments` route to your controller, and booking buttons to `free-slots.tsx`.
 6. Next: **`feature/doctor-dashboard`** (day 5): today's appointments, confirm and refuse. Show a button for each of `nextStatuses`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
@@ -176,7 +176,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 3 | `feature/doctor-search` (search API + page) | Youssef | done |
 | 3 | `feature/availability` (schedule + free slots) | Oumayma | done |
 | 4 | `feature/booking` (transactional, no double-booking) | Youssef | in review |
-| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | in review |
+| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | todo |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
@@ -198,7 +198,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
-- **OPEN PROBLEM (2026-12-17): the `feature/booking` PR could not be opened.** The branch is pushed, but GitHub answered "500 Internal Server Error" to every try (`gh pr create`, the REST API, with a short body, and without the draft flag). Comparing the branch with `main` works, githubstatus.com said all systems were operational, and PRs #13 and #14 were opened shortly before. No half-made PR was left behind. **To do (Youssef):** open it at https://github.com/jlassiyoussef900/carelink/compare/main...feature/booking as a **draft**, reviewer Oumayma, title "feat: book an appointment (request a free slot)", body from `documentation/plans/2026-12-17-booking-pr.md`. If it still fails, contact GitHub Support with an error code from the browser. Until then, `feature/patient-dashboard` starts from `feature/booking`. Remove this item once the PR exists.
+- **OPEN PROBLEM (2026-12-17): the `feature/booking` PR could not be opened.** The branch is pushed, but GitHub answered "500 Internal Server Error" to every try (`gh pr create`, the REST API, with a short body, and without the draft flag). Comparing the branch with `main` works, githubstatus.com said all systems were operational, and PRs #13 and #14 were opened shortly before. No half-made PR was left behind. **To do (Youssef):** open it at https://github.com/jlassiyoussef900/carelink/compare/main...feature/booking (no longer as a draft: #7 is merged), reviewer Oumayma, title "feat: book an appointment (request a free slot)", body from `documentation/plans/2026-12-17-booking-pr.md`. If it still fails, contact GitHub Support with an error code from the browser. Until then, `feature/patient-dashboard` starts from `feature/booking`. Remove this item once the PR exists.
 - **PR #10 and `feature/booking`** both change `apps/web/src/app/doctors/[id]/free-slots.tsx`. Whoever merges second keeps both changes.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
@@ -216,10 +216,11 @@ Status: `todo` / `in progress` / `in review` / `done`
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
 ### 2026-12-17 (afternoon), Youssef, `feature/booking`
+- Later: reviewed PR #7 (appointment lifecycle): approved with two follow-ups (other pending requests for a slot stay `pending` after one is confirmed; message language) and merged. `main` merged into this branch.
 - Done: second review of PR #6 (availability): approved and merged; `main` merged into this branch. Applied the code review of tasks 1–3: `$transaction` called directly (the `inTransaction` helper is gone), 10 s `maxWait`/`timeout` for Neon, a doctor can't book with their own profile (403), tests for a partial overlap and a patient without profile. Task 4: a test sends two requests of one patient at the same moment and expects one 201 and one 409 (without the lock it got two 201s, 4 times out of 4). Task 5: the free times on `/doctors/[id]` are buttons, with a confirmation box. Docs 03, 09, 11 and 13; spec and plan updated.
 - Checked: build, lint, 82 unit tests, 115 e2e tests on Neon. Browser check by Youssef passed (login and back, select, cancel, send, same time again refused, doctor sees labels).
 - Note: one early e2e run of the availability tests failed once on Neon and could not be reproduced (16 runs passed). If it happens again, keep the error message.
-- Stopped at: finished. Draft PR, as it also contains PR #7's commits.
+- Stopped at: finished. The PR could not be opened (GitHub 500), see Blockers / requests.
 - Next: **Youssef** reviews PR #7, then starts `feature/patient-dashboard`. **Oumayma** reviews the booking PR once #7 is merged.
 
 ### 2026-12-17, Youssef, `feature/booking` (first part)
@@ -243,7 +244,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 
 ### 2026-12-16, Oumayma, `feature/availability`
 - Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
-- Stopped at: ready for review. Tested on a local PostgreSQL, **not yet on Neon**.
+- Stopped at: ready for review. All e2e tests pass on Neon.
 - After Youssef's review (2026-12-17): slot dates no longer depend on the browser, a week can end at midnight, two saves at once can't mix two weeks, unknown slot parameters are refused. 42 unit and 66 e2e tests pass on a local database.
 - Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** runs `npm run test:e2e -w api` on Neon, then starts `feature/appointment-lifecycle`.
 - Second review by Youssef: approved and merged (PR #6, 2026-12-17). All 83 e2e tests pass on Neon.
