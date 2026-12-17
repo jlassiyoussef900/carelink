@@ -67,3 +67,14 @@ The public doctor profile and the three doctor pages share one file, `apps/web/s
 Checked with axe-core at 1280, 390 and 320 px, in light and dark mode, and with the keyboard. Not checked with a real screen reader.
 
 Still to do on the shared pages: page language set to French, a "skip to content" link, errors announced on sign-up, and darker borders on login and sign-up fields.
+
+## Patient dashboard
+
+`/patient/appointments` ("Mes rendez-vous", patients only), linked from the header and from the message after a booking. Same look as the doctor pages (`doctor-theme.ts`), since patients book on `/doctors/[id]`.
+
+| Part | Content |
+|---|---|
+| À venir | Doctor, specialty, day and time, status ("En attente de confirmation", "Confirmé", "Arrivé", "En consultation"), and "Annuler" when it's allowed. Empty: "Aucun rendez-vous à venir." with a link "Trouver un médecin" |
+| Historique | The same rows, with "Terminé", "Annulé", "Absent", "Reporté", or "Sans réponse" for a request nobody answered. Empty: "Aucun rendez-vous passé." |
+
+States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix est définitif."), cancelling ("Annulation…"), cancelled (green message, announced by screen readers; the keyboard focus goes to "À venir"), cancel failed (session expired; "Ce rendez-vous vient de changer. La liste est à jour."; service down). Checked in the browser by Youssef.
