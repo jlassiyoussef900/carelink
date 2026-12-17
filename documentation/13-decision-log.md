@@ -39,3 +39,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | A secretary can confirm, cancel and check in, but not start or complete a consultation | The front desk is their job, the consultation is the doctor's |
 | 2026-12-17 | The waiting list follows arrival, not appointment time | It shows who is really there, and the doctor still chooses whom to call |
 | 2026-12-17 | Saving a week locks the doctor's row | Two saves at the same moment kept both weeks. Now the second waits and replaces the first |
+| 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's idea, Youssef agreed) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
+| 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
+| 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |

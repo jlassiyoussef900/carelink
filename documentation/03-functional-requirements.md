@@ -68,3 +68,13 @@ Each person documents their own features here.
 | SE-3 | A secretary only sees the appointments of doctors who added them. Once removed, they see nothing more. |
 | SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
 | SE-5 | Everyone can read their own notifications and mark them as read. |
+
+## Medicines
+
+| # | Requirement |
+|---|---|
+| ME-1 | Anyone can search a medicine by brand or molecule, with or without accents, without logging in. |
+| ME-2 | Each medicine shows its stock: available, low or out of stock, and when it was updated. |
+| ME-3 | A medicine shows the other brands with exactly the same molecule, dosage and form, those in stock first. |
+| ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
+| ME-5 | Brands and stock are invented, and every medicine page says so. |

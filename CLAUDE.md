@@ -17,13 +17,13 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. **Answer first: is the secretary link OK?** The doctor adds a secretary by email, and one secretary can work for several doctors (PR #11, migration `20261217120000_secretaries_and_waiting_list`).
-2. **Review and merge in this order: `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11).** Everything from your review of #6 is fixed. Each PR is built on the one before. Run `npm install` after. Only the last one has a migration: after merging it, run `npm run db:deploy`.
+2. **Review and merge in this order: `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11), `feature/medicines`.** Everything from your review of #6 is fixed. Each PR is built on the one before. Run `npm install` after. The last two have a migration: after merging each, run `npm run db:deploy`, then `npm run db:seed`.
 3. Then start **`feature/booking`** (day 4) from the updated `main`: transactional booking, no double-booking (see Blockers / requests). It needs #6 and #7.
 4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11) are finished and waiting for Youssef's review. Fix anything he asks for.
-2. **Don't run `npm run db:deploy` on the `feature/secretary` branch before Youssef agrees.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
+1. `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10), `feature/secretary` (#11), `feature/medicines` are finished and waiting for Youssef's review. Fix anything he asks for.
+2. **Don't run `npm run db:deploy` on the `feature/secretary` or `feature/medicines` branch before #11 is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
 3. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
@@ -146,7 +146,8 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 - **Doctor:** profile, availability, confirm/reject requests, today's appointments.
 - **Secretary:** manage appointments, check-in, waiting list.
 - **Admin:** verify doctors, manage users, specialties and cities.
-- **Not in MVP:** medical records, prescriptions, telemedicine, AI, payments, CNAM, pharmacies, labs.
+- **Medicines (added on 2026-12-17, agreed by both):** search a medicine, see its stock (invented data), find the same molecule under another brand. Then, if there is time, scan a prescription with AI.
+- **Not in MVP:** medical records, telemedicine, payments, CNAM, pharmacies, labs.
 
 ## Design patterns we use (document these!)
 
@@ -179,6 +180,8 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | in review |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | in review |
+| 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
@@ -217,6 +220,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17, Oumayma, `feature/medicines`
+- Done: table `medicines`, `GET /medicines` and `GET /medicines/:id`, pages `/medicines` and `/medicines/[id]`, 17 invented medicines in the demo data, 2 unit tests and 10 e2e tests, all passing on a local database. Checked in the browser and with axe-core. Docs 03, 06, 07, 09, 11 and 13.
+- Also: a "Médicaments" link in the shared header, which now wraps on phones instead of being squeezed (remark 2 of the PR #12 review).
+- Stopped at: draft PR, built on `feature/secretary`. The migration is not applied to Neon.
+- Next: **Oumayma** chooses the AI provider for `feature/prescription-scan`. The key goes in the root `.env.local`, never in git.
 
 ### 2026-12-17, Oumayma, `feature/secretary`
 - Done: link between doctors and secretaries, `/doctor/secretaries`, front desk `/secretary` with check-in and waiting list (also on the doctor dashboard), `/notifications`, two links on `/account`. Patient requests and cancellations are now sent to the secretaries too. 1 more unit test and 11 more e2e tests, all passing on a local database. Checked in the browser as secretary, doctor and patient. Docs 03, 06 to 09, 11 and 13.

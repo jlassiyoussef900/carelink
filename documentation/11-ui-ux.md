@@ -65,3 +65,12 @@ Still to do on the shared pages: page language set to French, a "skip to content
 | Notifications | `/notifications` | Loading, empty, unread, all read, service down (with retry) |
 
 The front desk and the doctor dashboard are the same component (`appointments-board.tsx`). Only the buttons differ, and the API decides which ones each person gets.
+
+## Medicines
+
+| Screen | Path | States |
+|---|---|---|
+| Search | `/medicines` | Loading, results, nothing found, service down (with retry) |
+| One medicine | `/medicines/[id]` | With other brands, without other brands, not found, service down (with retry) |
+
+The stock is shown with a text and an icon, never with a colour alone.

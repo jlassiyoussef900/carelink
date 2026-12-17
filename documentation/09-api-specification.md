@@ -147,3 +147,12 @@ Adding answers 404 when no active secretary account has this email, or when the 
 |---|---|---|---|
 | `GET /notifications` | Logged in | none | `{ unread, notifications }`, the latest 50, newest first |
 | `POST /notifications/read` | Logged in | `{ ids }`, 1 to 100 | 204. Ids of other people's notifications are ignored |
+
+## Medicines
+
+| Method and path | Who | Success |
+|---|---|---|
+| `GET /medicines?q=amoxicilline` | Everyone | `{ items, total }`, 20 items at most, by name. Without `q`: all of them |
+| `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
+
+A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
