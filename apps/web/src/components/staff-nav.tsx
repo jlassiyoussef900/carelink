@@ -5,21 +5,36 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { theme } from "@/lib/doctor-theme";
 
-const links = [
+const doctorLinks = [
   { href: "/doctor/dashboard", label: "Rendez-vous" },
   { href: "/doctor/availability", label: "Mes horaires" },
+  { href: "/doctor/secretaries", label: "Mes secrétaires" },
   { href: "/doctor/profile", label: "Mon profil" },
 ] as const;
+const secretaryLinks = [
+  { href: "/secretary", label: "Accueil du cabinet" },
+] as const;
+const sharedLinks = [
+  { href: "/notifications", label: "Notifications" },
+] as const;
 
-export function DoctorNav() {
+/** The menu of doctors and secretaries. Patients don't see it. */
+export function StaffNav() {
   const pathname = usePathname();
   const { user } = useAuth();
-  if (!user?.roles.includes("doctor")) return null;
+  const isDoctor = user?.roles.includes("doctor");
+  const isSecretary = user?.roles.includes("secretary");
+  if (!isDoctor && !isSecretary) return null;
+  const links = [
+    ...(isDoctor ? doctorLinks : []),
+    ...(isSecretary ? secretaryLinks : []),
+    ...sharedLinks,
+  ];
 
   return (
     <nav
       lang="fr"
-      aria-label="Espace médecin"
+      aria-label="Espace professionnel"
       className={`${theme} border-b border-[#DCEBE8] bg-white`}
     >
       <ul className="mx-auto flex max-w-6xl flex-wrap gap-1 px-2 py-2 sm:px-4">

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth-context";
 import {
   avatar,
   badNotice,
@@ -12,7 +11,6 @@ import {
   goodNotice,
   initials,
   muted,
-  pageTitle,
   primaryButton,
   secondaryButton,
   title,
@@ -82,7 +80,10 @@ function actionText(from: AppointmentStatus, to: AppointmentStatus): string {
 }
 
 /** Said after a step worked, so that everyone knows it did. */
-function doneText({ status: from, patient }: Appointment, to: AppointmentStatus) {
+function doneText(
+  { status: from, patient }: Appointment,
+  to: AppointmentStatus,
+) {
   const name = `${patient.firstName} ${patient.lastName}`;
   switch (to) {
     case "confirmed":
@@ -118,17 +119,19 @@ function explain(error: unknown): string {
   }
 }
 
-export function Dashboard() {
-  const { user } = useAuth();
-  return (
-    <>
-      <h1 className={pageTitle}>Bonjour Dr {user?.lastName}</h1>
-      <Appointments />
-    </>
-  );
-}
-
-function Appointments() {
+/**
+ * A doctor's day, waiting list and requests. The doctor and the secretary use
+ * the same board: the API decides which buttons each of them gets.
+ */
+export function AppointmentsBoard({
+  path,
+  dayTitle: dayHeading,
+}: {
+  /** Where the API gives this board. */
+  path: string;
+  /** Title of the list when it shows today. */
+  dayTitle: string;
+}) {
   /** Undefined means today, also after midnight. */
   const [date, setDate] = useState<string>();
   const [data, setData] = useState<DoctorDashboard>();
@@ -145,7 +148,7 @@ function Appointments() {
     const thisLoad = ++lastLoad.current;
     try {
       const loaded = await api<DoctorDashboard>(
-        `/doctors/me/dashboard${date ? `?date=${date}` : ""}`,
+        `${path}${date ? `?date=${date}` : ""}`,
       );
       if (thisLoad !== lastLoad.current) return;
       setData(loaded);
@@ -153,7 +156,7 @@ function Appointments() {
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
     }
-  }, [date]);
+  }, [path, date]);
 
   useEffect(() => {
     const first = setTimeout(load);
@@ -243,7 +246,7 @@ function Appointments() {
           className={`${card} lg:col-span-3`}
         >
           <h2 id="day-title" ref={dayTitle} tabIndex={-1} className={cardTitle}>
-            {isToday ? "Votre journée" : "Vos rendez-vous"}
+            {isToday ? dayHeading : "Rendez-vous"}
           </h2>
           <p
             aria-live="polite"
@@ -281,39 +284,81 @@ function Appointments() {
           )}
         </section>
 
-        <section
-          aria-labelledby="requests-title"
-          className={`${card} lg:col-span-2`}
-        >
-          <h2
-            id="requests-title"
-            ref={requestsTitle}
-            tabIndex={-1}
-            className={`${cardTitle} flex items-center gap-3`}
-          >
-            Demandes{" "}
-            <span className="grid h-8 min-w-8 place-items-center rounded-full bg-[#FBC94A] px-2 text-base tracking-normal text-[#3D2C00]">
-              {data.requests.length}
-            </span>
-          </h2>
-          {data.requests.length === 0 ? (
-            <p className={`mt-4 ${muted}`}>
-              Tout est traité. Les nouvelles demandes arriveront ici.
-            </p>
-          ) : (
-            <ul className={listStyle}>
-              {data.requests.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  appointment={request}
-                  {...actions}
-                />
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="grid min-w-0 gap-6 lg:col-span-2">
+          <WaitingList waiting={data.waiting} />
+          <section aria-labelledby="requests-title" className={card}>
+            <h2
+              id="requests-title"
+              ref={requestsTitle}
+              tabIndex={-1}
+              className={`${cardTitle} flex items-center gap-3`}
+            >
+              Demandes <Count value={data.requests.length} />
+            </h2>
+            {data.requests.length === 0 ? (
+              <p className={`mt-4 ${muted}`}>
+                Tout est traité. Les nouvelles demandes arriveront ici.
+              </p>
+            ) : (
+              <ul className={listStyle}>
+                {data.requests.map((request) => (
+                  <RequestRow
+                    key={request.id}
+                    appointment={request}
+                    {...actions}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </>
+  );
+}
+
+/** Only shows the order. The steps are in the day's list. */
+function WaitingList({ waiting }: { waiting: Appointment[] }) {
+  return (
+    <section aria-labelledby="waiting-title" className={card}>
+      <h2 id="waiting-title" className={`${cardTitle} flex items-center gap-3`}>
+        Salle d’attente <Count value={waiting.length} />
+      </h2>
+      {waiting.length === 0 ? (
+        <p className={`mt-4 ${muted}`}>Personne n’attend pour le moment.</p>
+      ) : (
+        <ol className={listStyle}>
+          {waiting.map(({ id, patient, startsAt, checkedInAt }, index) => (
+            <li key={id} className="flex items-center gap-3.5 py-3">
+              <span
+                aria-hidden="true"
+                className={`${avatar} size-10 rounded-xl`}
+              >
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold">
+                  {patient.firstName} {patient.lastName}
+                </p>
+                <p className={`tabular-nums ${muted}`}>
+                  {checkedInAt &&
+                    `Arrivé à ${timeFormat.format(new Date(checkedInAt))}, `}
+                  rendez-vous à {timeFormat.format(new Date(startsAt))}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Count({ value }: { value: number }) {
+  return (
+    <span className="grid h-8 min-w-8 place-items-center rounded-full bg-[#FBC94A] px-2 text-base tracking-normal text-[#3D2C00]">
+      {value}
+    </span>
   );
 }
 
@@ -400,5 +445,4 @@ function Actions({
   );
 }
 
-const listStyle =
-  "mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]";
+const listStyle = "mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]";

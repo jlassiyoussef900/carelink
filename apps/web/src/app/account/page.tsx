@@ -41,6 +41,18 @@ function AccountView() {
           </Link>
         </p>
       )}
+      {user.roles.includes('secretary') && (
+        <p className="mb-6">
+          <Link href="/secretary" className="font-medium underline">
+            Open the front desk
+          </Link>
+        </p>
+      )}
+      <p className="mb-6">
+        <Link href="/notifications" className="font-medium underline">
+          My notifications
+        </Link>
+      </p>
       <button
         onClick={handleLogout}
         className="rounded-lg border border-zinc-300 px-4 py-2 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"

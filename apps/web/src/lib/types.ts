@@ -77,6 +77,8 @@ export type Appointment = {
   startsAt: string;
   endsAt: string;
   status: AppointmentStatus;
+  /** When the patient arrived at the clinic. */
+  checkedInAt: string | null;
   doctor: {
     id: string;
     firstName: string;
@@ -93,4 +95,41 @@ export type DoctorDashboard = {
   date: string;
   appointments: Appointment[];
   requests: Appointment[];
+  /** Arrived today and not seen yet, first arrived first. */
+  waiting: Appointment[];
+};
+
+/** A doctor that a secretary works for. */
+export type SecretaryDoctor = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  specialty: Specialty;
+};
+
+export type Secretary = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+type PersonName = { firstName: string; lastName: string };
+
+export type Notifications = {
+  /** All unread ones, also those too old to be in the list. */
+  unread: number;
+  notifications: {
+    id: string;
+    type: string;
+    content: string;
+    readAt: string | null;
+    createdAt: string;
+    appointment: {
+      id: string;
+      startsAt: string;
+      doctor: PersonName;
+      patient: PersonName;
+    } | null;
+  }[];
 };
