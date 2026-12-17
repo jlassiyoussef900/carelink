@@ -156,3 +156,12 @@ Adding answers 404 when no active secretary account has this email, or when the 
 | `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
 
 A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
+
+## Prescription scan
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `POST /prescriptions/scan` | Logged in | Form with one file, `photo` (JPEG, PNG or WebP, 5 MB at most) | `{ medicines: [{ name, dosage, certain }] }`, empty if nothing could be read |
+| `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
+
+`scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.

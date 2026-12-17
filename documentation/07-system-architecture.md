@@ -38,12 +38,16 @@ flowchart TD
         notifications[notifications]
         secretaries[secretaries]
         medicines[medicines]
+        prescriptions[prescriptions]
     end
     appointments -->|guards| auth
     notifications -->|guards| auth
     appointments -.->|event| notifications
     features --> prisma[prisma]
     prisma --> db[(PostgreSQL)]
+    prescriptions -->|guards| auth
+    prescriptions --> medicines
+    prescriptions -->|photo| claude([Anthropic API])
 ```
 
 | Module | Job |
@@ -56,6 +60,7 @@ flowchart TD
 | `notifications` | Saves a notification when an appointment changes, and lists them |
 | `secretaries` | Which secretary works for which doctor |
 | `medicines` | Medicine search, stock and other brands |
+| `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
 | `prisma` | The one connection to the database |
 
 ### Layers

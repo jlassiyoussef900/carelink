@@ -74,3 +74,11 @@ The front desk and the doctor dashboard are the same component (`appointments-bo
 | One medicine | `/medicines/[id]` | With other brands, without other brands, not found, service down (with retry) |
 
 The stock is shown with a text and an icon, never with a colour alone.
+
+## Prescription scan
+
+| Screen | Path | States |
+|---|---|---|
+| Scan | `/medicines/scan` | Logged out, photo, reading, nothing read, file that doesn't open, AI not available, list to check, results with found and unknown medicines |
+
+The photo stays next to the list, so that the two are easy to compare. At each step the keyboard and the screen reader go to the new title.

@@ -42,3 +42,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's idea, Youssef agreed) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
+| 2026-12-17 | Prescriptions are read by Claude Sonnet 5.5 (Anthropic) | It reads photos and answers in a fixed format. A scan costs about one US cent. Only `prescription-reader.ts` knows about it |
+| 2026-12-17 | The patient checks every scan, and only exact matches are shown | A misread dosage is dangerous, so the AI only copies and never decides |
+| 2026-12-17 | Photos and lists are never saved or logged | They are health data, and nothing needs them later |
