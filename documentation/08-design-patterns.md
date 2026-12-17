@@ -45,6 +45,8 @@ stateDiagram-v2
 
 **Two changes at the same moment.** The update also asks for the old status (`WHERE id = ... AND status = 'pending'`). If someone else changed it first, no row matches and the API answers 409.
 
+**Several requests for one slot.** Confirming one cancels the others in the same transaction: either both happen or neither. The doctor's row is locked first (`SELECT … FOR NO KEY UPDATE`), so two confirmations at once run one after the other instead of blocking each other.
+
 ## Observer: notifications
 
 **Problem.** When a status changes, someone must be told. If the appointment code did this itself, it would grow with every new reaction (email, SMS, statistics).

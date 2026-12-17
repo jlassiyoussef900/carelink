@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AvailabilityService } from '../availability/availability.service.js';
 import { startOfTunisDay, tunisDate } from '../availability/tunis-time.js';
 import type { AuthUser } from '../common/current-user.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -15,6 +16,7 @@ import {
   type AppointmentStatusChanged,
 } from './appointment-events.js';
 import type { ChangeStatus, DashboardQuery } from './appointments.schemas.js';
+import { ACTIVE_STATUSES, type BookAppointment, findSlot } from './booking.js';
 import { type Actor, checkTransition, nextStatuses } from './transitions.js';
 
 const person = { select: { id: true, firstName: true, lastName: true } };
@@ -58,6 +60,7 @@ export class AppointmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
+    private readonly availability: AvailabilityService,
   ) {}
 
   async getOne(user: AuthUser, id: string) {
@@ -125,6 +128,83 @@ export class AppointmentsService {
     };
   }
 
+  /**
+   * A patient requests a free slot. The appointment starts `pending`; the
+   * doctor confirms it with `changeStatus()`.
+   */
+  async book(user: AuthUser, { doctorId, startsAt }: BookAppointment) {
+    const patient = await this.prisma.patientProfile.findUnique({
+      where: { userId: user.id },
+      select: {
+        id: true,
+        user: { select: { doctorProfile: { select: { id: true } } } },
+      },
+    });
+    if (!patient) {
+      throw new ForbiddenException(
+        'Seuls les patients peuvent prendre rendez-vous',
+      );
+    }
+    if (patient.user.doctorProfile?.id === doctorId) {
+      throw new ForbiddenException(
+        'Vous ne pouvez pas prendre rendez-vous avec vous-même',
+      );
+    }
+
+    const slots = await this.availability
+      .getFreeSlots(doctorId, { from: tunisDate(startsAt), days: 1 })
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) {
+          throw new NotFoundException('Médecin introuvable');
+        }
+        throw error;
+      });
+    const slot = findSlot(slots, startsAt);
+    if (!slot) throw new ConflictException('Ce créneau n’est plus disponible');
+
+    const row = await this.prisma.$transaction(
+      async (tx) => {
+        // A second request of the same patient waits here until this one is
+        // saved, then sees it below: no double booking from a double click.
+        await tx.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${patient.id}::uuid FOR UPDATE`;
+        const busy = await tx.appointment.findFirst({
+          where: {
+            patientId: patient.id,
+            status: { in: [...ACTIVE_STATUSES] },
+            startsAt: { lt: slot.endsAt },
+            endsAt: { gt: slot.startsAt },
+          },
+          select: { id: true },
+        });
+        if (busy) {
+          throw new ConflictException(
+            'Vous avez déjà un rendez-vous à cette heure',
+          );
+        }
+        return tx.appointment.create({
+          data: {
+            doctorId,
+            patientId: patient.id,
+            startsAt: slot.startsAt,
+            endsAt: slot.endsAt,
+          },
+          select: appointmentFields,
+        });
+      },
+      // Neon can need a few seconds to wake up.
+      { maxWait: 10_000, timeout: 10_000 },
+    );
+
+    await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+      appointmentId: row.id,
+      status: 'pending',
+      actor: 'patient',
+      doctorUserId: row.doctor.user.id,
+      patientUserId: row.patient.user.id,
+    } satisfies AppointmentStatusChanged);
+    return toView(row, 'patient');
+  }
+
   async changeStatus(user: AuthUser, id: string, { status }: ChangeStatus) {
     const { row, actor } = await this.findMine(user, id);
     const result = checkTransition(row, status, actor, new Date());
@@ -134,14 +214,25 @@ export class AppointmentsService {
         : new ConflictException(result.message);
     }
 
-    const updated = await this.saveStatus(row, status);
+    const { updated, closed } = await this.saveStatus(row, status);
+    const doctorUserId = row.doctor.user.id;
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
       actor,
-      doctorUserId: row.doctor.user.id,
+      doctorUserId,
       patientUserId: row.patient.user.id,
     } satisfies AppointmentStatusChanged);
+    for (const request of closed) {
+      await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+        appointmentId: request.id,
+        status: 'cancelled',
+        slotTaken: true,
+        actor,
+        doctorUserId,
+        patientUserId: request.patient.userId,
+      } satisfies AppointmentStatusChanged);
+    }
     return toView(updated, actor);
   }
 
@@ -149,8 +240,8 @@ export class AppointmentsService {
     row: AppointmentRow,
     status: ChangeStatus['status'],
   ) {
-    try {
-      return await this.prisma.appointment.update({
+    const save = (db: Prisma.TransactionClient) =>
+      db.appointment.update({
         // Also matching the old status makes a second, simultaneous change fail.
         where: { id: row.id, status: row.status },
         data: {
@@ -159,6 +250,21 @@ export class AppointmentsService {
         },
         select: appointmentFields,
       });
+    try {
+      if (status !== 'confirmed') {
+        return { updated: await save(this.prisma), closed: [] };
+      }
+      return await this.prisma.$transaction(
+        async (tx) => {
+          // Two confirmations of the same doctor wait for each other here.
+          // Without this, each could wait for the request the other one closes.
+          await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${row.doctor.id}::uuid FOR NO KEY UPDATE`;
+          const updated = await save(tx);
+          return { updated, closed: await this.closeOtherRequests(tx, row) };
+        },
+        // Neon can need a few seconds to wake up.
+        { maxWait: 10_000, timeout: 10_000 },
+      );
     } catch (error) {
       if (isOverlapError(error)) {
         throw new ConflictException(
@@ -181,6 +287,26 @@ export class AppointmentsService {
       where: { doctorId_secretaryId: { doctorId, secretaryId: user.id } },
     });
     return link !== null;
+  }
+
+  /**
+   * Once a slot is given to one patient, the other requests for that time can
+   * never be confirmed. Closing them lets those patients book elsewhere.
+   */
+  private closeOtherRequests(
+    tx: Prisma.TransactionClient,
+    row: AppointmentRow,
+  ) {
+    return tx.appointment.updateManyAndReturn({
+      where: {
+        doctorId: row.doctor.id,
+        status: 'pending',
+        startsAt: { lt: row.endsAt },
+        endsAt: { gt: row.startsAt },
+      },
+      data: { status: 'cancelled' },
+      select: { id: true, patient: { select: { userId: true } } },
+    });
   }
 
   /**
