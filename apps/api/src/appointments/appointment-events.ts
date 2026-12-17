@@ -12,6 +12,8 @@ export interface AppointmentStatusChanged {
   status: AppointmentStatus;
   /** Who did it. The other person is the one to tell. */
   actor: Actor;
+  /** The request was closed because another patient got this time. */
+  slotTaken?: boolean;
   doctorUserId: string;
   patientUserId: string;
 }
