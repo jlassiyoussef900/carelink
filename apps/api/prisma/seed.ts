@@ -211,7 +211,8 @@ async function seed(tx: Prisma.TransactionClient) {
         lastName: role === 'admin' ? 'Admin' : 'Secretary',
         roles: { create: { role } },
       },
-      update: {},
+      // The admin page can suspend demo accounts: seeding again restores them.
+      update: { status: 'active' },
     });
     staffIds.set(role, user.id);
   }
@@ -239,7 +240,15 @@ async function seed(tx: Prisma.TransactionClient) {
           },
         },
       },
-      update: {},
+      // Seeding again also undoes what the admin page changed on demo doctors.
+      update: {
+        status: 'active',
+        doctorProfile: {
+          update: {
+            verificationStatus: doctor.verified ? 'verified' : 'pending',
+          },
+        },
+      },
       include: { doctorProfile: true },
     });
     doctorIds.set(doctor.key, {
@@ -279,7 +288,7 @@ async function seed(tx: Prisma.TransactionClient) {
           },
         },
       },
-      update: {},
+      update: { status: 'active' },
       include: { patientProfile: true },
     });
     patientIds.set(patient.key, {
