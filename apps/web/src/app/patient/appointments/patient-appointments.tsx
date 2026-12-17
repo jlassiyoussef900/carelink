@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MoveAppointment, when } from "@/components/move-appointment";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -44,7 +45,7 @@ const statusText: Record<AppointmentStatus, string> = {
   completed: "Terminé",
   cancelled: "Annulé",
   no_show: "Absent",
-  rescheduled: "Reporté",
+  rescheduled: "Déplacé",
 };
 
 function label(status: AppointmentStatus, past: boolean): string {
@@ -74,6 +75,8 @@ export function PatientAppointments() {
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState("");
+  /** The appointment whose move box is open. */
+  const [movingId, setMovingId] = useState<string>();
   const upcomingTitle = useRef<HTMLHeadingElement>(null);
   const lastLoad = useRef(0);
 
@@ -141,7 +144,34 @@ export function PatientAppointments() {
     );
   }
 
-  const rowProps = { busyId, onCancel: cancel };
+  function startMove(appointment: Appointment) {
+    setError(undefined);
+    setDone("");
+    setMovingId(appointment.id);
+  }
+
+  function closeMove() {
+    const id = movingId;
+    setMovingId(undefined);
+    // Back to the button that opened the box.
+    setTimeout(() => document.getElementById(`move-${id}`)?.focus());
+  }
+
+  async function moved(message: string) {
+    setMovingId(undefined);
+    setDone(message);
+    upcomingTitle.current?.focus({ preventScroll: true });
+    await load();
+  }
+
+  const rowProps = {
+    busyId,
+    movingId,
+    onCancel: cancel,
+    onMove: startMove,
+    onMoved: moved,
+    onCloseMove: closeMove,
+  };
 
   return (
     <>
@@ -220,14 +250,24 @@ function Row({
   appointment,
   past = false,
   busyId,
+  movingId,
   onCancel,
+  onMove,
+  onMoved,
+  onCloseMove,
 }: {
   appointment: Appointment;
   past?: boolean;
   busyId?: string;
+  movingId?: string;
   onCancel: (appointment: Appointment) => void;
+  onMove: (appointment: Appointment) => void;
+  onMoved: (message: string) => void;
+  onCloseMove: () => void;
 }) {
-  const { doctor, status, nextStatuses } = appointment;
+  const { doctor, status, nextStatuses, movedFrom, movedTo, pendingMove } =
+    appointment;
+  const moving = movingId === appointment.id;
   const start = new Date(appointment.startsAt);
   const end = new Date(appointment.endsAt);
   const name = `Dr ${doctor.firstName} ${doctor.lastName}`;
@@ -241,6 +281,22 @@ function Row({
           {dayFormat.format(start)}, {timeFormat.format(start)} à{" "}
           {timeFormat.format(end)}
         </p>
+        {status === "pending" && movedFrom?.status === "confirmed" && (
+          <p className={`mt-1 ${muted}`}>
+            Demande de déplacement. Votre rendez-vous du{" "}
+            {when(movedFrom.startsAt)} reste prévu jusqu’à la réponse.
+          </p>
+        )}
+        {pendingMove && (
+          <p className={`mt-1 ${muted}`}>
+            Déplacement demandé au {when(pendingMove.startsAt)}.
+          </p>
+        )}
+        {status === "rescheduled" && movedTo && (
+          <p className={`mt-1 ${muted}`}>
+            Déplacé au {when(movedTo.startsAt)}.
+          </p>
+        )}
       </div>
       <span
         className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status] ?? "bg-[#EAF0EF] text-[#2F4744]"}`}
@@ -257,6 +313,25 @@ function Row({
         >
           {busyId === appointment.id ? "Annulation…" : "Annuler"}
         </button>
+      )}
+      {appointment.canReschedule && !moving && (
+        <button
+          id={`move-${appointment.id}`}
+          onClick={() => onMove(appointment)}
+          aria-disabled={busyId !== undefined}
+          aria-label={`Déplacer : ${name}, ${dayFormat.format(start)} à ${timeFormat.format(start)}`}
+          className={secondaryButton}
+        >
+          Déplacer
+        </button>
+      )}
+      {moving && (
+        <MoveAppointment
+          appointment={appointment}
+          byClinic={false}
+          onMoved={onMoved}
+          onClose={onCloseMove}
+        />
       )}
     </li>
   );

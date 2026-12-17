@@ -31,8 +31,9 @@ Errors: 404 (not yours or unknown), 403 (not allowed for your role, e.g. staff m
 
 Every appointment view gets:
 - `canReschedule`: whether the person asking may move it now.
-- `movedFrom`: on a move request or a moved appointment, `{ id, startsAt }` of the old one.
-- `pendingMove`: on an appointment with a waiting move request, `{ id, startsAt }` of that request.
+- `movedFrom`: on a new appointment, `{ id, startsAt, status }` of the one it moves. Its status tells a move request (old one still `confirmed`) from a request that replaced another (old one `rescheduled`).
+- `movedTo`: on a `rescheduled` appointment, where it went.
+- `pendingMove`: on an appointment with a waiting move request, `{ id, startsAt, status }` of that request.
 
 ## Notifications
 

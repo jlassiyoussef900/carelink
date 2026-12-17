@@ -11,7 +11,7 @@ import {
 } from '../availability/availability.service.js';
 import { startOfTunisDay, tunisDate } from '../availability/tunis-time.js';
 import type { AuthUser } from '../common/current-user.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { type AppointmentStatus, Prisma } from '../generated/prisma/client.js';
 import { isOverlapError } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -75,8 +75,11 @@ function movable(row: AppointmentRow): Movable {
   };
 }
 
-const moment = (row: { id: string; startsAt: Date } | null | undefined) =>
-  row ? { id: row.id, startsAt: row.startsAt } : null;
+/** The other end of a move. Its status tells a move request (old one still
+ * `confirmed`) from a request that replaced another (old one `rescheduled`). */
+const moment = (
+  row: { id: string; startsAt: Date; status: AppointmentStatus } | null,
+) => (row ? { id: row.id, startsAt: row.startsAt, status: row.status } : null);
 
 /** What the API answers. `nextStatuses` depends on who is asking, and when. */
 function toView(row: AppointmentRow, actor: Actor) {
