@@ -18,7 +18,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Youssef (`jlassiyoussef900`):**
 1. PR #6 (availability) and PR #7 (appointment lifecycle) were approved and merged on 2026-12-17.
 2. `feature/booking` is finished and waiting for Oumayma's review (PR #15). Fix anything she asks for.
-3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`.
+3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
 4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
@@ -27,7 +27,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 3. `feature/availability` was approved and merged (PR #6).
 4. `feature/appointment-lifecycle` was approved and merged (PR #7). Read the two follow-ups in the review: the other pending requests for a slot stay `pending` once one is confirmed (let's agree who closes them), and the message language.
 5. Review and merge the `feature/booking` PR (#15). It adds `book()` to your `AppointmentsService`, a `POST /appointments` route to your controller, and booking buttons to `free-slots.tsx`.
-6. Next: **`feature/doctor-dashboard`** (day 5): today's appointments, confirm and refuse. Show a button for each of `nextStatuses`.
+6. Next: **`feature/doctor-dashboard`** (day 5): today's appointments, confirm and refuse. Show a button for each of `nextStatuses`. Include closing the other pending requests when one is confirmed (see Blockers / requests).
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -198,6 +198,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
+- **For `feature/doctor-dashboard` (Oumayma), proposed by Youssef on 2026-12-17:** when a doctor confirms a request, the other `pending` requests for the same doctor and an overlapping time stay `pending` forever: the database refuses to confirm them, and with the booking rule those patients can't book another doctor at that hour. Fix in `changeStatus()`: on `confirmed`, cancel those other requests in the same transaction and notify each patient with its own message (for example "Ce créneau a été attribué à un autre patient."). Add a test with two patients on one slot. Booking needs no change: cancelled requests no longer count as active. **Youssef** shows these requests clearly in `feature/patient-dashboard`. If Oumayma has no time, Youssef does it as a small `fix/*` PR after #15 is merged, and she reviews it.
 - **PR #10 and `feature/booking`** both change `apps/web/src/app/doctors/[id]/free-slots.tsx`. Whoever merges second keeps both changes.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
