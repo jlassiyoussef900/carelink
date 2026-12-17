@@ -30,6 +30,18 @@ Known limit: after a search the form is redrawn with the new values, so the keyb
 | My hours (doctor) | `/doctor/availability` | Loading, no profile yet, closed day, invalid hours, saved, service down (with retry). Sends visitors who aren't logged in to `/login` |
 | Free slots | On `/doctors/[id]` | Loading, slots by day, no free slot, service down (with retry). Moves 7 days at a time |
 
+## Booking
+
+On the doctor's page, the free times are buttons.
+
+| Who | What a click does |
+|---|---|
+| Not logged in | Goes to `/login?next=/doctors/<id>`, then back |
+| Patient | Selects the time (darker) and opens the confirmation box below the list; the keyboard focus moves to the box |
+| Doctor, secretary, admin | Nothing: the times are labels, with "Seuls les patients peuvent prendre rendez-vous." |
+
+Confirmation box states: asking (day, time, length, "Le médecin doit confirmer votre demande."), sending ("Envoi…"), sent (green message, the list reloads), refused (the API's message, and for a taken time the list reloads), session expired ("Votre session a expiré. Reconnectez-vous."), failed ("La demande n’a pas pu être envoyée. Réessayez.").
+
 ## Doctor dashboard
 
 | Screen | Path | States |

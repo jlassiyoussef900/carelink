@@ -36,6 +36,13 @@ const forClinic: Messages = {
   },
 };
 
+/** The doctor didn't refuse this request: the time went to someone else. */
+const slotTakenMessage = {
+  type: 'appointment_cancelled',
+  content:
+    'Ce créneau a été attribué à un autre patient. Vous pouvez choisir un autre horaire.',
+} as const;
+
 /** Tells the other side when an appointment is requested or changes. */
 @Injectable()
 export class AppointmentNotifications {
@@ -45,7 +52,9 @@ export class AppointmentNotifications {
   @OnEvent(APPOINTMENT_STATUS_CHANGED)
   async notify(event: AppointmentStatusChanged) {
     const byPatient = event.actor === 'patient';
-    const message = (byPatient ? forClinic : forPatient)[event.status];
+    const message = event.slotTaken
+      ? slotTakenMessage
+      : (byPatient ? forClinic : forPatient)[event.status];
     if (!message) return;
     const userIds = byPatient
       ? await this.clinic(event.doctorUserId)

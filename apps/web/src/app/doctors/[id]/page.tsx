@@ -66,7 +66,10 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
         </address>
       </article>
 
-      <FreeSlots doctorId={doctor.id} />
+      <FreeSlots
+        doctorId={doctor.id}
+        doctorName={`${doctor.firstName} ${doctor.lastName}`}
+      />
     </div>
   );
 }
