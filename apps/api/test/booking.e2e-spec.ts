@@ -79,7 +79,9 @@ describe.skipIf(!process.env.DATABASE_URL)('booking', () => {
         },
       });
     const newPatient = async () => {
-      const profile = await tx.patientProfile.create({ data: { user: newUser() } });
+      const profile = await tx.patientProfile.create({
+        data: { user: newUser() },
+      });
       const user: AuthUser = { id: profile.userId, roles: ['patient'] };
       return { profile, api: await startApi(tx, user) };
     };
@@ -216,5 +218,65 @@ describe.skipIf(!process.env.DATABASE_URL)('booking', () => {
           .expect(404);
         expect(body.message).toBe('Médecin introuvable');
       }
+    }));
+
+  it('refuses an appointment that only partly overlaps another one', () =>
+    rolledBack(async (tx) => {
+      const { newDoctor, newPatient, appointment } = await setup(tx);
+      const [doctor, other] = [await newDoctor(), await newDoctor()];
+      const { profile, api } = await newPatient();
+      // 09:15 to 09:45 with another doctor; the request is 09:00 to 09:30.
+      await appointment(
+        other.id,
+        profile.id,
+        'pending',
+        '2030-01-07T08:15:00.000Z',
+      );
+
+      const { body } = await api
+        .post('/appointments')
+        .send({ doctorId: doctor.id, startsAt: nine })
+        .expect(409);
+      expect(body.message).toBe('Vous avez déjà un rendez-vous à cette heure');
+    }));
+
+  it('refuses a user with the patient role but no patient profile', () =>
+    rolledBack(async (tx) => {
+      const { newDoctor } = await setup(tx);
+      const doctor = await newDoctor();
+      const user = await tx.user.create({
+        data: {
+          email: `${crypto.randomUUID()}@test.invalid`,
+          passwordHash: 'x',
+          firstName: 'Test',
+          lastName: 'Test',
+        },
+      });
+      const api = await startApi(tx, { id: user.id, roles: ['patient'] });
+
+      await api
+        .post('/appointments')
+        .send({ doctorId: doctor.id, startsAt: nine })
+        .expect(403);
+    }));
+
+  it('refuses a doctor booking with their own profile', () =>
+    rolledBack(async (tx) => {
+      const { newDoctor } = await setup(tx);
+      const doctor = await newDoctor();
+      // The same person is also a patient.
+      await tx.patientProfile.create({ data: { userId: doctor.userId } });
+      const api = await startApi(tx, {
+        id: doctor.userId,
+        roles: ['patient', 'doctor'],
+      });
+
+      const { body } = await api
+        .post('/appointments')
+        .send({ doctorId: doctor.id, startsAt: nine })
+        .expect(403);
+      expect(body.message).toBe(
+        'Vous ne pouvez pas prendre rendez-vous avec vous-même',
+      );
     }));
 });

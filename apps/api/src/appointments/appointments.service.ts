@@ -11,7 +11,6 @@ import { AvailabilityService } from '../availability/availability.service.js';
 import { tunisDate } from '../availability/tunis-time.js';
 import { isOverlapError } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { inTransaction } from '../prisma/transaction.js';
 import {
   APPOINTMENT_STATUS_CHANGED,
   type AppointmentStatusChanged,
@@ -75,11 +74,19 @@ export class AppointmentsService {
   async book(user: AuthUser, { doctorId, startsAt }: BookAppointment) {
     const patient = await this.prisma.patientProfile.findUnique({
       where: { userId: user.id },
-      select: { id: true },
+      select: {
+        id: true,
+        user: { select: { doctorProfile: { select: { id: true } } } },
+      },
     });
     if (!patient) {
       throw new ForbiddenException(
         'Seuls les patients peuvent prendre rendez-vous',
+      );
+    }
+    if (patient.user.doctorProfile?.id === doctorId) {
+      throw new ForbiddenException(
+        'Vous ne pouvez pas prendre rendez-vous avec vous-même',
       );
     }
 
@@ -94,34 +101,38 @@ export class AppointmentsService {
     const slot = findSlot(slots, startsAt);
     if (!slot) throw new ConflictException('Ce créneau n’est plus disponible');
 
-    const row = await inTransaction(this.prisma, async (tx) => {
-      // A second request of the same patient waits here until this one is
-      // saved, then sees it below: no double booking from a double click.
-      await tx.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${patient.id}::uuid FOR UPDATE`;
-      const busy = await tx.appointment.findFirst({
-        where: {
-          patientId: patient.id,
-          status: { in: [...ACTIVE_STATUSES] },
-          startsAt: { lt: slot.endsAt },
-          endsAt: { gt: slot.startsAt },
-        },
-        select: { id: true },
-      });
-      if (busy) {
-        throw new ConflictException(
-          'Vous avez déjà un rendez-vous à cette heure',
-        );
-      }
-      return tx.appointment.create({
-        data: {
-          doctorId,
-          patientId: patient.id,
-          startsAt: slot.startsAt,
-          endsAt: slot.endsAt,
-        },
-        select: appointmentFields,
-      });
-    });
+    const row = await this.prisma.$transaction(
+      async (tx) => {
+        // A second request of the same patient waits here until this one is
+        // saved, then sees it below: no double booking from a double click.
+        await tx.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${patient.id}::uuid FOR UPDATE`;
+        const busy = await tx.appointment.findFirst({
+          where: {
+            patientId: patient.id,
+            status: { in: [...ACTIVE_STATUSES] },
+            startsAt: { lt: slot.endsAt },
+            endsAt: { gt: slot.startsAt },
+          },
+          select: { id: true },
+        });
+        if (busy) {
+          throw new ConflictException(
+            'Vous avez déjà un rendez-vous à cette heure',
+          );
+        }
+        return tx.appointment.create({
+          data: {
+            doctorId,
+            patientId: patient.id,
+            startsAt: slot.startsAt,
+            endsAt: slot.endsAt,
+          },
+          select: appointmentFields,
+        });
+      },
+      // Neon can need a few seconds to wake up.
+      { maxWait: 10_000, timeout: 10_000 },
+    );
 
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: row.id,
