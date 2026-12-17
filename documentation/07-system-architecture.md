@@ -1,3 +1,126 @@
 # System architecture
 
-_To be written. See documentation/README.md for the owner._
+CareLink is a web app, an API and a database. This page describes what is built today. Update it when a new module is merged.
+
+## Overview
+
+```mermaid
+flowchart LR
+    user([Patient or doctor]) --> browser[Browser]
+    browser -->|pages| web["Web app<br/>Next.js, port 3000"]
+    browser -->|"JSON + login cookie"| api["API<br/>NestJS, port 4000"]
+    web -->|public doctor page| api
+    api -->|Prisma| db[("PostgreSQL<br/>on Neon")]
+```
+
+| Part | Technology | Job |
+|---|---|---|
+| Web app (`apps/web`) | Next.js 16, React 19, Tailwind 4 | Shows the pages. Contains no business rules that the API doesn't check too |
+| API (`apps/api`) | NestJS 12, TypeScript | Login, permissions and all the rules |
+| Database | PostgreSQL 18 on Neon, through Prisma 7 | Stores the data and refuses impossible data, such as double-booking |
+
+The web app never talks to the database. Everything goes through the API, so a mobile app could use the same API later.
+
+Most pages call the API from the browser, because they need the login cookie. The public doctor page is loaded on the server, so it arrives with its content.
+
+## Inside the API
+
+The API is a **modular monolith**: one program, split into modules by subject.
+
+```mermaid
+flowchart TD
+    subgraph features[Features]
+        auth[auth]
+        reference[reference-data]
+        doctors[doctors]
+        availability[availability]
+        appointments[appointments]
+        notifications[notifications]
+    end
+    appointments -->|guards| auth
+    appointments -->|free slots| availability
+    appointments -.->|event| notifications
+    features --> prisma[prisma]
+    prisma --> db[(PostgreSQL)]
+```
+
+| Module | Job |
+|---|---|
+| `auth` | Accounts, login, logout, guards |
+| `reference-data` | Lists of specialties and cities |
+| `doctors` | Doctor search, and doctor profiles, public and private |
+| `availability` | Weekly schedule and free slots |
+| `appointments` | Booking, appointment statuses and the doctor dashboard |
+| `notifications` | Saves a notification when an appointment changes |
+| `prisma` | The one connection to the database |
+
+### Layers
+
+Each feature follows the same path:
+
+| Layer | Job | Example |
+|---|---|---|
+| Controller | Receives the request, checks its shape, answers | `appointments.controller.ts` |
+| Service | Applies the rules, reads and writes data | `appointments.service.ts` |
+| Pure functions | Rules that need no database, so they are easy to test | `transitions.ts`, `free-slots.ts` |
+| Prisma | Turns calls into SQL | `prisma.service.ts` |
+
+Simple lists (`reference-data`) have no rules, so their controller reads the database directly.
+
+## What happens to a request
+
+A doctor confirms an appointment:
+
+```mermaid
+sequenceDiagram
+    actor Doctor
+    participant Web as Web page
+    participant Guards
+    participant Controller
+    participant Service
+    participant DB as PostgreSQL
+    Doctor->>Web: click "Confirmer"
+    Web->>Guards: PATCH /appointments/:id/status + cookie
+    Guards->>DB: load the user of the token
+    Note over Guards: not logged in: 401<br/>wrong role: 403
+    Guards->>Controller: request with the user
+    Note over Controller: invalid body: 400
+    Controller->>Service: changeStatus()
+    Service->>DB: read the appointment
+    Note over Service: not theirs: 404<br/>step not allowed: 409
+    Service->>DB: save the new status, close the other requests for that time
+    Note over DB: overlaps another one: 409
+    Service-->>Web: updated appointment
+    Web-->>Doctor: new status and buttons
+```
+
+## Where a rule is checked
+
+Important rules are checked more than once, each time for a different reason.
+
+| Place | Why | Example |
+|---|---|---|
+| Web page | Quick, clear message | "La fin doit être après le début" |
+| API | The real protection: a page can be bypassed | Only the appointment's doctor can confirm it |
+| Database | Still true if two requests arrive together, or if the API has a bug | No two accepted appointments at the same time |
+
+## Time
+
+Dates are stored in UTC and always shown in Tunis time (UTC+1 all year), wherever the visitor is.
+
+## Configuration and secrets
+
+Settings such as the database address and the login key are in `.env.local`, which is never committed. `.env.example` lists their names without values. The API refuses to start without a login key of at least 32 characters.
+
+## Running it
+
+For now the web app and the API run on the developer's computer, and both developers share one Neon database. CareLink isn't deployed. Before it is, it needs HTTPS, and the web app and the API must share a parent domain, because browsers don't send the login cookie to another site.
+
+## Limits we accept
+
+- **One API process.** Events and the login limit are kept in its memory, so running several copies would need a shared store.
+- **One shared database** for development and the demo. It only contains fake data.
+
+## Related pages
+
+[Database](06-database-design.md) · [Design patterns](08-design-patterns.md) · [API](09-api-specification.md) · [Security](10-security-and-privacy.md) · [Decisions](13-decision-log.md)

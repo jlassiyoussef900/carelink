@@ -1,8 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
+import {
+  badNotice,
+  card,
+  dangerButton,
+  field,
+  link,
+  muted,
+  primaryButton,
+  secondaryButton,
+  waitNotice,
+} from "@/lib/doctor-theme";
 import type { Schedule } from "@/lib/types";
 
 const weekdays = [
@@ -85,9 +96,9 @@ export function ScheduleEditor() {
 
   if (loadError instanceof ApiError && loadError.status === 404) {
     return (
-      <p className="mt-8 rounded-lg bg-amber-50 px-4 py-3 text-amber-900">
+      <p className={`mt-8 ${waitNotice}`}>
         Remplissez d’abord{" "}
-        <Link href="/doctor/profile" className="underline">
+        <Link href="/doctor/profile" className={link}>
           votre profil
         </Link>
         .
@@ -103,7 +114,7 @@ export function ScheduleEditor() {
             setLoadError(undefined);
             setAttempt(attempt + 1);
           }}
-          className="mt-4 rounded-lg bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800"
+          className={`${primaryButton} mt-4`}
         >
           Réessayer
         </button>
@@ -133,6 +144,7 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const addButtons = useRef<Record<number, HTMLButtonElement | null>>({});
 
   function change(next: Row[]) {
     setRows(next);
@@ -151,8 +163,15 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
     change([...rows, { key: crypto.randomUUID(), weekday, start, end }]);
   }
 
+  function remove(row: Row) {
+    change(rows.filter((other) => other.key !== row.key));
+    // The button that was pressed disappears: keep the keyboard on this day.
+    addButtons.current[row.weekday]?.focus();
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (saving) return;
     const problem = findProblem(rows, slotMinutes);
     setError(problem);
     setSaved(false);
@@ -185,8 +204,8 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
   );
 
   return (
-    <form onSubmit={save} noValidate className="mt-8">
-      <label htmlFor="slotMinutes" className="font-medium">
+    <form onSubmit={save} noValidate className={`${card} mt-8`}>
+      <label htmlFor="slotMinutes" className="font-semibold">
         Durée d’un rendez-vous
       </label>
       <select
@@ -196,7 +215,7 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
           setSlotMinutes(Number(event.target.value));
           change(rows);
         }}
-        className="mt-1.5 block rounded-lg border border-slate-400 bg-white px-3 py-2.5"
+        className={`${field} mt-1.5 block`}
       >
         {lengths.map((length) => (
           <option key={length} value={length}>
@@ -205,22 +224,22 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
         ))}
       </select>
 
-      <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+      <div className="mt-6 divide-y divide-[#DCEBE8] border-y border-[#DCEBE8]">
         {weekdays.map((day, index) => {
           const weekday = index + 1;
           const dayRows = rows.filter((row) => row.weekday === weekday);
           return (
             <fieldset
               key={day}
-              className="flex flex-col gap-3 py-4 sm:flex-row sm:gap-6"
+              className="flex min-w-0 flex-col gap-3 py-4 sm:flex-row sm:gap-5"
             >
-              <legend className="float-left w-28 pt-2 font-medium">{day}</legend>
-              <div className="flex-1 space-y-2">
+              <legend className="float-left w-24 pt-3 font-semibold">{day}</legend>
+              <div className="min-w-0 flex-1 space-y-3">
                 {dayRows.length === 0 && (
-                  <p className="py-2 text-slate-600">Fermé</p>
+                  <p className={`py-3 ${muted}`}>Fermé</p>
                 )}
                 {dayRows.map((row) => (
-                  <div key={row.key} className="flex items-center gap-2">
+                  <div key={row.key} className="flex flex-wrap items-center gap-2">
                     <input
                       type="time"
                       aria-label={`${day}, début`}
@@ -243,10 +262,8 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
                     <button
                       type="button"
                       aria-label={`Retirer ${day} de ${row.start} à ${row.end}`}
-                      onClick={() =>
-                        change(rows.filter((other) => other.key !== row.key))
-                      }
-                      className="rounded-lg px-2 py-2 text-sm text-red-800 hover:bg-red-50"
+                      onClick={() => remove(row)}
+                      className={dangerButton}
                     >
                       Retirer
                     </button>
@@ -255,9 +272,12 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
               </div>
               <button
                 type="button"
+                ref={(element) => {
+                  addButtons.current[weekday] = element;
+                }}
                 onClick={() => add(weekday)}
                 aria-label={`Ajouter une plage le ${day.toLowerCase()}`}
-                className="self-start rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                className={`${secondaryButton} self-start`}
               >
                 Ajouter
               </button>
@@ -267,18 +287,12 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
       </div>
 
       {error && (
-        <p
-          role="alert"
-          className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-900"
-        >
+        <p role="alert" className={`mt-6 ${badNotice}`}>
           {error}
         </p>
       )}
-      <div className="mt-6 flex items-center gap-4">
-        <button
-          disabled={saving}
-          className="rounded-lg bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
-        >
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <button aria-disabled={saving} className={primaryButton}>
           {saving ? "Enregistrement…" : "Enregistrer"}
         </button>
         <p role="status">{saved && "Horaires enregistrés."}</p>
@@ -287,4 +301,4 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
   );
 }
 
-const timeStyle = "rounded-lg border border-slate-400 bg-white px-2 py-2";
+const timeStyle = `${field} min-w-0`;

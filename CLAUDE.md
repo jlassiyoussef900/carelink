@@ -16,13 +16,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/booking` (#15) was approved and merged on 2026-12-17. Two small remarks are in the review; Oumayma fixes them in #10.
-2. **Review and merge `feature/doctor-dashboard` (#8).** It includes closing the other requests for a slot, as you proposed. No migration. The next ones are built on it, in this order: #9, #10, #11, #13, #14.
+1. `feature/booking` (#15) was approved and merged on 2026-12-17. The two small remarks of the review are fixed in #10.
+2. **Review and merge in this order: `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10).** Each PR is built on the one before. #8 includes closing the other requests for a slot, as you proposed. Run `npm install` after. No migrations.
 3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
 4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/doctor-dashboard` (#8) is finished and waiting for Youssef's review. Fix anything he asks for.
+1. `feature/doctor-dashboard` (#8), `docs/architecture` (#9), `feature/doctor-pages-design` (#10) are finished and waiting for Youssef's review. Fix anything he asks for.
 2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
@@ -152,10 +152,10 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 | Pattern | Where |
 |---|---|
 | Modular monolith | One NestJS app split into modules (auth, users, doctors, appointments...) |
-| Repository / data mapper | Prisma service layer between controllers and the database |
+| Data mapper | Prisma, called from the services (no extra repository classes) |
 | Dependency injection | NestJS providers |
 | State machine | Appointment status: pending → confirmed → checked_in → in_progress → completed (or cancelled / no_show / rescheduled) |
-| Guard / Strategy | Auth guards (JWT strategy) and role + ownership checks in one central place |
+| Guard | Login and role checks before a route runs. Ownership is checked in each service |
 | Observer (events) | Notifications triggered by appointment events |
 | DTO + validation | Request validation on every endpoint, with Zod: `@Body({ schema })`. Example: `apps/api/src/doctors/doctors.schemas.ts` |
 
@@ -175,11 +175,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
+| 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | in review |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
-| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | todo |
+| 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | in review |
 | 9 | `docs/report` (final report + demo) | Both | todo |
 
 ## Documentation and report
@@ -195,8 +196,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
+- **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
+- **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
-- **PR #10 and `feature/booking`** both change `apps/web/src/app/doctors/[id]/free-slots.tsx`. Whoever merges second keeps both changes.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
 ## Ideas for later (not MVP)
@@ -212,12 +214,28 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-17 (evening), Oumayma, `feature/doctor-pages-design`
+- Done: merged booking into the new look. The free times are buttons in the new design. Fixed the two remarks of the #15 review: the box closes when the week changes, and the keyboard focus goes to the green message or back to the time. The note about other requests for the same time is in the new dashboard.
+- Checked: 82 unit and 118 e2e tests on a local database, browser and accessibility check at 1280, 390 and 320 px.
+- Next: **Youssef** reviews #8, #9, then this one.
+
 ### 2026-12-17 (evening), Oumayma, `feature/doctor-dashboard`
 - Done: reviewed and merged `feature/booking` (PR #15). Merged `main` into this branch. Confirming a request now cancels the doctor's other requests for that time in the same transaction and tells each patient "Ce créneau a été attribué à un autre patient." The doctor sees a note before confirming. Docs 03, 08, 09 and 13.
 - Checked: 82 unit tests and 118 e2e tests on a local database, not yet on Neon. Three confirmations at the same moment for one slot, 20 times: always one 200 and two 409.
 - Known limit: a patient who books in the same instant as the confirmation can still leave one `pending` request. The doctor can refuse it.
 - Stopped at: PR #8 is ready for review.
 - Next: **Youssef** reviews #8, then starts `feature/patient-dashboard`.
+
+### 2026-12-17, Oumayma, `feature/doctor-pages-design`
+- Done: new look for `/doctors/[id]`, `/doctor/dashboard`, `/doctor/availability` and `/doctor/profile`, shared in `doctor-theme.ts`. Accessibility fixes: changes are announced, the keyboard keeps its place, no sideways scrolling at 320 px, stronger borders and focus. Checked with axe-core and the keyboard. Doc 11. No API change, no migration.
+- Stopped at: built on `docs/architecture`, so it can only be merged after it.
+- Next: **Youssef** fixes the shared pages (see Blockers / requests). **Both** agree on the language.
+
+### 2026-12-17, Oumayma, `docs/architecture`
+- Done: docs 07 (architecture, modules, path of a request) and 08 (seven design patterns with their place in the code). Corrected two rows of the pattern table in this file to match the code.
+- Stopped at: built on `feature/doctor-dashboard`, so it can only be merged after it.
+- Later: doctor search and booking added.
+- Next: add admin to the module diagram when it is merged.
 
 ### 2026-12-17, Oumayma, `feature/doctor-dashboard`
 - Done: `GET /doctors/me/dashboard` and the page `/doctor/dashboard` (requests to answer, appointments by day, a button for each possible step), a menu for the doctor pages, and a link to it on `/account`. 2 more e2e tests. Checked in the browser with a real login. Docs 03, 09 and 11.

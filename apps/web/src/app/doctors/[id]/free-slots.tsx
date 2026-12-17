@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import type { Slot } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import {
+  card,
+  cardTitle,
+  goodNotice,
+  muted,
+  secondaryButton,
+} from "@/lib/doctor-theme";
+import type { Slot } from "@/lib/types";
 import { BookSlot } from "./book-slot";
 
 const timeZone = "Africa/Tunis";
@@ -20,6 +27,11 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone,
   hour: "2-digit",
   minute: "2-digit",
+});
+const hourFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone,
+  hour: "2-digit",
+  hourCycle: "h23",
 });
 const numericDate = new Intl.DateTimeFormat("en-GB", {
   timeZone,
@@ -59,6 +71,9 @@ export function FreeSlots({
   const router = useRouter();
   const [selected, setSelected] = useState<Slot>();
   const [notice, setNotice] = useState<string>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  const chosenButton = useRef<HTMLButtonElement>(null);
   const isPatient = !!user?.roles.includes("patient");
 
   function reload() {
@@ -66,13 +81,34 @@ export function FreeSlots({
     setAttempt((n) => n + 1);
   }
 
-  function choose(slot: Slot) {
+  function showWeek(next: number) {
+    setWeek(Math.max(0, next));
+    setSelected(undefined);
+    setNotice(undefined);
+  }
+
+  function choose(slot: Slot, button: HTMLButtonElement) {
     if (!user) {
       router.push(`/login?next=${encodeURIComponent(`/doctors/${doctorId}`)}`);
       return;
     }
+    chosenButton.current = button;
     setNotice(undefined);
     setSelected(slot);
+  }
+
+  // The box disappears, so the keyboard needs a place to go back to.
+  function cancel() {
+    const button = chosenButton.current;
+    (button?.isConnected ? button : heading.current)?.focus();
+    setSelected(undefined);
+  }
+
+  function booked() {
+    status.current?.focus();
+    setSelected(undefined);
+    setNotice(`Demande envoyée. Le Dr ${doctorName} doit la confirmer.`);
+    reload();
   }
 
   useEffect(() => {
@@ -88,26 +124,54 @@ export function FreeSlots({
   }, [doctorId, week, attempt]);
 
   const current = result?.week === week ? result : undefined;
+  const choice = {
+    selected,
+    // Visitors can choose a time too: that leads them to the login page.
+    onChoose: loading || (user && !isPatient) ? undefined : choose,
+  };
 
   return (
-    <section aria-labelledby="slots-title" className="mt-10">
+    <section aria-labelledby="slots-title" className={`${card} lg:col-span-2`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="slots-title" className="text-lg font-semibold">
+        <h2
+          id="slots-title"
+          ref={heading}
+          tabIndex={-1}
+          className={cardTitle}
+        >
           Créneaux libres
         </h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setWeek(week - 1)}
-            disabled={week === 0}
-            className={weekButton}
+            onClick={() => showWeek(week - 1)}
+            aria-disabled={week === 0}
+            className={secondaryButton}
           >
             7 jours précédents
           </button>
-          <button onClick={() => setWeek(week + 1)} className={weekButton}>
+          <button
+            onClick={() => showWeek(week + 1)}
+            className={secondaryButton}
+          >
             7 jours suivants
           </button>
         </div>
       </div>
+
+      {/* Always on the page: screen readers only announce changes inside it. */}
+      <p
+        role="status"
+        ref={status}
+        tabIndex={-1}
+        className={notice && `mt-5 ${goodNotice}`}
+      >
+        {notice}
+      </p>
+      {user && !isPatient && (
+        <p className={`mt-4 ${muted}`}>
+          Seuls les patients peuvent prendre rendez-vous.
+        </p>
+      )}
 
       {!current && (
         <p role="status" className="mt-4">
@@ -118,73 +182,41 @@ export function FreeSlots({
         <div role="alert" className="mt-4">
           <p>Les créneaux ne s’affichent pas. Réessayez dans un instant.</p>
           <button
-            onClick={() => {
-              setResult(undefined);
-              setAttempt(attempt + 1);
-            }}
-            className={`${weekButton} mt-3`}
+            onClick={reload}
+            className={`${secondaryButton} mt-3`}
           >
             Réessayer
           </button>
         </div>
       )}
       {current?.slots?.length === 0 && (
-        <p className="mt-4 text-slate-700">
+        <p role="status" className={`mt-5 ${muted}`}>
           Aucun créneau libre sur ces 7 jours.
         </p>
       )}
       {groupByDay(current?.slots ?? []).map(([day, slots]) => (
-        <div key={day} className="mt-5">
-          <h3 className="font-medium first-letter:uppercase">{day}</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {slots.map((slot) => (
-              <li key={slot.startsAt}>
-                {loading || (user && !isPatient) ? (
-                  <span className={slotLabel}>
-                    {timeFormat.format(new Date(slot.startsAt))}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => choose(slot)}
-                    aria-pressed={selected?.startsAt === slot.startsAt}
-                    className={slotButton}
-                  >
-                    {timeFormat.format(new Date(slot.startsAt))}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+        <div key={day} className="mt-6 border-t border-[#DCEBE8] pt-5">
+          <h3 className="text-lg font-bold first-letter:uppercase">{day}</h3>
+          <SlotList
+            label="Matin"
+            slots={slots.filter((slot) => !isAfternoon(slot))}
+            {...choice}
+          />
+          <SlotList
+            label="Après-midi"
+            slots={slots.filter(isAfternoon)}
+            {...choice}
+          />
         </div>
       ))}
-      {user && !isPatient && (
-        <p className="mt-4 text-sm text-slate-700">
-          Seuls les patients peuvent prendre rendez-vous.
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="mt-6 rounded-lg bg-green-50 p-3 text-green-800"
-        >
-          {notice}
-        </p>
-      )}
       {selected && (
         <BookSlot
           key={selected.startsAt}
           doctorId={doctorId}
           doctorName={doctorName}
           slot={selected}
-          onCancel={() => setSelected(undefined)}
-          onBooked={() => {
-            setSelected(undefined);
-            setNotice(
-              `Demande envoyée. Le Dr ${doctorName} doit la confirmer.`,
-            );
-            reload();
-          }}
+          onCancel={cancel}
+          onBooked={booked}
           onTaken={reload}
         />
       )}
@@ -192,9 +224,48 @@ export function FreeSlots({
   );
 }
 
-const weekButton =
-  "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-50";
-const slotLabel =
-  "inline-block rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900";
-const slotButton =
-  "rounded-lg bg-teal-50 px-3 py-1.5 tabular-nums text-teal-900 hover:bg-teal-100 focus:outline-none focus:ring-2 focus:ring-teal-700 aria-pressed:bg-teal-700 aria-pressed:text-white";
+const isAfternoon = (slot: Slot) =>
+  Number(hourFormat.format(new Date(slot.startsAt))) >= 12;
+
+function SlotList({
+  label,
+  slots,
+  selected,
+  onChoose,
+}: {
+  label: string;
+  slots: Slot[];
+  selected?: Slot;
+  /** Left out when this user can't book: the times are then only shown. */
+  onChoose?: (slot: Slot, button: HTMLButtonElement) => void;
+}) {
+  if (slots.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <h4 className={`font-semibold ${muted}`}>{label}</h4>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {slots.map((slot) => (
+          <li key={slot.startsAt}>
+            {onChoose ? (
+              <button
+                type="button"
+                onClick={(event) => onChoose(slot, event.currentTarget)}
+                aria-pressed={selected?.startsAt === slot.startsAt}
+                className={`${slotStyle} min-h-11 border border-[#0F766E] hover:bg-[#D8EFEA] aria-pressed:bg-[#0F766E] aria-pressed:text-white`}
+              >
+                {timeFormat.format(new Date(slot.startsAt))}
+              </button>
+            ) : (
+              <span className={`${slotStyle} inline-block`}>
+                {timeFormat.format(new Date(slot.startsAt))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const slotStyle =
+  "rounded-xl bg-[#E6F5F1] px-4 py-2 font-semibold tabular-nums text-[#0B5750]";

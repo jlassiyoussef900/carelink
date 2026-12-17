@@ -3,6 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api";
+import {
+  badNotice,
+  card,
+  field,
+  goodNotice,
+  link,
+  muted,
+  primaryButton,
+  waitNotice,
+} from "@/lib/doctor-theme";
 import type { City, OwnDoctorProfile, Specialty } from "@/lib/types";
 
 type Data = {
@@ -48,9 +58,9 @@ const statusText = {
 };
 
 const statusStyle = {
-  pending: "bg-amber-50 text-amber-900",
-  verified: "bg-teal-50 text-teal-900",
-  rejected: "bg-red-50 text-red-900",
+  pending: waitNotice,
+  verified: goodNotice,
+  rejected: badNotice,
 };
 
 export function ProfileEditor() {
@@ -82,7 +92,7 @@ export function ProfileEditor() {
               setLoadError(undefined);
               setAttempt(attempt + 1);
             }}
-            className="mt-4 rounded-lg bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800"
+            className={`${primaryButton} mt-4`}
           >
             Réessayer
           </button>
@@ -108,6 +118,7 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const form = new FormData(event.currentTarget);
     setSaving(true);
     setSaved(false);
@@ -135,18 +146,16 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
   return (
     <>
       {profile ? (
-        <p
-          className={`mt-6 rounded-lg px-4 py-3 ${statusStyle[profile.verificationStatus]}`}
-        >
+        <p className={`mt-6 ${statusStyle[profile.verificationStatus]}`}>
           {statusText[profile.verificationStatus]}{" "}
           {profile.verificationStatus === "verified" && (
-            <Link href={`/doctors/${profile.id}`} className="underline">
+            <Link href={`/doctors/${profile.id}`} className={link}>
               Voir mon profil public
             </Link>
           )}
         </p>
       ) : (
-        <p className="mt-3 text-slate-700">
+        <p className={`mt-3 text-lg ${muted}`}>
           Remplissez votre profil. Un administrateur le vérifiera avant qu’il
           soit visible par les patients.
         </p>
@@ -154,7 +163,7 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
 
       {profile && (
         <p className="mt-4">
-          <Link href="/doctor/availability" className="underline">
+          <Link href="/doctor/availability" className={link}>
             Modifier mes horaires
           </Link>
         </p>
@@ -163,7 +172,7 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
       <form
         onSubmit={save}
         onChange={() => setSaved(false)}
-        className="mt-8 space-y-6"
+        className={`${card} mt-6 space-y-6`}
       >
         <Field
           label="Numéro d’inscription à l’Ordre"
@@ -247,14 +256,14 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
         </Field>
 
         {error !== undefined && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-900">
+          <p role="alert" className={badNotice}>
             {explain(error)}
           </p>
         )}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <button
-            disabled={saving}
-            className="rounded-lg bg-teal-700 px-5 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+            aria-disabled={saving}
+            className={primaryButton}
           >
             {saving ? "Enregistrement…" : "Enregistrer"}
           </button>
@@ -265,8 +274,7 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
   );
 }
 
-const inputStyle =
-  "mt-1.5 block w-full rounded-lg border border-slate-400 bg-white px-3 py-2.5";
+const inputStyle = `${field} mt-1.5 block w-full`;
 
 function Field(props: {
   label: string;
@@ -276,12 +284,12 @@ function Field(props: {
 }) {
   return (
     <div>
-      <label htmlFor={props.name} className="font-medium">
+      <label htmlFor={props.name} className="font-semibold">
         {props.label}
       </label>
       {props.children}
       {props.hint && (
-        <p id={`${props.name}-hint`} className="mt-1.5 text-sm text-slate-600">
+        <p id={`${props.name}-hint`} className={`mt-1.5 text-sm ${muted}`}>
           {props.hint}
         </p>
       )}
