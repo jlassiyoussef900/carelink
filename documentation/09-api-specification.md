@@ -128,3 +128,25 @@ An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 | 403 | Not a patient or doctor, or this step belongs to the other person |
 | 404 | Doesn't exist, or belongs to other people |
 | 409 | Step not possible from this status or at this time, time already taken, or changed by someone else at that moment |
+
+## Booking
+
+`POST /appointments`. Logged-in patient only.
+
+Body: `{ "doctorId": "<uuid>", "startsAt": "2030-01-07T08:00:00.000Z" }`. Unknown fields are refused. `startsAt` needs a time zone (`Z` or `+01:00`). The end comes from the doctor's slot length.
+
+**Answer (201):** the appointment, the same shape as `GET /appointments/:id`, with `status: "pending"` and `nextStatuses: ["cancelled"]`. The doctor gets an `appointment_requested` notification.
+
+Messages are in French.
+
+| Error | When |
+|---|---|
+| 400 | Invalid body |
+| 401 | Not logged in |
+| 403 | Not a patient (no patient role or no patient profile) |
+| 403 | "Vous ne pouvez pas prendre rendez-vous avec vous-même": a doctor booking with their own profile |
+| 404 | "Médecin introuvable": unknown, unverified or suspended doctor |
+| 409 | "Ce créneau n’est plus disponible": not a free slot (taken, past, outside the schedule, not on the slot grid) |
+| 409 | "Vous avez déjà un rendez-vous à cette heure": the patient has an active appointment that overlaps this time, even partly |
+
+How it stays correct with two requests at once: the patient's row is locked (`SELECT … FOR UPDATE`) while the check and the insert run, so a second request of the same patient waits and then sees the first. An e2e test sends two requests at the same moment and expects one 201 and one 409; without the lock it got two 201s.

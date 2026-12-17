@@ -1,5 +1,6 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AppointmentsService } from '../src/appointments/appointments.service.js';
+import type { AvailabilityService } from '../src/availability/availability.service.js';
 import type { AuthUser } from '../src/common/current-user.js';
 import type {
   AppointmentStatus,
@@ -191,6 +192,7 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       const service = new AppointmentsService(
         { appointment } as unknown as PrismaService,
         new EventEmitter2(),
+        {} as AvailabilityService,
       );
       await expect(
         service.changeStatus(doctorUser, id, { status: 'confirmed' }),

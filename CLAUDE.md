@@ -16,12 +16,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Review and merge in this order: `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8).** Everything from your review of #6 is fixed. Each PR is built on the one before. Run `npm install` after. No migrations.
-2. Then start **`feature/booking`** (day 4) from the updated `main`: transactional booking, no double-booking (see Blockers / requests). It needs #6 and #7.
-3. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
+1. `feature/booking` (#15) was approved and merged on 2026-12-17. Two small remarks are in the review; Oumayma fixes them in #10.
+2. **Review and merge `feature/doctor-dashboard` (#8).** It includes closing the other requests for a slot, as you proposed. No migration. The next ones are built on it, in this order: #9, #10, #11, #13, #14.
+3. Next: **`feature/patient-dashboard`** (day 5): my appointments, and cancel with `PATCH /appointments/:id/status`. Show a request closed because the slot went to someone else clearly (see Blockers / requests).
+4. Small fixes: the two points of the `feature/doctor-search` review (PR #12: the docs say the page works without JavaScript, and the header is squeezed on phones), reload the user after `/doctor/profile` is saved (`/account` keeps asking for the profile until a refresh), limit `/auth/register`, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/availability` (#6), `feature/appointment-lifecycle` (#7), `feature/doctor-dashboard` (#8) are finished and waiting for Youssef's review. Fix anything he asks for.
+1. `feature/doctor-dashboard` (#8) is finished and waiting for Youssef's review. Fix anything he asks for.
 2. Next: **`feature/secretary`** (day 6): check-in, waiting list, notifications. First agree with Youssef on how a secretary is linked to doctors (see Blockers / requests). It needs a migration.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
@@ -169,9 +170,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 2 | `feature/auth` (register, login, JWT, roles) | Youssef | done |
 | 2 | `feature/doctor-profiles` (profiles, specialties, cities) | Oumayma | done |
 | 3 | `feature/doctor-search` (search API + page) | Youssef | done |
-| 3 | `feature/availability` (schedule + free slots) | Oumayma | in review |
-| 4 | `feature/booking` (transactional, no double-booking) | Youssef | todo |
-| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | in review |
+| 3 | `feature/availability` (schedule + free slots) | Oumayma | done |
+| 4 | `feature/booking` (transactional, no double-booking) | Youssef | done |
+| 4 | `feature/appointment-lifecycle` (status state machine) | Oumayma | done |
 | 5 | `feature/patient-dashboard` (my appointments, cancel) | Youssef | todo |
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | in review |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
@@ -188,14 +189,14 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 ## Blockers / requests between us
 
-- **For `feature/patient-dashboard` (Youssef):** add the patient's list next to `getDoctorDashboard()` in `AppointmentsService`, so it returns the same `Appointment` shape (`apps/web/src/lib/types.ts`). Show a button for each of `nextStatuses`: for a patient that is only `cancelled`.
-- **For `feature/booking` (Youssef):** `AppointmentsModule` exists in `apps/api/src/appointments/`, so add booking there. After creating a `pending` appointment, send the same event so that the doctor is notified: `await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, { appointmentId, status: 'pending', actor: 'patient', doctorUserId, patientUserId })`. Never set a status directly: use `AppointmentsService.changeStatus()`.
+- **For `feature/patient-dashboard` (Youssef):** add the patient's list next to `getDoctorDashboard()` in `AppointmentsService`, so it returns the same `Appointment` shape (`apps/web/src/lib/types.ts`). Show a button for each of `nextStatuses`: for a patient that is only `cancelled`. A request closed because the slot went to someone else is `cancelled`; its notification (type `appointment_cancelled`) says why.
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
-- **For `feature/booking`:** import `AvailabilityModule` and use `AvailabilityService.getFreeSlots(doctorId, { from, days: 1 })` to check that the requested time is a real free slot. On the web, turn the times in `apps/web/src/app/doctors/[id]/free-slots.tsx` into buttons.
+- ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
+- **PR #10 and `feature/booking`** both change `apps/web/src/app/doctors/[id]/free-slots.tsx`. Whoever merges second keeps both changes.
 - **To agree before `feature/secretary`:** how a secretary is linked to doctors. The schema has no such link yet.
 
 ## Ideas for later (not MVP)
@@ -211,15 +212,31 @@ Status: `todo` / `in progress` / `in review` / `done`
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-17 (evening), Oumayma, `feature/doctor-dashboard`
+- Done: reviewed and merged `feature/booking` (PR #15). Merged `main` into this branch. Confirming a request now cancels the doctor's other requests for that time in the same transaction and tells each patient "Ce créneau a été attribué à un autre patient." The doctor sees a note before confirming. Docs 03, 08, 09 and 13.
+- Checked: 82 unit tests and 118 e2e tests on a local database, not yet on Neon. Three confirmations at the same moment for one slot, 20 times: always one 200 and two 409.
+- Known limit: a patient who books in the same instant as the confirmation can still leave one `pending` request. The doctor can refuse it.
+- Stopped at: PR #8 is ready for review.
+- Next: **Youssef** reviews #8, then starts `feature/patient-dashboard`.
+
 ### 2026-12-17, Oumayma, `feature/doctor-dashboard`
 - Done: `GET /doctors/me/dashboard` and the page `/doctor/dashboard` (requests to answer, appointments by day, a button for each possible step), a menu for the doctor pages, and a link to it on `/account`. 2 more e2e tests. Checked in the browser with a real login. Docs 03, 09 and 11.
 - Stopped at: built on `feature/appointment-lifecycle`, so it can only be merged after it. All 77 e2e tests pass on Neon.
 - Next: **Youssef** reviews the three open PRs in order. **Both** agree on the link between secretaries and doctors, then **Oumayma** starts `feature/secretary`.
 
-### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
-- Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
-- Stopped at: built on `feature/availability`, so it can only be merged after it. All e2e tests pass on Neon. No page yet: the buttons come with the dashboards.
-- Next: **Youssef** reviews `feature/availability`, then this one. **Oumayma** starts `feature/doctor-dashboard`.
+### 2026-12-17 (afternoon), Youssef, `feature/booking`
+- Later: reviewed PR #7 (appointment lifecycle): approved with two follow-ups (other pending requests for a slot stay `pending` after one is confirmed; message language) and merged. `main` merged into this branch.
+- Done: second review of PR #6 (availability): approved and merged; `main` merged into this branch. Applied the code review of tasks 1–3: `$transaction` called directly (the `inTransaction` helper is gone), 10 s `maxWait`/`timeout` for Neon, a doctor can't book with their own profile (403), tests for a partial overlap and a patient without profile. Task 4: a test sends two requests of one patient at the same moment and expects one 201 and one 409 (without the lock it got two 201s, 4 times out of 4). Task 5: the free times on `/doctors/[id]` are buttons, with a confirmation box. Docs 03, 09, 11 and 13; spec and plan updated.
+- Checked: build, lint, 82 unit tests, 115 e2e tests on Neon. Browser check by Youssef passed (login and back, select, cancel, send, same time again refused, doctor sees labels).
+- Note: one early e2e run of the availability tests failed once on Neon and could not be reproduced (16 runs passed). If it happens again, keep the error message.
+- Stopped at: finished. PR #15 is open (GitHub first answered 500 to every try; it worked later the same day).
+- Next: **Youssef** reviews PR #7, then starts `feature/patient-dashboard`. **Oumayma** reviews the booking PR once #7 is merged.
+
+### 2026-12-17, Youssef, `feature/booking` (first part)
+- Done: spec and plan (`documentation/specs/2026-12-17-booking-design.md`, `documentation/plans/2026-12-17-booking.md`). Branch made from `feature/appointment-lifecycle`, as asked. `POST /appointments` (patient only): checks the slot with `getFreeSlots`, locks the patient row, refuses an overlapping active appointment of the patient (any doctor), creates a `pending` request and sends the event, so the doctor is notified. French messages. Unit tests and 17 e2e tests pass; all 92 e2e tests pass.
+- Also: `booking` adds `AvailabilityService` to `AppointmentsService`; `appointments.e2e-spec.ts` got the extra constructor argument.
+- Stopped at: code review of tasks 1–3 done, fixes not applied yet: (1) remove `prisma/transaction.ts` and call `$transaction` directly (Prisma 7 transaction clients can open nested ones, as savepoints); (2) give the transaction `{ maxWait: 10_000, timeout: 10_000 }` for Neon; (3) refuse booking with your own doctor profile; add tests for a patient without profile and a partial overlap.
+- Next: **Youssef** applies these fixes, then tasks 4–8 (the two-requests-at-once test, the booking box on `/doctors/[id]`, browser check, docs, PR as a draft until #6 and #7 are merged).
 
 ### 2026-12-17, Youssef, `feature/doctor-search`
 - Done: `GET /doctors` search (name, specialty, city; every word must be in the first or last name; `%` and `_` escaped; verified and active doctors only; 20 per page, sorted by last name) and the French page `/doctors` (GET form with the filters in the URL, cities grouped by governorate, paging, loading, empty and error states). Links from the home page and header. 22 unit tests, 17 e2e tests on Neon, manual browser check passed (10 points). Docs 03, 09, 11 and 13; spec and plan in `documentation/specs` and `documentation/plans`.
@@ -229,11 +246,17 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Next: **Oumayma** reviews and merges `feature/doctor-search`. **Youssef** reviews PR #6 (availability), then starts `feature/booking`.
 - Reviewed and merged by Oumayma (PR #12), with three small remarks.
 
+### 2026-12-16, Oumayma, `feature/appointment-lifecycle`
+- Done: appointment state machine, `GET /appointments/:id`, `PATCH /appointments/:id/status`, and notifications sent by an event listener. 8 unit tests and 11 e2e tests; tried on the running API with real logins. Docs 03, 08, 09 and 13.
+- Stopped at: built on `feature/availability`, so it can only be merged after it. All e2e tests pass on Neon. No page yet: the buttons come with the dashboards.
+- Next: **Youssef** reviews `feature/availability`, then this one. **Oumayma** starts `feature/doctor-dashboard`.
+
 ### 2026-12-16, Oumayma, `feature/availability`
 - Done: reviewed `feature/auth`, fixed the login redirect there (`safeNext()`) and merged it (PR #5). Built the weekly schedule and free slots: API, pages `/doctor/availability` and free slots on `/doctors/[id]`, 7 unit tests and 25 e2e tests, docs 03, 06, 09, 11 and 13. Checked in the browser with a real login.
 - Stopped at: ready for review. All e2e tests pass on Neon.
 - After Youssef's review (2026-12-17): slot dates no longer depend on the browser, a week can end at midnight, two saves at once can't mix two weeks, unknown slot parameters are refused. 42 unit and 66 e2e tests pass on a local database.
-- Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** starts `feature/appointment-lifecycle`.
+- Next: **Youssef** reviews and merges this one, then starts `feature/doctor-search`. **Oumayma** runs `npm run test:e2e -w api` on Neon, then starts `feature/appointment-lifecycle`.
+- Second review by Youssef: approved and merged (PR #6, 2026-12-17). All 83 e2e tests pass on Neon.
 
 ### 2026-12-16, Youssef, `feature/auth`
 - Done: register, login, logout and me endpoints; argon2id passwords; 24-hour JWT in an httpOnly cookie (Bearer also accepted); `JwtAuthGuard`, `RolesGuard`, `@Roles`, `@CurrentUser`; login rate limit; login, register and account pages. Merged `main` (PR #4, doctor profiles) and connected it: a global `SessionGuard` sets `request.user`, so `/doctors/me` works with a real login; one web API helper. 34 unit tests, 39 e2e tests on Neon, manual browser check passed (including `dr.amira` on `/doctor/profile`). Docs 09, 10 and 13 updated.
