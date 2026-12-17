@@ -8,6 +8,11 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveDoctorProfile } from './doctors.schemas.js';
 import { needsNewReview } from './verification.js';
+import {
+  buildSearchWhere,
+  PAGE_SIZE,
+  type SearchDoctorsQuery,
+} from './doctor-search.js';
 
 /** What anyone may see. Never add the licence number, email or phone here. */
 const publicFields = {
@@ -46,6 +51,32 @@ export class DoctorsService {
     });
     if (!profile) throw new NotFoundException('Doctor not found');
     return flatten(profile);
+  }
+
+  /** Verified, active doctors matching the filters, PAGE_SIZE per page. */
+  async searchDoctors(query: SearchDoctorsQuery) {
+    const where = buildSearchWhere(query);
+    const [total, profiles] = await this.prisma.$transaction([
+      this.prisma.doctorProfile.count({ where }),
+      this.prisma.doctorProfile.findMany({
+        where,
+        select: publicFields,
+        // id last, so pages don't overlap when two doctors share a name.
+        orderBy: [
+          { user: { lastName: 'asc' } },
+          { user: { firstName: 'asc' } },
+          { id: 'asc' },
+        ],
+        skip: (query.page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
+    ]);
+    return {
+      items: profiles.map((profile) => flatten(profile)),
+      total,
+      page: query.page,
+      pageSize: PAGE_SIZE,
+    };
   }
 
   async getOwnProfile(userId: string) {

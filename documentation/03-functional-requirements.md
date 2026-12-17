@@ -15,6 +15,17 @@ Each person documents their own features here.
 | DP-7 | The profile of a suspended account is hidden. |
 | DP-8 | Anyone can list the specialties and cities, for forms and search filters. |
 
+## Doctor search
+
+| # | Requirement |
+|---|---|
+| DS-1 | Anyone can search doctors without logging in, by name, specialty and city, alone or combined. |
+| DS-2 | Only verified doctors with an active account appear, the same rule as the public profile (DP-2, DP-7). |
+| DS-3 | Every word typed must appear in the doctor's first or last name. Upper and lower case count as the same; `%` and `_` are ordinary characters. |
+| DS-4 | Results are sorted by last name, 20 per page, and show the public profile fields only (DP-6). |
+| DS-5 | The filters are in the page address, so a search can be shared, bookmarked and reached with the back button. |
+| DS-6 | A wrong value in the address (for example `page=abc`) is ignored instead of showing an error. A name search that is too long is shortened to 5 words and 100 characters. |
+
 ## Availability
 
 | # | Requirement |
