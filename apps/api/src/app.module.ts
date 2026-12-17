@@ -10,6 +10,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
+import { MedicalRecordModule } from './medical-record/medical-record.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -34,6 +35,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     SecretariesModule,
     AdminModule,
     MedicinesModule,
+    MedicalRecordModule,
   ],
   controllers: [AppController],
   providers: [
