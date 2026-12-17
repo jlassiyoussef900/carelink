@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
+  waitNotice,
   card,
   cardTitle,
   dangerButton,
@@ -61,7 +62,7 @@ function explain(error: unknown): string {
     case 401:
       return "Votre session a expiré. Reconnectez-vous.";
     case 409:
-      return "Ce rendez-vous vient de changer. La liste est à jour.";
+      return "Ce rendez-vous vient de changer.";
     default:
       return "Le service ne répond pas. Réessayez dans un instant.";
   }
@@ -144,6 +145,15 @@ export function PatientAppointments() {
 
   return (
     <>
+      {loadFailed && (
+        // The list below may be old: say so, instead of acting on it.
+        <div role="alert" className={`mt-6 ${waitNotice}`}>
+          <p>La page n’est plus à jour : le service ne répond pas.</p>
+          <button onClick={load} className={`${secondaryButton} mt-3`}>
+            Réessayer
+          </button>
+        </div>
+      )}
       {error && (
         <p role="alert" className={`mt-6 ${badNotice}`}>
           {error}

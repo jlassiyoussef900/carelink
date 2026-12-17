@@ -77,7 +77,7 @@ Still to do on the shared pages: page language set to French, a "skip to content
 | À venir | Doctor, specialty, day and time, status ("En attente de confirmation", "Confirmé", "Arrivé", "En consultation"), and "Annuler" when it's allowed. Empty: "Aucun rendez-vous à venir." with a link "Trouver un médecin" |
 | Historique | The same rows, with "Terminé", "Annulé", "Absent", "Reporté", or "Sans réponse" for a request nobody answered. Empty: "Aucun rendez-vous passé." |
 
-States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix est définitif."), cancelling ("Annulation…"), cancelled (green message, announced by screen readers; the keyboard focus goes to "À venir"), cancel failed (session expired; "Ce rendez-vous vient de changer. La liste est à jour."; service down). Checked in the browser by Youssef.
+States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix est définitif."), cancelling ("Annulation…"), cancelled (green message, announced by screen readers; the keyboard focus goes to "À venir"), cancel failed (session expired; "Ce rendez-vous vient de changer."; service down), page out of date (the list didn't reload: "La page n’est plus à jour : le service ne répond pas." with "Réessayer"). Checked in the browser by Youssef.
 
 ## Secretary and notifications
 

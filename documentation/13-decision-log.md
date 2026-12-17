@@ -50,6 +50,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | The patient's page has two lists: upcoming, and the last 20 others | Enough for a patient and the demo; no paging |
 | 2026-12-17 | `GET /patients/me/appointments` mirrors `GET /doctors/me/dashboard` | The server decides the split, so the page stays simple |
 | 2026-12-17 | The patient's page uses the doctor pages' look | Patients book on `/doctors/[id]`, which already has it; one look in one visit |
+| 2026-12-17 | A booking checks the time again under a shared lock on the doctor's row | A confirmation in the same instant could leave a request that nobody can confirm. Bookings don't wait for each other |
+| 2026-12-17 | On your own appointment you are the patient, whatever your job is | A secretary who books with their own doctor could confirm their own request |
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |

@@ -16,17 +16,18 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `feature/patient-dashboard` (#16) was approved and merged on 2026-12-17. Two small remarks are in the review.
-2. **Review and merge `feature/secretary` (#11).** The link is agreed. The API checks the `secretary` role when the doctor adds someone and on every access. It has a migration: after merging, run `npm install`, `npm run db:deploy`, then `npm run db:seed`.
+1. `fix/patient-dashboard` (#17) was approved and merged on 2026-12-17.
+2. **Review and merge `fix/appointment-rules` (#18).** It fixes your note on #11 and the two points of your #8 review. It changes `book()`. No migration.
 3. **Decide with Oumayma about #13 (medicines) and #14 (AI prescription scan).** See Blockers / requests.
 4. Next: **`feature/admin`** (day 6): verify doctors, manage users.
-5. Small fixes (day 7): the two remarks of the #16 review (a warning when the list can't be reloaded, and the header on phones), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+5. Small fixes (day 7): the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 
 **Oumayma (`oumaymabentaher`):**
-1. `feature/secretary` (#11) is finished and waiting for Youssef's review. Fix anything he asks for. #13 and #14 are finished too, and wait for the decision below.
+1. `fix/appointment-rules` (#18) is finished and waiting for Youssef's review. Fix anything he asks for. #13 and #14 are finished too, and wait for the decision below.
 2. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: his `npm run db:migrate` would then find a migration he doesn't have and offer a reset.
-3. Try the prescription scan with a real AI key, with made-up prescriptions.
-4. Next: day 7 testing and fixes, and a first draft of `documentation/report.md`. From the review of #8: a test that confirms two requests at the same moment, and the rare race between booking and confirming.
+3. Test `main` in the browser on your own computer.
+4. Try the prescription scan with a real AI key, with made-up prescriptions.
+5. Next: a first draft of `documentation/report.md`.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -181,9 +182,17 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
+<<<<<<< HEAD
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | in review |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
+<<<<<<< HEAD
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | in review |
+=======
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | todo |
+=======
+| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
+>>>>>>> fix/appointment-rules
+>>>>>>> feature/medicines
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
@@ -221,6 +230,17 @@ Status: `todo` / `in progress` / `in review` / `done`
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-17 (late evening), Oumayma, `fix/appointment-rules`
+- Done: reviewed and merged PR #17. Then: (1) a secretary who is also the patient of an appointment is now the patient on it, so they can't confirm or check in their own request (note of the #11 review); (2) a booking locks the doctor's row (shared) and checks the time again, so a confirmation in the same instant can't leave an open request; (3) a test that confirms two requests at the same moment on a real database. `TAKEN_STATUSES` is now one list. Docs 03, 08 and 13. No migration.
+- Checked: 83 unit and 139 e2e tests on a local database. Without the confirmation lock, the new test fails 2 times out of 3.
+- Stopped at: PR #18 open, waiting for Youssef's review. Not run on Neon yet.
+- Next: **Youssef** reviews. **Both** decide #13 and #14. **Oumayma** starts the report.
+
+### 2026-12-17 (late evening), Youssef, `fix/patient-dashboard`
+- Done: reviewed #11 (secretary): approved with one note for day 7, merged, `npm run db:deploy` and `npm run db:seed` on Neon; after that, build, 83 unit tests and all 136 e2e tests pass on Neon. Then fixed the two remarks of Oumayma's #16 review: a warning with "Réessayer" when the list can't be reloaded (and the 409 message no longer says the list is up to date), and the header rows wrap on phones (same classes as #13). Doc 11.
+- Stopped at: PR open, waiting for Oumayma's review. The header at 390 and 320 px was not checked in a browser yet.
+- Next: **Oumayma** reviews. **Both** decide #13 and #14. **Youssef** starts `feature/admin`.
 
 ### 2026-12-17 (evening), Youssef, `feature/patient-dashboard`
 - Done: reviewed and merged #8 (doctor dashboard), #9 (architecture docs) and #10 (doctor pages' look), and answered the secretary question on #11 (agreed). Built `GET /patients/me/appointments` (`{ upcoming, history }`: active and not ended, soonest first; the others, newest first, last 20) and the page `/patient/appointments` with "Annuler", using the look of #10. Links in the header and after a booking. Every cancelled appointment shows "Annulé", because the database doesn't keep who cancelled or why. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 09, 11 and 13.

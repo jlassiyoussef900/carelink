@@ -45,7 +45,7 @@ stateDiagram-v2
 
 **Two changes at the same moment.** The update also asks for the old status (`WHERE id = ... AND status = 'pending'`). If someone else changed it first, no row matches and the API answers 409.
 
-**Several requests for one slot.** Confirming one cancels the others in the same transaction: either both happen or neither. The doctor's row is locked first (`SELECT … FOR NO KEY UPDATE`), so two confirmations at once run one after the other instead of blocking each other.
+**Several requests for one slot.** Confirming one cancels the others in the same transaction: either both happen or neither. The doctor's row is locked first (`SELECT … FOR NO KEY UPDATE`), so two confirmations at once run one after the other instead of blocking each other. A booking takes a shared lock on the same row and checks the time again, so a confirmation at that moment is either seen by the booking, or waits and then closes it.
 
 ## Observer: notifications
 
