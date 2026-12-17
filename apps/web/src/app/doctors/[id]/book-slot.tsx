@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
+import { muted, primaryButton, secondaryButton } from "@/lib/doctor-theme";
 import type { Slot } from "@/lib/types";
 
 const timeZone = "Africa/Tunis";
@@ -59,6 +60,7 @@ export function BookSlot({
   }, []);
 
   async function confirm() {
+    if (sending) return;
     setSending(true);
     setError(undefined);
     try {
@@ -81,33 +83,34 @@ export function BookSlot({
       tabIndex={-1}
       aria-labelledby="book-slot-question"
       role="group"
-      className="mt-6 rounded-xl border border-teal-200 bg-teal-50/50 p-4 focus:outline-none focus:ring-2 focus:ring-teal-700"
+      className="mt-6 rounded-2xl border border-[#DCEBE8] bg-[#F4FAF8] p-4 sm:p-5"
     >
       <p id="book-slot-question">
         Demander un rendez-vous avec <strong>Dr {doctorName}</strong>,{" "}
         {dayFormat.format(start)} à {timeFormat.format(start)} ({minutes} min) ?
       </p>
-      <p className="mt-1 text-sm text-slate-700">
+      <p className={`mt-1 ${muted}`}>
         Le médecin doit confirmer votre demande.
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-red-700">
+        <p role="alert" className="mt-3 text-red-800">
           {error}
         </p>
       )}
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+          className={secondaryButton}
         >
           Annuler
         </button>
         <button
           type="button"
           onClick={confirm}
-          disabled={sending}
-          className="rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+          // Not `disabled`, which would make the keyboard lose its place.
+          aria-disabled={sending}
+          className={primaryButton}
         >
           {sending ? "Envoi…" : "Confirmer"}
         </button>

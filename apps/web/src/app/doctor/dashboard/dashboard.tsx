@@ -2,6 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import {
+  avatar,
+  badNotice,
+  card,
+  cardTitle,
+  dangerButton,
+  goodNotice,
+  initials,
+  muted,
+  pageTitle,
+  primaryButton,
+  secondaryButton,
+  title,
+  waitNotice,
+} from "@/lib/doctor-theme";
 import type {
   Appointment,
   AppointmentStatus,
@@ -39,10 +55,10 @@ const statusText: Partial<Record<AppointmentStatus, string>> = {
 };
 
 const statusStyle: Partial<Record<AppointmentStatus, string>> = {
-  confirmed: "bg-slate-100 text-slate-800",
-  checked_in: "bg-amber-50 text-amber-900",
-  in_progress: "bg-teal-700 text-white",
-  completed: "bg-teal-50 text-teal-900",
+  confirmed: "bg-[#EAF0EF] text-[#2F4744]",
+  checked_in: "bg-[#FDEDC0] text-[#5C4300]",
+  in_progress: "bg-[#0F766E] text-white",
+  completed: "bg-[#D8EFEA] text-[#0B5750]",
   no_show: "bg-red-50 text-red-900",
 };
 
@@ -62,6 +78,29 @@ function actionText(from: AppointmentStatus, to: AppointmentStatus): string {
       return "Absent";
     default:
       return to;
+  }
+}
+
+/** Said after a step worked, so that everyone knows it did. */
+function doneText({ status: from, patient }: Appointment, to: AppointmentStatus) {
+  const name = `${patient.firstName} ${patient.lastName}`;
+  switch (to) {
+    case "confirmed":
+      return `Rendez-vous de ${name} confirmé.`;
+    case "cancelled":
+      return from === "pending"
+        ? `Demande de ${name} refusée.`
+        : `Rendez-vous de ${name} annulé.`;
+    case "checked_in":
+      return `${name} : patient arrivé.`;
+    case "in_progress":
+      return `Consultation de ${name} commencée.`;
+    case "completed":
+      return `Consultation de ${name} terminée.`;
+    case "no_show":
+      return `${name} : absence enregistrée.`;
+    default:
+      return `Rendez-vous de ${name} modifié.`;
   }
 }
 
@@ -91,12 +130,25 @@ function explain(error: unknown): string {
 }
 
 export function Dashboard() {
+  const { user } = useAuth();
+  return (
+    <>
+      <h1 className={pageTitle}>Bonjour Dr {user?.lastName}</h1>
+      <Appointments />
+    </>
+  );
+}
+
+function Appointments() {
   /** Undefined means today, also after midnight. */
   const [date, setDate] = useState<string>();
   const [data, setData] = useState<DoctorDashboard>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
+  const [done, setDone] = useState("");
+  const requestsTitle = useRef<HTMLHeadingElement>(null);
+  const dayTitle = useRef<HTMLHeadingElement>(null);
   const lastLoad = useRef(0);
 
   const load = useCallback(async () => {
@@ -125,6 +177,7 @@ export function Dashboard() {
   }, [load]);
 
   async function change(appointment: Appointment, status: AppointmentStatus) {
+    if (busyId) return;
     const { patient } = appointment;
     const label = actionText(appointment.status, status);
     if (
@@ -137,16 +190,25 @@ export function Dashboard() {
     }
     setBusyId(appointment.id);
     setError(undefined);
+    setDone("");
+    let worked = false;
     try {
       await api(`/appointments/${appointment.id}/status`, {
         method: "PATCH",
         body: { status },
       });
+      worked = true;
     } catch (caught) {
       setError(explain(caught));
     }
     await load();
     setBusyId(undefined);
+    if (worked) {
+      setDone(doneText(appointment, status));
+      // The button that was pressed is gone: keep the keyboard in this list.
+      const list = appointment.status === "pending" ? requestsTitle : dayTitle;
+      list.current?.focus({ preventScroll: true });
+    }
   }
 
   if (!data) {
@@ -165,64 +227,48 @@ export function Dashboard() {
   }
 
   const showDay = (days: number) => setDate(addDays(data.date, days));
-  const changingDay = date !== undefined && date !== data.date;
+  const isToday = date === undefined;
+  const changingDay = !isToday && date !== data.date;
   const actions = { busyId, onChange: change };
 
   return (
     <>
       {loadFailed && (
-        <p
-          role="alert"
-          className="mt-6 rounded-lg bg-amber-50 px-4 py-3 text-amber-900"
-        >
+        <p role="alert" className={`mt-6 ${waitNotice}`}>
           La page n’est plus à jour : le service ne répond pas.
         </p>
       )}
       {error && (
-        <p
-          role="alert"
-          className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-900"
-        >
+        <p role="alert" className={`mt-6 ${badNotice}`}>
           {error}
         </p>
       )}
+      {/* Always on the page: screen readers only announce changes inside it. */}
+      <p role="status" className={done && `mt-6 ${goodNotice}`}>
+        {done}
+      </p>
 
-      <section aria-labelledby="requests-title" className="mt-8">
-        <h2 id="requests-title" className="text-lg font-semibold">
-          Demandes à traiter ({data.requests.length})
-        </h2>
-        {data.requests.length === 0 ? (
-          <p className="mt-2 text-slate-600">Aucune demande en attente.</p>
-        ) : (
-          <ul className={listStyle}>
-            {data.requests.map((request) => (
-              <Row
-                key={request.id}
-                appointment={request}
-                showDate
-                rivals={countRivals(request, data.requests)}
-                {...actions}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="day-title" className="mt-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2
-            id="day-title"
-            className="text-lg font-semibold first-letter:uppercase"
+      <div className="mt-7 grid items-start gap-6 lg:grid-cols-5">
+        <section
+          aria-labelledby="day-title"
+          className={`${card} lg:col-span-3`}
+        >
+          <h2 id="day-title" ref={dayTitle} tabIndex={-1} className={cardTitle}>
+            {isToday ? "Votre journée" : "Vos rendez-vous"}
+          </h2>
+          <p
+            aria-live="polite"
+            className={`mt-1 text-lg first-letter:uppercase ${muted}`}
           >
             {dayFormat.format(new Date(`${data.date}T12:00:00Z`))}
-          </h2>
-          <div className="flex gap-2">
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
             <button onClick={() => showDay(-1)} className={secondaryButton}>
               Jour précédent
             </button>
             <button
               onClick={() => setDate(undefined)}
-              disabled={date === undefined}
+              aria-disabled={isToday}
               className={secondaryButton}
             >
               Aujourd’hui
@@ -231,87 +277,153 @@ export function Dashboard() {
               Jour suivant
             </button>
           </div>
-        </div>
-        {data.appointments.length === 0 ? (
-          <p className="mt-3 text-slate-600">Aucun rendez-vous ce jour-là.</p>
-        ) : (
-          <ul className={`${listStyle} ${changingDay ? "opacity-50" : ""}`}>
-            {data.appointments.map((appointment) => (
-              <Row key={appointment.id} appointment={appointment} {...actions} />
-            ))}
-          </ul>
-        )}
-      </section>
+          {data.appointments.length === 0 ? (
+            <p className={`mt-5 ${muted}`}>Aucun rendez-vous ce jour-là.</p>
+          ) : (
+            <ul className={`${listStyle} ${changingDay ? "opacity-50" : ""}`}>
+              {data.appointments.map((appointment) => (
+                <DayRow
+                  key={appointment.id}
+                  appointment={appointment}
+                  {...actions}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="requests-title"
+          className={`${card} lg:col-span-2`}
+        >
+          <h2
+            id="requests-title"
+            ref={requestsTitle}
+            tabIndex={-1}
+            className={`${cardTitle} flex items-center gap-3`}
+          >
+            Demandes{" "}
+            <span className="grid h-8 min-w-8 place-items-center rounded-full bg-[#FBC94A] px-2 text-base tracking-normal text-[#3D2C00]">
+              {data.requests.length}
+            </span>
+          </h2>
+          {data.requests.length === 0 ? (
+            <p className={`mt-4 ${muted}`}>
+              Tout est traité. Les nouvelles demandes arriveront ici.
+            </p>
+          ) : (
+            <ul className={listStyle}>
+              {data.requests.map((request) => (
+                <RequestRow
+                  key={request.id}
+                  appointment={request}
+                  rivals={countRivals(request, data.requests)}
+                  {...actions}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </>
   );
 }
 
-function Row({
-  appointment,
-  showDate = false,
-  rivals = 0,
-  busyId,
-  onChange,
-}: {
+type RowProps = {
   appointment: Appointment;
-  showDate?: boolean;
-  /** How many other requests ask for the same time. */
-  rivals?: number;
   busyId?: string;
   onChange: (appointment: Appointment, status: AppointmentStatus) => void;
-}) {
-  const { patient, status, nextStatuses } = appointment;
-  const start = new Date(appointment.startsAt);
-  const end = new Date(appointment.endsAt);
-  const name = `${patient.firstName} ${patient.lastName}`;
+};
 
+function DayRow(props: RowProps) {
+  const { patient, status, startsAt, endsAt } = props.appointment;
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
-      <div className="min-w-48 flex-1">
-        <p className="font-medium">{name}</p>
-        <p className="text-slate-600 tabular-nums first-letter:uppercase">
-          {showDate && `${dayFormat.format(start)}, `}
-          {timeFormat.format(start)} à {timeFormat.format(end)}
-        </p>
-        {rivals > 0 && nextStatuses.includes("confirmed") && (
-          <p className="mt-1 text-sm text-amber-900">
-            {rivals === 1
-              ? "Une autre demande pour cette heure. Elle sera annulée si vous confirmez celle-ci."
-              : `${rivals} autres demandes pour cette heure. Elles seront annulées si vous confirmez celle-ci.`}
-          </p>
-        )}
-      </div>
+      <p className="tabular-nums">
+        <span className={`${title} text-xl text-[#0B5750]`}>
+          {timeFormat.format(new Date(startsAt))}
+        </span>{" "}
+        <span className={muted}>à {timeFormat.format(new Date(endsAt))}</span>
+      </p>
+      <p className="min-w-36 flex-1 text-lg font-semibold">
+        {patient.firstName} {patient.lastName}
+      </p>
       {statusText[status] && (
         <span
-          className={`rounded-full px-3 py-1 text-sm font-medium ${statusStyle[status]}`}
+          className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status]}`}
         >
           {statusText[status]}
         </span>
       )}
-      {nextStatuses.length > 0 && (
-        <div className="flex gap-2">
-          {nextStatuses.map((next) => (
-            <button
-              key={next}
-              onClick={() => onChange(appointment, next)}
-              disabled={busyId !== undefined}
-              aria-label={`${actionText(status, next)} : ${name}, ${timeFormat.format(start)}`}
-              className={
-                needsConfirmation.includes(next) ? dangerButton : primaryButton
-              }
-            >
-              {actionText(status, next)}
-            </button>
-          ))}
-        </div>
-      )}
+      <Actions {...props} />
     </li>
   );
 }
 
-const listStyle = "mt-3 divide-y divide-slate-200 border-y border-slate-200";
-const button =
-  "rounded-lg px-3 py-2 text-sm font-medium disabled:opacity-50 border";
-const primaryButton = `${button} border-teal-700 bg-teal-700 text-white hover:bg-teal-800`;
-const secondaryButton = `${button} border-slate-300 hover:bg-slate-50`;
-const dangerButton = `${button} border-slate-300 text-red-800 hover:bg-red-50`;
+function RequestRow({
+  rivals,
+  ...props
+}: RowProps & {
+  /** How many other requests ask for the same time. */
+  rivals: number;
+}) {
+  const { patient, startsAt, endsAt, nextStatuses } = props.appointment;
+  const start = new Date(startsAt);
+  return (
+    <li className="py-4">
+      <div className="flex items-center gap-3.5">
+        <span aria-hidden="true" className={`${avatar} size-12 rounded-2xl`}>
+          {initials(patient.firstName, patient.lastName)}
+        </span>
+        <div className="min-w-0">
+          <p className="text-lg font-semibold">
+            {patient.firstName} {patient.lastName}
+          </p>
+          <p className={`tabular-nums first-letter:uppercase ${muted}`}>
+            {dayFormat.format(start)}, {timeFormat.format(start)} à{" "}
+            {timeFormat.format(new Date(endsAt))}
+          </p>
+        </div>
+      </div>
+      {rivals > 0 && nextStatuses.includes("confirmed") && (
+        <p className={`mt-3 ${waitNotice}`}>
+          {rivals === 1
+            ? "Une autre demande pour cette heure. Elle sera annulée si vous confirmez celle-ci."
+            : `${rivals} autres demandes pour cette heure. Elles seront annulées si vous confirmez celle-ci.`}
+        </p>
+      )}
+      <Actions {...props} wide />
+    </li>
+  );
+}
+
+function Actions({
+  appointment,
+  busyId,
+  onChange,
+  wide = false,
+}: RowProps & { wide?: boolean }) {
+  const { patient, status, nextStatuses, startsAt } = appointment;
+  if (nextStatuses.length === 0) return null;
+  const time = timeFormat.format(new Date(startsAt));
+
+  return (
+    <div className={`flex flex-wrap gap-2 ${wide ? "mt-3.5" : ""}`}>
+      {nextStatuses.map((next) => (
+        <button
+          key={next}
+          onClick={() => onChange(appointment, next)}
+          // Not `disabled`, which would make the keyboard lose its place.
+          aria-disabled={busyId !== undefined}
+          aria-label={`${actionText(status, next)} : ${patient.firstName} ${patient.lastName}, ${time}`}
+          className={`${needsConfirmation.includes(next) ? dangerButton : primaryButton} ${wide ? "flex-1" : ""}`}
+        >
+          {actionText(status, next)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const listStyle =
+  "mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]";

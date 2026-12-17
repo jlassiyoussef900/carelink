@@ -49,3 +49,21 @@ Confirmation box states: asking (day, time, length, "Le médecin doit confirmer 
 | My appointments (doctor) | `/doctor/dashboard` | Loading, no request, no appointment that day, step refused, page out of date, service down (with retry). Sends visitors who aren't logged in to `/login` |
 
 The doctor pages share a menu: Rendez-vous, Mes horaires, Mon profil.
+
+## Look of the doctor pages
+
+The public doctor profile and the three doctor pages share one file, `apps/web/src/lib/doctor-theme.ts`: fonts (Bricolage Grotesque for titles, Figtree for text), colours, cards, buttons and fields. Change the look there, not in each page.
+
+## Accessibility of the doctor pages
+
+| Rule | How |
+|---|---|
+| Contrast | Text at least 4.5:1, borders of fields and buttons at least 3:1 |
+| Keyboard | Thick outline on the selected element. After a step on an appointment, or after removing hours, the focus stays in the same list |
+| Announcements | Each change of an appointment is written on the page in a `role="status"` area, so screen readers say it |
+| Touch | Buttons and fields are at least 48 px tall |
+| Small screens | No sideways scrolling from 320 px wide |
+
+Checked with axe-core at 1280, 390 and 320 px, in light and dark mode, and with the keyboard. Not checked with a real screen reader.
+
+Still to do on the shared pages: page language set to French, a "skip to content" link, errors announced on sign-up, and darker borders on login and sign-up fields.

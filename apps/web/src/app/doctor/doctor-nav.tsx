@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { theme } from "@/lib/doctor-theme";
 
 const links = [
   { href: "/doctor/dashboard", label: "Rendez-vous" },
@@ -19,15 +20,15 @@ export function DoctorNav() {
     <nav
       lang="fr"
       aria-label="Espace médecin"
-      className="border-b border-slate-200 bg-white text-slate-900"
+      className={`${theme} border-b border-[#DCEBE8] bg-white`}
     >
-      <ul className="mx-auto flex max-w-5xl gap-5 px-4 text-sm">
+      <ul className="mx-auto flex max-w-6xl flex-wrap gap-1 px-2 py-2 sm:px-4">
         {links.map(({ href, label }) => (
           <li key={href}>
             <Link
               href={href}
               aria-current={pathname === href ? "page" : undefined}
-              className="block border-b-2 border-transparent py-3 hover:text-teal-800 aria-[current=page]:border-teal-700 aria-[current=page]:font-medium"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold text-[#2F524C] hover:bg-[#F4FAF8] hover:underline aria-[current=page]:bg-[#D8EFEA] aria-[current=page]:text-[#0B5750] sm:px-4"
             >
               {label}
             </Link>
