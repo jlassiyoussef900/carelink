@@ -25,7 +25,9 @@ stateDiagram-v2
     [*] --> pending: patient books
     pending --> confirmed: clinic, before the start
     pending --> cancelled: patient or clinic
+    pending --> rescheduled: patient moves the request
     confirmed --> cancelled: patient or clinic, before the start
+    confirmed --> rescheduled: clinic moves it, or accepts the patient's move
     confirmed --> checked_in: clinic, same day
     confirmed --> no_show: clinic, after the start
     checked_in --> in_progress: doctor
@@ -33,11 +35,14 @@ stateDiagram-v2
     completed --> [*]
     cancelled --> [*]
     no_show --> [*]
+    rescheduled --> [*]
 ```
 
 "Clinic" is the doctor or their secretary.
 
-`rescheduled` exists in the database, but no step leads to it yet: it needs booking first.
+`rescheduled` is reached by moving (`POST /appointments/:id/reschedule`), not through `PATCH /status`. The new appointment points to the old one (`rescheduled_from_id`). Who can move what, and when, is `rescheduleProblem()` in the same file, with its own unit tests; it also gives the pages `canReschedule`.
+
+**A move that waits.** A patient's move of a confirmed appointment is a new `pending` request linked to it, while the old one stays `confirmed`. Confirming that request also sets the old one to `rescheduled`, in the same transaction, and fails (409) if the old one changed meanwhile. A move request that ends otherwise drops its link, so the old appointment can be moved again (the link is unique).
 
 **Benefits**
 - The rules are in one place and tested without a database.
@@ -45,7 +50,7 @@ stateDiagram-v2
 
 **Two changes at the same moment.** The update also asks for the old status (`WHERE id = ... AND status = 'pending'`). If someone else changed it first, no row matches and the API answers 409.
 
-**Several requests for one slot.** Confirming one cancels the others in the same transaction: either both happen or neither. The doctor's row is locked first (`SELECT … FOR NO KEY UPDATE`), so two confirmations at once run one after the other instead of blocking each other. A booking takes a shared lock on the same row and checks the time again, so a confirmation at that moment is either seen by the booking, or waits and then closes it.
+**Several requests for one slot.** Confirming one cancels the others in the same transaction: either both happen or neither. The doctor's row is locked first (`SELECT … FOR NO KEY UPDATE`), so two confirmations at once run one after the other instead of blocking each other. A booking takes a shared lock on the same row and checks the time again, so a confirmation at that moment is either seen by the booking, or waits and then closes it. A move does the same: a patient's move takes the shared lock, a clinic's move (which confirms) the stronger one. It also locks the appointment it moves, so two moves of the same appointment at once give one 201 and one 409 (tested on a real database).
 
 ## Observer: notifications
 

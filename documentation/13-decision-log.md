@@ -60,3 +60,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
+| 2026-12-18 | Rescheduling keeps a confirmed time until the move is accepted (Youssef) | A patient never ends up with no appointment because a move was refused |
+| 2026-12-18 | A move is a new appointment linked to the old one (`rescheduled_from_id`), not a change of time | The history keeps both times, and the old one keeps its slot until the move is accepted. No migration needed |
+| 2026-12-18 | The clinic moves a confirmed appointment at once; a request can only be moved by its patient | The clinic answers requests; moving one for the patient would hide what they asked for |
