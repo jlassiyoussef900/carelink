@@ -12,3 +12,11 @@ export function isOverlapError(error: unknown): boolean {
     error.code === 'P2039' && meta?.driverAdapterError?.cause?.code === '23P01'
   );
 }
+
+/** True when a unique column (an email, a name) already has this value. */
+export function isUniqueError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2002'
+  );
+}
