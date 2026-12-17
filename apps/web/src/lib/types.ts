@@ -46,6 +46,14 @@ export type OwnDoctorProfile = Doctor & {
   verificationStatus: 'pending' | 'verified' | 'rejected';
 };
 
+/** Answer of GET /doctors (search). */
+export type DoctorSearchResult = {
+  items: Doctor[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
 /** A doctor's usual week. */
 export type Schedule = {
   /** Length of one appointment. */

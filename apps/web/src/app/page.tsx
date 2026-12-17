@@ -11,8 +11,14 @@ export default function Home() {
       </p>
       <div className="flex gap-3">
         <Link
-          href="/register"
+          href="/doctors"
           className="rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800"
+        >
+          Trouver un médecin
+        </Link>
+        <Link
+          href="/register"
+          className="rounded-lg border border-zinc-300 px-4 py-2 font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
         >
           Create an account
         </Link>
