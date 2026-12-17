@@ -1,8 +1,10 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import type { AuthUser } from '../src/common/current-user.js';
 import type {
   AppointmentStatus,
   Prisma,
 } from '../src/generated/prisma/client.js';
+import { PrismaClient } from '../src/generated/prisma/client.js';
 import { useRolledBack } from './rolled-back.js';
 import { startApi } from './start-api.js';
 
@@ -279,4 +281,74 @@ describe.skipIf(!process.env.DATABASE_URL)('booking', () => {
         'Vous ne pouvez pas prendre rendez-vous avec vous-même',
       );
     }));
+});
+
+describe.skipIf(!process.env.DATABASE_URL)('booking at the same moment', () => {
+  let prisma: PrismaClient;
+
+  beforeAll(() => {
+    prisma = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    });
+  });
+  afterAll(() => prisma.$disconnect());
+
+  it('books only once when one patient sends two requests together', async () => {
+    // Everything this test creates carries this tag, so it can all be found and
+    // deleted, even when the test stops halfway.
+    const tag = crypto.randomUUID();
+    const newUser = (who: string) => ({
+      create: {
+        email: `${tag}-${who}@test.invalid`,
+        passwordHash: 'x',
+        firstName: 'Test',
+        lastName: 'Test',
+      },
+    });
+
+    try {
+      const doctor = await prisma.doctorProfile.create({
+        data: {
+          licenseNumber: tag,
+          verificationStatus: 'verified',
+          user: newUser('doctor'),
+          city: { create: { name: tag, governorate: tag } },
+          specialty: { create: { name: tag } },
+          availabilities: {
+            create: {
+              weekday: 1,
+              startMinute: 540,
+              endMinute: 720,
+              slotMinutes: 30,
+            },
+          },
+        },
+      });
+      const patient = await prisma.patientProfile.create({
+        data: { user: newUser('patient') },
+      });
+      const api = await startApi(prisma, {
+        id: patient.userId,
+        roles: ['patient'],
+      });
+      const send = () =>
+        api.post('/appointments').send({ doctorId: doctor.id, startsAt: nine });
+      // The same patient asks for 09:00 twice at the same moment.
+      const codes = (await Promise.all([send(), send()])).map((r) => r.status);
+
+      expect(codes.sort((a, b) => a - b)).toEqual([201, 409]);
+      expect(
+        await prisma.appointment.count({ where: { patientId: patient.id } }),
+      ).toBe(1);
+    } finally {
+      // Appointments first (they block deleting the profiles); notifications go with them.
+      await prisma.appointment.deleteMany({
+        where: { doctor: { licenseNumber: tag } },
+      });
+      // Deleting the users deletes their profiles and the doctor's availability.
+      await prisma.user.deleteMany({ where: { email: { startsWith: tag } } });
+      await prisma.city.deleteMany({ where: { name: tag } });
+      await prisma.specialty.deleteMany({ where: { name: tag } });
+    }
+  });
 });
