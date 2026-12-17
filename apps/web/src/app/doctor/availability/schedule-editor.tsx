@@ -18,13 +18,19 @@ const weekdays = [
 /** A period being edited. Times are "HH:MM", or "" while one is being typed. */
 type Row = { key: string; weekday: number; start: string; end: string };
 
+const DAY_MINUTES = 24 * 60;
+
+/** Midnight at the end of the day becomes 00:00. */
 const toTime = (minute: number) =>
-  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+  `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 
 const toMinute = (time: string) => {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 };
+
+/** A time field has no 24:00, so an end at 00:00 means midnight that night. */
+const toEndMinute = (time: string) => toMinute(time) || DAY_MINUTES;
 
 /** The first problem to show the doctor, or null. The API checks again. */
 function findProblem(rows: Row[], slotMinutes: number): string | null {
@@ -33,7 +39,7 @@ function findProblem(rows: Row[], slotMinutes: number): string | null {
     if (!row.start || !row.end) {
       return `${day} : indiquez une heure de début et une heure de fin.`;
     }
-    const length = toMinute(row.end) - toMinute(row.start);
+    const length = toEndMinute(row.end) - toMinute(row.start);
     if (length <= 0) return `${day} : la fin doit être après le début.`;
     if (length < slotMinutes) {
       return `${day} : une plage est plus courte qu’un rendez-vous.`;
@@ -42,8 +48,8 @@ function findProblem(rows: Row[], slotMinutes: number): string | null {
       (other) =>
         other.key !== row.key &&
         other.weekday === row.weekday &&
-        other.start < row.end &&
-        row.start < other.end,
+        toMinute(other.start) < toEndMinute(row.end) &&
+        toMinute(row.start) < toEndMinute(other.end),
     );
     if (overlaps) return `${day} : deux plages se chevauchent.`;
   }
@@ -56,8 +62,6 @@ function explain(error: unknown): string {
       return "Ces horaires ne sont pas valides. Vérifiez les heures et réessayez.";
     case 401:
       return "Votre session a expiré. Reconnectez-vous.";
-    case 409:
-      return "Vos horaires viennent d’être modifiés ailleurs. Rechargez la page.";
     default:
       return "Le service ne répond pas. Réessayez dans un instant.";
   }
@@ -163,7 +167,7 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
           periods: rows.map((row) => ({
             weekday: row.weekday,
             startMinute: toMinute(row.start),
-            endMinute: toMinute(row.end),
+            endMinute: toEndMinute(row.end),
           })),
         },
       });
