@@ -58,7 +58,7 @@ A pending request never takes a slot from others: several patients may request t
 |---|---|
 | 400 | Invalid body (not a UUID, not a date-time, unknown field) |
 | 401 | Not logged in |
-| 403 | Logged in but not a patient |
+| 403 | Logged in but not a patient, or booking with your own doctor profile |
 | 404 | Doctor not found, not verified or suspended |
 | 409 | Not a free slot, or the patient already has an active appointment at that time |
 
@@ -75,14 +75,13 @@ Her controller has `@Roles('patient', 'doctor')` on the class. The new method ad
 | `appointments/appointments.service.ts` | New `book(user, body)` |
 | `appointments/appointments.controller.ts` | New `@Post() @Roles('patient') @HttpCode(201)` route |
 | `appointments/appointments.module.ts` | Imports `AvailabilityModule` (it already exports `AvailabilityService`) |
-| `prisma/transaction.ts` (new) | `inTransaction(prisma, work)`, see below |
 | `test/booking.e2e-spec.ts` (new) | e2e tests |
 
 ## Transactions and tests
 
-Her e2e tests give the API a transaction client that is rolled back at the end (`useRolledBack()` + `startApi(tx)`). A transaction client has no `$transaction`, so `book()` can't open its own transaction there.
+Her e2e tests give the API a transaction client that is rolled back at the end (`useRolledBack()` + `startApi(tx)`). In Prisma 7 a transaction client can still call `$transaction`: it opens a nested transaction (a savepoint). So `book()` simply calls `this.prisma.$transaction(work, { maxWait: 10_000, timeout: 10_000 })`, in production and in the tests. The longer times leave room for Neon waking up.
 
-`inTransaction(prisma, work)`: if `prisma` has `$transaction`, run `work` inside `prisma.$transaction(work)`; otherwise (already inside a transaction) run `work(prisma)` directly. The lock and the checks behave the same in both cases.
+(A first version used an `inTransaction` helper for this. The code review of tasks 1–3 removed it, as it wasn’t needed.)
 
 The "two requests at once" test can't run inside one rolled-back transaction (one connection runs one query at a time). It uses its own `PrismaService` with the real database: it creates its own fake doctor, patient, city and specialty (emails `@test.invalid`), sends two `POST /appointments` at the same moment, expects one 201 and one 409, and **deletes everything it created** in `finally` (appointments, notifications, availabilities, profiles, users, city, specialty).
 
@@ -95,7 +94,9 @@ Rolled back, with a doctor who works Monday 09:00–12:00 (30-minute slots) on a
 - The patient has a pending appointment with another doctor at an overlapping time: 409. A cancelled one doesn't count (201).
 - A slot taken by a confirmed appointment: 409. A time not on the grid (09:10), outside the schedule (13:00), or in the past: 409.
 - Unknown doctor and a `pending` (not verified) doctor: 404.
-- A doctor tries to book: 403. Not logged in: 401.
+- A doctor tries to book: 403. A doctor who is also a patient books with their own profile: 403 "Vous ne pouvez pas prendre rendez-vous avec vous-même". A user with the `patient` role but no patient profile: 403.
+- An appointment that only partly overlaps the patient’s other one (09:15–09:45 against 09:00–09:30): 409.
+- Not logged in: 401.
 - Invalid bodies: 400 (bad UUID, bad date, extra field).
 
 Not rolled back: two requests at the same moment for the same patient: exactly one 201.
