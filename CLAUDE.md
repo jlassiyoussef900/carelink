@@ -182,13 +182,9 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 5 | `feature/doctor-dashboard` (today, confirm/reject) | Oumayma | done |
 | 5 | `feature/doctor-pages-design` (new look and accessibility of the doctor pages) | Oumayma | done |
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | todo |
-<<<<<<< HEAD
-| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | in review |
+| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | in review |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | todo |
-=======
-| 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
->>>>>>> fix/appointment-rules
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
