@@ -178,8 +178,9 @@ async function seed(tx: Prisma.TransactionClient) {
     specialtyIds.set(specialty.name, row.id);
   }
 
+  const staffIds = new Map<string, string>();
   for (const role of ['admin', 'secretary'] as const) {
-    await tx.user.upsert({
+    const user = await tx.user.upsert({
       where: { email: `${role}@carelink.test` },
       create: {
         email: `${role}@carelink.test`,
@@ -190,6 +191,7 @@ async function seed(tx: Prisma.TransactionClient) {
       },
       update: {},
     });
+    staffIds.set(role, user.id);
   }
 
   const doctorIds = new Map<string, { profileId: string; userId: string }>();
@@ -221,6 +223,19 @@ async function seed(tx: Prisma.TransactionClient) {
     doctorIds.set(doctor.key, {
       profileId: user.doctorProfile!.id,
       userId: user.id,
+    });
+  }
+
+  // One secretary for two doctors.
+  for (const key of ['amira', 'karim']) {
+    const link = {
+      doctorId: doctorIds.get(key)!.profileId,
+      secretaryId: staffIds.get('secretary')!,
+    };
+    await tx.doctorSecretary.upsert({
+      where: { doctorId_secretaryId: link },
+      create: link,
+      update: {},
     });
   }
 
@@ -367,6 +382,11 @@ async function seed(tx: Prisma.TransactionClient) {
         startsAt,
         endsAt: new Date(startsAt.getTime() + 30 * 60_000),
         status: demo.status,
+        // Ten minutes early.
+        checkedInAt:
+          demo.status === 'checked_in'
+            ? new Date(startsAt.getTime() - 10 * 60_000)
+            : null,
         rescheduledFromId: demo.replaces
           ? demoAppointmentId(demo.replaces)
           : null,

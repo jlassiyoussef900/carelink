@@ -78,6 +78,8 @@ model User {
   doctorProfile  DoctorProfile?
   notifications  Notification[]
   auditLogs      AuditLog[]
+  /// The doctors this person works for, as a secretary.
+  worksFor       DoctorSecretary[]
 
   @@map("users")
 }
@@ -150,9 +152,24 @@ model DoctorProfile {
   city           City           @relation(fields: [cityId], references: [id], onDelete: Restrict)
   availabilities Availability[]
   appointments   Appointment[]
+  secretaries    DoctorSecretary[]
 
   @@index([verificationStatus, specialtyId, cityId])
   @@map("doctor_profiles")
+}
+
+/// Which secretaries manage a doctor's appointments. The doctor adds them.
+model DoctorSecretary {
+  doctorId    String   @map("doctor_id") @db.Uuid
+  secretaryId String   @map("secretary_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  secretary User          @relation(fields: [secretaryId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, secretaryId])
+  @@index([secretaryId])
+  @@map("doctor_secretaries")
 }
 
 /// A weekly recurring working period, in Africa/Tunis local time.
@@ -179,6 +196,8 @@ model Appointment {
   startsAt          DateTime          @map("starts_at") @db.Timestamptz(3)
   endsAt            DateTime          @map("ends_at") @db.Timestamptz(3)
   status            AppointmentStatus @default(pending)
+  /// When the patient arrived. Gives the order of the waiting list.
+  checkedInAt       DateTime?         @map("checked_in_at") @db.Timestamptz(3)
   /// Set on the new appointment; the old one is kept with status `rescheduled`.
   rescheduledFromId String?           @unique @map("rescheduled_from_id") @db.Uuid
   createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)

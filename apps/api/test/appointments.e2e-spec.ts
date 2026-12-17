@@ -220,6 +220,11 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       const other = await startApi(tx, { ...strangerUser, roles: ['doctor'] });
       await other
         .get(path)
-        .expect(200, { date: '2030-01-07', appointments: [], requests: [] });
+        .expect(200, {
+          date: '2030-01-07',
+          appointments: [],
+          requests: [],
+          waiting: [],
+        });
     }));
 });

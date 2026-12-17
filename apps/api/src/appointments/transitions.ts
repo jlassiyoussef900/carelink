@@ -2,7 +2,11 @@ import type { AppointmentStatus } from '../generated/prisma/client.js';
 import { tunisDate } from '../availability/tunis-time.js';
 
 /** Who is acting, seen from the appointment. */
-export type Actor = 'patient' | 'doctor';
+export type Actor = 'patient' | 'doctor' | 'secretary';
+
+/** The secretary runs the front desk; the consultation itself is the doctor's. */
+const staff: Actor[] = ['doctor', 'secretary'];
+const anyone: Actor[] = ['patient', ...staff];
 
 interface Transition {
   from: AppointmentStatus;
@@ -30,17 +34,17 @@ const sameDay = {
  * `completed`, `cancelled`, `no_show` and `rescheduled` are final.
  */
 const transitions: Transition[] = [
-  { from: 'pending', to: 'confirmed', by: ['doctor'], when: beforeStart },
+  { from: 'pending', to: 'confirmed', by: staff, when: beforeStart },
   // No time limit: an old request that nobody answered can still be closed.
-  { from: 'pending', to: 'cancelled', by: ['patient', 'doctor'] },
+  { from: 'pending', to: 'cancelled', by: anyone },
   {
     from: 'confirmed',
     to: 'cancelled',
-    by: ['patient', 'doctor'],
+    by: anyone,
     when: beforeStart,
   },
-  { from: 'confirmed', to: 'checked_in', by: ['doctor'], when: sameDay },
-  { from: 'confirmed', to: 'no_show', by: ['doctor'], when: afterStart },
+  { from: 'confirmed', to: 'checked_in', by: staff, when: sameDay },
+  { from: 'confirmed', to: 'no_show', by: staff, when: afterStart },
   { from: 'checked_in', to: 'in_progress', by: ['doctor'] },
   { from: 'in_progress', to: 'completed', by: ['doctor'] },
 ];
