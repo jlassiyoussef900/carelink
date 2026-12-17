@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. `fix/demo-seed-and-scope` records the decision to go beyond the MVP and makes `npm run db:seed` undo admin changes on the demo accounts. Waiting for Oumayma's review.
-2. **Check "Final product plan" with Oumayma** (owners and order), then build your rows in order, starting with `feature/rescheduling`.
+2. `feature/rescheduling` (row 1) is finished and waiting for Oumayma's review. It is built on `fix/demo-seed-and-scope`, so merge that one first. Then row 3, `feature/medical-record`.
 3. **Review #14 again** once Oumayma has fixed the web build, then merge it.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -26,7 +26,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 *Now*
 1. **Fix the web build of #14** (Youssef's review asks for changes): wrap `<MedicineTabs />` in `<Suspense>` in `apps/web/src/app/medicines/layout.tsx`; the exact code is in the review. Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), write in the PR how it went, and mark it ready.
-2. **Review and merge `fix/demo-seed-and-scope`** (Youssef).
+2. **Review and merge `fix/demo-seed-and-scope`** (Youssef), **then `feature/rescheduling`** (built on it). Rescheduling changes your code: `saveStatus()` and `closeOtherRequests()` in `appointments.service.ts`, and `components/appointments-board.tsx` ("Déplacer" and the notes). No migration.
 3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in order, starting with `feature/reminders`.
 4. #13 (medicines) was approved and merged on 2026-12-17, and with it #18 and the admin feature. Its migration and the medicines are on Neon. After pulling: `npm install`. Then test `main` in the browser on your own computer.
 
@@ -214,7 +214,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | todo |
+| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | in review |
 | 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | todo |
 | 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
@@ -263,7 +263,6 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 ## Ideas for later (not MVP)
 
-- Rescheduling an appointment (the `rescheduled` status and `rescheduled_from_id` are ready in the database).
 - Days off and holidays for doctors.
 - Access + refresh tokens with revocation (logout everywhere).
 - Password reset and email verification.
@@ -273,6 +272,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18, Youssef, `feature/rescheduling`
+- Done: row 1 of the plan. `POST /appointments/:id/reschedule`. Decided by Youssef: **a confirmed time is kept until the move is accepted.** A patient's move of a confirmed appointment is a new request linked to it; confirming that request gives up the old time in the same transaction. A patient's request is replaced at once; the doctor or secretary moves a confirmed appointment at once. Refused, withdrawn or closed moves let go of the old one; a waiting move closes when the old one is cancelled, checked in or absent. Views get `canReschedule`, `movedFrom`, `movedTo`, `pendingMove`; four notifications. "Déplacer" on "Mes rendez-vous" and on the doctor and secretary board (shared `components/move-appointment.tsx`). Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 08, 09, 11 and 13. No migration.
+- Also: built on `fix/demo-seed-and-scope` (#20, still open), so this file has the plan.
+- Checked: build, lint, 95 unit tests, 180 e2e tests on Neon (17 new; two moves of one appointment at the same moment give one 201 and one 409). Browser check by Youssef passed.
+- Stopped at: PR open, waiting for Oumayma's review (after #20).
+- Next: **Oumayma** reviews #20, then this one. **Youssef** re-reviews #14 when it's fixed, then starts `feature/medical-record`.
 
 ### 2026-12-17 (late night), Youssef, `fix/demo-seed-and-scope`
 - Decided: we no longer stop at the MVP, and #13 and #14 go in (Open decisions, decision log).
