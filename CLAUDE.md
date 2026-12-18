@@ -16,17 +16,18 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `fix/demo-seed-and-scope` records the decision to go beyond the MVP and makes `npm run db:seed` undo admin changes on the demo accounts. Waiting for Oumayma's review.
-2. `feature/rescheduling` (row 1) is finished and waiting for Oumayma's review. It is built on `fix/demo-seed-and-scope`, so merge that one first. Then row 3, `feature/medical-record`.
+1. #20 and `feature/rescheduling` (#21, row 1) were merged by Oumayma on 2026-12-17.
+2. `feature/medical-record` (row 3) is finished and waiting for Oumayma's review. **It has a migration.** After the merge, one of us runs `npm run db:deploy`, then `npm run db:seed`, once only. Next: row 7, `feature/family`.
 3. **Review #14 again** once Oumayma has fixed the web build, then merge it.
-4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+4. **Flaky e2e tests (`fix/e2e-flaky`)**, see Blockers / requests: the doctor search can answer 500 while another test file deletes a real doctor, and Neon refuses transactions when all 15 files run at once.
+5. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+6. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
 1. **Fix the web build of #14** (Youssef's review asks for changes): wrap `<MedicineTabs />` in `<Suspense>` in `apps/web/src/app/medicines/layout.tsx`; the exact code is in the review. Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), write in the PR how it went, and mark it ready.
-2. **Review and merge `fix/demo-seed-and-scope`** (Youssef), **then `feature/rescheduling`** (built on it). Rescheduling changes your code: `saveStatus()` and `closeOtherRequests()` in `appointments.service.ts`, and `components/appointments-board.tsx` ("Déplacer" and the notes). No migration.
+2. **Review and merge `feature/medical-record`** (Youssef, row 3). It doesn't change your code: it only adds "Mes patients" to `staff-nav.tsx`. **It has a migration** (`20261218090000_medical_record`): after the merge, run `npm run db:deploy`, then `npm run db:seed`, unless Youssef already did. Try it with `sami` (patient; record shared with Dr Amira) and `dr.amira` (doctor, "Mes patients"). For your row 6 (`feature/doctor-calendar`), see Blockers / requests.
 3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in your order, starting with `feature/treatments`.
 4. #13 (medicines) was approved and merged on 2026-12-17, and with it #18 and the admin feature. Its migration and the medicines are on Neon. After pulling: `npm install`. Then test `main` in the browser on your own computer.
 
@@ -216,9 +217,9 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | in review |
+| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | done |
 | 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | todo |
-| 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
+| 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | in review |
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | todo |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
@@ -265,6 +266,8 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 - **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
 - ~~To decide (both): #13 (medicines) and #14 (AI prescription scan)~~ **decided on 2026-12-17 by Youssef: both go in**, and we go beyond the MVP. #13 is merged; #14 waits for a build fix.
+- **For row 6, `feature/doctor-calendar` (Oumayma), from `feature/medical-record`:** the consultation summary the patient may read is already in the medical record (`medical_entries` with `kind = 'consultation'`, linked to the appointment, with an optional `followUpOn` date). A doctor writes it from "Mes patients" once the appointment is `completed`, only if the patient shared their record with them. Row 6 keeps the doctor's **private** notes and the follow-up list; it can show or reuse that summary (`GET /api/doctors/me/patients/:patientId/record`), but please don't make a second table for it. Your patient list can also link to "Mes patients" (`/doctor/patients`).
+- **Flaky e2e tests (Youssef, `fix/e2e-flaky`):** (1) `booking`, `rescheduling` and `same-moment` commit real verified doctors and delete them afterwards; a search running in another file at that moment can find the profile but not its user, and `flatten()` in `doctors.service.ts` answers 500. (2) With all 15 files at once, Neon sometimes answers "Unable to start a transaction in the given time". With `--maxWorkers=1`, all 191 tests pass (2026-12-18). Until it's fixed: if one of those fails, run it again before looking for a bug.
 
 ## Ideas for later (not MVP)
 
@@ -277,6 +280,14 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18, Youssef, `feature/medical-record`
+- Done: row 3 of the plan. Decided by Youssef: **a doctor sees a record only after the patient shares it** (and the patient can withdraw it), and **consultation summaries are part of the record**. One table `medical_entries` (condition, allergy, vaccination, consultation) with source (patient or doctor), author and date; corrections add a row and mark the old one `replaced`, removals mark it `entered_in_error`; only the author changes an entry. Table `record_shares`. The database refuses two current summaries for one appointment and a summary written by a patient. Patient: `/patient/record` ("Mon dossier", filters, add, correct, remove, share with a doctor they had an appointment with). Doctor: `/doctor/patients` ("Mes patients": shared records, add, summaries to write for completed appointments). Every read of a record by a doctor and every change writes an `audit_logs` row. Demo data: Sami's record (3 entries), shared with Dr Amira. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 06, 07, 09, 10, 11 and 13.
+- **Migration `20261218090000_medical_record`**: tested on a temporary Neon branch (`test-medical-record`, expires 25 December), **not applied to the shared database**. After the merge: `npm run db:deploy`, then `npm run db:seed`.
+- Also: `main` (#20, #21) merged in. Found flaky e2e tests that were already there (see Blockers / requests).
+- Checked: build, lint, 101 unit tests, 191 e2e tests on the Neon test branch (11 new; all pass with one worker; with all files at once, unrelated tests sometimes fail, see Blockers). Browser check by Youssef passed.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews, then `npm run db:deploy` and `npm run db:seed` after the merge. **Youssef** re-reviews #14 when it's fixed, `fix/e2e-flaky`, then row 7 (`feature/family`).
 
 ### 2026-12-18, Youssef, `feature/rescheduling`
 - Done: row 1 of the plan. `POST /appointments/:id/reschedule`. Decided by Youssef: **a confirmed time is kept until the move is accepted.** A patient's move of a confirmed appointment is a new request linked to it; confirming that request gives up the old time in the same transaction. A patient's request is replaced at once; the doctor or secretary moves a confirmed appointment at once. Refused, withdrawn or closed moves let go of the old one; a waiting move closes when the old one is cancelled, checked in or absent. Views get `canReschedule`, `movedFrom`, `movedTo`, `pendingMove`; four notifications. "Déplacer" on "Mes rendez-vous" and on the doctor and secretary board (shared `components/move-appointment.tsx`). Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 08, 09, 11 and 13. No migration.
