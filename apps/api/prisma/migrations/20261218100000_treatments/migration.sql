@@ -33,6 +33,7 @@ CREATE TABLE "treatment_intakes" (
     "treatment_id" UUID NOT NULL,
     "scheduled_at" TIMESTAMPTZ(3) NOT NULL,
     "status" "intake_status" NOT NULL,
+    "units_taken" INTEGER NOT NULL DEFAULT 0,
     "recorded_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "treatment_intakes_pkey" PRIMARY KEY ("id")
@@ -59,3 +60,7 @@ ALTER TABLE "treatments"
     ADD CONSTRAINT "treatments_dates_check" CHECK ("end_date" IS NULL OR "end_date" >= "start_date"),
     ADD CONSTRAINT "treatments_units_left_check" CHECK ("units_left" IS NULL OR "units_left" >= 0),
     ADD CONSTRAINT "treatments_units_per_dose_check" CHECK ("units_per_dose" BETWEEN 1 AND 20);
+
+-- A dose takes off at most what a dose is.
+ALTER TABLE "treatment_intakes" ADD CONSTRAINT "treatment_intakes_units_taken_check"
+  CHECK (units_taken BETWEEN 0 AND 20);

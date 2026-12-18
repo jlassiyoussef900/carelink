@@ -184,24 +184,35 @@ export class TreatmentsService {
         };
         const before = await tx.treatmentIntake.findUnique({
           where,
-          select: { status: true },
+          select: { status: true, unitsTaken: true },
         });
+        // Give back what the dose took before, then take what is there now:
+        // never more than the units left, so an undo adds nothing extra.
+        let { unitsLeft } = treatment;
+        let unitsTaken = 0;
+        if (unitsLeft !== null) {
+          unitsLeft += before?.unitsTaken ?? 0;
+          if (status === 'taken') {
+            unitsTaken = Math.min(treatment.unitsPerDose, unitsLeft);
+            unitsLeft -= unitsTaken;
+          }
+        }
         if (status === null) {
           if (before) await tx.treatmentIntake.delete({ where });
         } else {
           await tx.treatmentIntake.upsert({
             where,
-            create: { treatmentId: id, scheduledAt, status, recordedAt: now },
-            update: { status, recordedAt: now },
+            create: {
+              treatmentId: id,
+              scheduledAt,
+              status,
+              unitsTaken,
+              recordedAt: now,
+            },
+            update: { status, unitsTaken, recordedAt: now },
           });
         }
 
-        let { unitsLeft } = treatment;
-        if (unitsLeft !== null) {
-          const per = treatment.unitsPerDose;
-          if (before?.status === 'taken') unitsLeft += per;
-          if (status === 'taken') unitsLeft = Math.max(0, unitsLeft - per);
-        }
         const updated = { ...treatment, unitsLeft };
         const notice = !treatment.refillNoticeAt && isRunningOut(updated, now);
         const saved = await tx.treatment.update({

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth-context';
 
 export function SiteHeader() {
   const { user, loading, logout } = useAuth();
@@ -10,7 +10,7 @@ export function SiteHeader() {
 
   async function handleLogout() {
     await logout();
-    router.push("/login");
+    router.push('/login');
   }
 
   return (
@@ -35,7 +35,7 @@ export function SiteHeader() {
             </Link>
             {user ? (
               <>
-                {user.roles.includes("patient") && (
+                {user.roles.includes('patient') && (
                   <Link
                     href="/patient/appointments"
                     className="hover:underline"
@@ -43,17 +43,17 @@ export function SiteHeader() {
                     Mes rendez-vous
                   </Link>
                 )}
-                {user.roles.includes("patient") && (
+                {user.roles.includes('patient') && (
                   <Link href="/patient/treatments" className="hover:underline">
                     Mes traitements
                   </Link>
                 )}
-                {user.roles.includes("pharmacist") && (
+                {user.roles.includes('pharmacist') && (
                   <Link href="/pharmacy" className="hover:underline">
                     Ma pharmacie
                   </Link>
                 )}
-                {user.roles.includes("admin") && (
+                {user.roles.includes('admin') && (
                   <Link href="/admin" className="hover:underline">
                     Administration
                   </Link>
