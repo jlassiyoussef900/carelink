@@ -324,3 +324,28 @@ export type CheckedMedicine = {
   /** Exactly this brand or molecule and this dosage. In stock first. */
   matches: MedicineWithAlternatives[];
 };
+
+/** The patient's place in one doctor's waiting room today. */
+export type WaitingRoomPlace = {
+  appointmentId: string;
+  startsAt: string;
+  checkedInAt: string | null;
+  doctor: { id: string; firstName: string; lastName: string };
+} & (
+  | { yourTurn: true }
+  | {
+      yourTurn: false;
+      position: number;
+      ahead: number;
+      waitingTotal: number;
+      consultationRunning: boolean;
+      /** An estimate, always shown as one. */
+      estimate: {
+        minutes: number;
+        perConsultation: number;
+        basis: "today" | "appointments";
+      };
+    }
+);
+
+export type WaitingRooms = { items: WaitingRoomPlace[] };
