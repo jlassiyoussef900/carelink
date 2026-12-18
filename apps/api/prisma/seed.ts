@@ -178,6 +178,98 @@ function demoAppointmentId(n: number): string {
   return `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 }
 
+/** Invented pharmacies. Hours in minutes after midnight, Tunis time. */
+const DAY_HOURS = [1, 2, 3, 4, 5]
+  .flatMap((weekday) => [
+    { weekday, opensAt: 8 * 60, closesAt: 13 * 60 },
+    { weekday, opensAt: 15 * 60, closesAt: 19 * 60 + 30 },
+  ])
+  .concat({ weekday: 6, opensAt: 8 * 60, closesAt: 13 * 60 });
+/** Open every night, 20:00 to 08:00: two rows a day. */
+const NIGHT_HOURS = [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => [
+  { weekday, opensAt: 0, closesAt: 8 * 60 },
+  { weekday, opensAt: 20 * 60, closesAt: 24 * 60 },
+]);
+type Stock = 'available' | 'low' | 'out_of_stock';
+const pharmacies: {
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  hours: typeof DAY_HOURS;
+  /** Nights on duty, 20:00 to 08:00, counted in days from today. */
+  dutyNights: number[];
+  /** [brand, dosage, form, stock] */
+  stock: [string, string, string, Stock][];
+}[] = [
+  {
+    name: 'Pharmacie Centrale',
+    city: 'Tunis',
+    address: '12 avenue Habib Bourguiba',
+    phone: '+216 71 000 101',
+    hours: DAY_HOURS,
+    dutyNights: [0, 7],
+    stock: [
+      ['Gastrofict', '20 mg', 'gélule', 'available'],
+      ['Dolodemo', '1 g', 'comprimé', 'available'],
+      ['Amoxidemo', '1 g', 'comprimé', 'low'],
+      ['Salbudemo', '100 µg', 'spray', 'out_of_stock'],
+    ],
+  },
+  {
+    name: 'Pharmacie de Nuit Bab Saadoun',
+    city: 'Tunis',
+    address: '3 place Bab Saadoun',
+    phone: '+216 71 000 102',
+    hours: NIGHT_HOURS,
+    dutyNights: [],
+    stock: [
+      ['Dolodemo', '1 g', 'comprimé', 'available'],
+      ['Omedemo', '20 mg', 'gélule', 'available'],
+      ['Salbudemo', '100 µg', 'spray', 'low'],
+    ],
+  },
+  {
+    name: 'Pharmacie du Lac',
+    city: 'Tunis',
+    address: '5 rue du Lac Léman, Les Berges du Lac',
+    phone: '+216 71 000 103',
+    hours: DAY_HOURS,
+    dutyNights: [1],
+    stock: [
+      ['Gastrofict', '20 mg', 'gélule', 'low'],
+      ['Metfodemo', '850 mg', 'comprimé', 'available'],
+    ],
+  },
+  {
+    name: 'Pharmacie de la Plage',
+    city: 'La Marsa',
+    address: '8 avenue Taïeb Mhiri',
+    phone: '+216 71 000 104',
+    hours: DAY_HOURS,
+    dutyNights: [0],
+    stock: [['Lorademo', '10 mg', 'comprimé', 'available']],
+  },
+  {
+    name: 'Pharmacie Ennasr',
+    city: 'Ariana',
+    address: '20 avenue Hédi Nouira, Ennasr 2',
+    phone: '+216 70 000 105',
+    hours: DAY_HOURS,
+    dutyNights: [2],
+    stock: [['Amlodemo', '5 mg', 'comprimé', 'available']],
+  },
+  {
+    name: 'Pharmacie du Port',
+    city: 'Sfax',
+    address: '2 rue de la République',
+    phone: '+216 74 000 106',
+    hours: DAY_HOURS,
+    dutyNights: [0],
+    stock: [['Metfodemo', '850 mg', 'comprimé', 'low']],
+  },
+];
+
 async function seed(tx: Prisma.TransactionClient) {
   const cityIds = new Map<string, number>();
   for (const city of cities) {
@@ -449,11 +541,67 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Pharmacies: deleted and made again, so the duties follow today's date.
+  // Deleting a pharmacy also deletes its hours, duties, stock and staff links.
+  await tx.pharmacy.deleteMany({
+    where: {
+      OR: pharmacies.map(({ name, city }) => ({
+        name,
+        cityId: cityIds.get(city)!,
+      })),
+    },
+  });
+  const pharmacist = await tx.user.upsert({
+    where: { email: 'pharmacie@carelink.test' },
+    create: {
+      email: 'pharmacie@carelink.test',
+      passwordHash: DEMO_PASSWORD_HASH,
+      firstName: 'Demo',
+      lastName: 'Pharmacien',
+      roles: { create: { role: 'pharmacist' } },
+    },
+    update: { status: 'active' },
+  });
+  for (const [index, demo] of pharmacies.entries()) {
+    const stock = [];
+    for (const [name, dosage, form, status] of demo.stock) {
+      const medicine = await tx.medicine.findUniqueOrThrow({
+        where: { name_dosage_form: { name, dosage, form } },
+      });
+      stock.push({ medicineId: medicine.id, status });
+    }
+    await tx.pharmacy.create({
+      data: {
+        name: demo.name,
+        cityId: cityIds.get(demo.city)!,
+        address: demo.address,
+        phone: demo.phone,
+        hours: { create: demo.hours },
+        duties: {
+          create: demo.dutyNights.map((night) => {
+            // 20:00 in Tunis is 19:00 UTC.
+            const startsAt = new Date(
+              today.getTime() + night * DAY_MS + 19 * 60 * 60 * 1000,
+            );
+            return {
+              startsAt,
+              endsAt: new Date(startsAt.getTime() + 12 * 60 * 60 * 1000),
+            };
+          }),
+        },
+        stock: { create: stock },
+        // The demo pharmacist works in the first pharmacy.
+        staff: index === 0 ? { create: { userId: pharmacist.id } } : undefined,
+      },
+    });
+  }
+
   return {
     doctors: doctors.length,
     patients: patients.length,
     appointments: appointments.length,
     medicines: medicines.length,
+    pharmacies: pharmacies.length,
   };
 }
 
