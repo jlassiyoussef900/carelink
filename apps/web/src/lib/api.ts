@@ -32,7 +32,13 @@ export async function apiFetch<T>(
       cache: 'no-store',
       ...init,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...init.headers },
+      headers: {
+        // For a file, the browser writes this header itself.
+        ...(!(init.body instanceof FormData) && {
+          'Content-Type': 'application/json',
+        }),
+        ...init.headers,
+      },
     });
   } catch {
     throw new ApiError(

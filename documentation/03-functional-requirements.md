@@ -136,3 +136,13 @@ Each person documents their own features here.
 | PH-5 | A pharmacist manages only the pharmacies they work in: stock (available, low, out of stock, or removed), the week's hours, and the duties (at most 90 days ahead, at most 24 hours each, never overlapping). Any other pharmacy answers 404. |
 | PH-6 | Nobody signs up as a pharmacist. The admin creates the pharmacy with its first pharmacist account, and can add more pharmacists. Each creation writes an audit row. |
 | PH-7 | A pharmacy's stock doesn't change the medicine's national status (ME-2). Pages say to call before going. Pharmacies, hours and stock are invented, and the pages say so. |
+
+## Prescription scan
+
+| # | Requirement |
+|---|---|
+| PS-1 | A logged-in user takes or chooses a photo of a prescription, and an AI copies the names and dosages. |
+| PS-2 | The user always checks the list against the paper and can correct, add or remove a medicine. One that was hard to read must be ticked before going on. |
+| PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
+| PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
+| PS-5 | The AI never gives advice, a dose or a diagnosis. |

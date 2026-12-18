@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { escapeLike } from '../doctors/doctor-search.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { normalizeDosage } from './dosage.js';
 import type { SearchMedicines } from './medicines.schemas.js';
 import { toSearchText } from './search-text.js';
 
@@ -38,6 +39,25 @@ export class MedicinesService {
       this.prisma.medicine.count({ where }),
     ]);
     return { items, total };
+  }
+
+  /**
+   * The medicines with exactly this brand or molecule, and this dosage. Never a
+   * near match: this is used for prescriptions, where close isn't good enough.
+   */
+  async findExact(name: string, dosage: string) {
+    const text = toSearchText(name);
+    const rows = await this.prisma.medicine.findMany({
+      where: { searchText: { contains: escapeLike(text) } },
+      select: fields,
+      orderBy: [{ stock: 'asc' }, { name: 'asc' }],
+    });
+    const wanted = normalizeDosage(dosage);
+    return rows.filter(
+      (row) =>
+        [row.name, row.molecule].some((own) => toSearchText(own) === text) &&
+        normalizeDosage(row.dosage) === wanted,
+    );
   }
 
   /** The medicine, and the other brands that are exactly the same medicine. */

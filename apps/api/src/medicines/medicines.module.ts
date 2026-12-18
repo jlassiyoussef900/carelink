@@ -7,5 +7,6 @@ import { MedicinesService } from './medicines.service.js';
   imports: [PrismaModule],
   controllers: [MedicinesController],
   providers: [MedicinesService],
+  exports: [MedicinesService],
 })
 export class MedicinesModule {}

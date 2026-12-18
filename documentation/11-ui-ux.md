@@ -128,3 +128,11 @@ The stock is shown with a text and an icon, never with a colour alone.
 | Admin | `/admin/pharmacies` | Form with success and error messages, list of pharmacies, add a pharmacist to one |
 
 "Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
+
+## Prescription scan
+
+| Screen | Path | States |
+|---|---|---|
+| Scan | `/medicines/scan` | Logged out, photo, reading, nothing read, file that doesn't open, AI not available, list to check, results with found and unknown medicines |
+
+The photo stays next to the list, so that the two are easy to compare. At each step the keyboard and the screen reader go to the new title.

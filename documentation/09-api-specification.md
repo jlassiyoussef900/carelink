@@ -258,3 +258,12 @@ A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, whe
 A pharmacy is `{ id, name, address, phone, city, openNow, onDutyNow, closesAt, duty }`. `closesAt` is the end of the hours running now (`"24:00"` is midnight); `duty` is the duty running now or the next one within 24 hours. With `medicineId`, only pharmacies that have it (available or low) and a `stock` field. `open=true`: in its hours or on duty now. `duty=true`: on duty now or within 24 hours.
 
 Errors: 400 for a bad parameter or body (two ranges of one day that overlap, a duty already over or more than 90 days ahead, an unknown city), 401 or 403 for the wrong person, 404 for a pharmacy the pharmacist doesn't work in (the same as one that doesn't exist), an unknown medicine or duty, 409 for an overlapping duty or an email already used.
+
+## Prescription scan
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `POST /prescriptions/scan` | Logged in | Form with one file, `photo` (JPEG, PNG or WebP, 5 MB at most) | `{ medicines: [{ name, dosage, certain }] }`, empty if nothing could be read |
+| `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
+
+`scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.
