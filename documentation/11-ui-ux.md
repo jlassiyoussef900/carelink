@@ -129,3 +129,10 @@ The stock is shown with a text and an icon, never with a colour alone.
 - After adding, the green message gets the focus; after a stop, the list title. Adding or removing a time moves the focus to the next time field.
 - "Arrêter" asks first, and reminds the patient to do it only on the doctor's advice.
 
+## Prescription scan
+
+| Screen | Path | States |
+|---|---|---|
+| Scan | `/medicines/scan` | Logged out, photo, reading, nothing read, file that doesn't open, AI not available, list to check, results with found and unknown medicines |
+
+The photo stays next to the list, so that the two are easy to compare. At each step the keyboard and the screen reader go to the new title.

@@ -40,6 +40,7 @@ flowchart TD
         admin[admin]
         medicines[medicines]
         treatments[treatments]
+        prescriptions[prescriptions]
     end
     appointments -->|guards| auth
     notifications -->|guards| auth
@@ -48,6 +49,9 @@ flowchart TD
     appointments -.->|event| notifications
     features --> prisma[prisma]
     prisma --> db[(PostgreSQL)]
+    prescriptions -->|guards| auth
+    prescriptions --> medicines
+    prescriptions -->|photo| claude([Anthropic API])
 ```
 
 | Module | Job |
@@ -62,6 +66,7 @@ flowchart TD
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `medicines` | Medicine search, stock and other brands |
 | `treatments` | A patient's treatments, doses taken or missed, "running out" notices, and the reminders checked every minute |
+| `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
 | `prisma` | The one connection to the database |
 
 ### Layers

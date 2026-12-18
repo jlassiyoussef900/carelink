@@ -16,19 +16,18 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. #20 (the plan) and #21 (rescheduling) were reviewed and merged by Oumayma on 2026-12-18.
-2. **Review #14 again**: the web build is fixed. Then merge it.
-3. **Review and merge `feature/treatments`** (row 5). It has a migration: after merging, run `npm install`, `npm run db:deploy`, then `npm run db:seed` (it adds two treatments for Sami). It adds one link, "Mes traitements", to your `site-header.tsx`, and the reminder timer to `main.ts`.
-4. Next: row 3, `feature/medical-record`.
-5. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-6. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**. Both have a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
+4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
+5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/treatments` (row 5) is finished and waiting for Youssef's review. Fix anything he asks for.
-2. `feature/prescription-scan` (#14): waiting for Youssef's second review. Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write in the PR how it went.
-3. Next, in your order: `feature/pharmacies`, `feature/waiting-room`, `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
+1. `feature/treatments` (#22) and `feature/pharmacies` (#24) are finished and waiting for Youssef's review. Fix anything he asks for.
+2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
+3. Next, in your order: `feature/waiting-room`, `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
 4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -197,7 +196,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | done |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
-| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | in review |
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
@@ -284,6 +283,12 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Checked: full build (web with stand-in fonts), 102 unit and 202 e2e tests on a local database (29 new), a real reminder from the running API, and the page in the browser at 1280, 390 and 320 px with axe.
 - Stopped at: PR open, waiting for Youssef's review. Not run on Neon yet.
 - Next: **Youssef** reviews. **Oumayma** starts `feature/pharmacies`.
+
+### 2026-12-18 (night), Oumayma, `feature/prescription-scan`
+- Done: fixed the build problem of the #14 review: the tabs read the URL inside `<Suspense>`, and the same links show while it loads. Reviewed and merged #20 (the plan, with Oumayma's order: treatments, pharmacies, waiting room, reminders, then documents and the doctor's calendar if time is left; group 2 only if time is left) and #21 (rescheduling). Merged `main` into #14.
+- Checked: full build (web with stand-in fonts), 113 unit and 189 e2e tests on a local database, with a stand-in for the AI.
+- Stopped at: #14 waits for Youssef's second review. Not tried with the real AI yet.
+- Next: **Youssef** reviews #14. **Oumayma** starts `feature/treatments`.
 
 ### 2026-12-18, Youssef, `feature/rescheduling`
 - Done: row 1 of the plan. `POST /appointments/:id/reschedule`. Decided by Youssef: **a confirmed time is kept until the move is accepted.** A patient's move of a confirmed appointment is a new request linked to it; confirming that request gives up the old time in the same transaction. A patient's request is replaced at once; the doctor or secretary moves a confirmed appointment at once. Refused, withdrawn or closed moves let go of the old one; a waiting move closes when the old one is cancelled, checked in or absent. Views get `canReschedule`, `movedFrom`, `movedTo`, `pendingMove`; four notifications. "Déplacer" on "Mes rendez-vous" and on the doctor and secretary board (shared `components/move-appointment.tsx`). Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 08, 09, 11 and 13. No migration.

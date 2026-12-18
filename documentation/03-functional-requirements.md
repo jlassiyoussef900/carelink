@@ -139,3 +139,12 @@ Each person documents their own features here.
 | TR-8 | Within 30 minutes after a dose nobody marked, the patient gets one "time to take" notification. Nothing for stopped, finished or not yet started treatments. |
 | TR-9 | A patient can stop a treatment; it then goes to "finished", with the ones past their end date. |
 
+## Prescription scan
+
+| # | Requirement |
+|---|---|
+| PS-1 | A logged-in user takes or chooses a photo of a prescription, and an AI copies the names and dosages. |
+| PS-2 | The user always checks the list against the paper and can correct, add or remove a medicine. One that was hard to read must be ticked before going on. |
+| PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
+| PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
+| PS-5 | The AI never gives advice, a dose or a diagnosis. |

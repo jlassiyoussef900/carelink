@@ -255,3 +255,11 @@ A treatment is `{ id, name, dose, times, startDate, endDate, instructions, units
 
 Reminders aren't a route: while the API runs, it checks every minute (`TreatmentReminders.sendDue()`, started in `main.ts`) and saves `treatment_reminder` notifications. `treatment_refill` notifications are saved when a dose is marked.
 
+## Prescription scan
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `POST /prescriptions/scan` | Logged in | Form with one file, `photo` (JPEG, PNG or WebP, 5 MB at most) | `{ medicines: [{ name, dosage, certain }] }`, empty if nothing could be read |
+| `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
+
+`scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.
