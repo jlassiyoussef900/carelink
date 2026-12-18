@@ -295,3 +295,20 @@ An item is `{ appointmentId, startsAt, checkedInAt, doctor: { id, firstName, las
 ## Reminders
 
 No new route: the reminders and "a time came free" notices are notifications (`GET /notifications`), with types `appointment_reminder` and `slot_freed`. `AppointmentReminders.sendDue()` runs every minute from `main.ts`, never in tests. The appointment event now also carries `from`, the status before the change.
+
+## Documents
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /documents` | Patient | `{ documents, doctors }`: their documents, newest first, each with its open `shares`; `doctors` they can share with |
+| `POST /documents` | Patient | Multipart: `file` (PDF, JPEG, PNG or WebP, 5 MB), `title`, `category`, `documentDate` (optional). 201 with the document |
+| `GET /documents/:id/file` | Patient (owner) | The file, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` |
+| `PATCH /documents/:id` | Patient (owner) | `{ title?, category?, documentDate?, checkedText? }`; `checkedText` marks the AI text as checked |
+| `DELETE /documents/:id` | Patient (owner) | 204 |
+| `POST /documents/:id/read-text` | Patient (owner) | The AI reads the text; the document with `aiText`, `aiReadAt` and `textCheckedAt: null`. 5 a minute; 503 when the AI is not available |
+| `PUT /documents/:id/shares/:doctorId` | Patient (owner) | Shares it; 403 for a doctor they have not seen |
+| `DELETE /documents/:id/shares/:doctorId` | Patient (owner) | Withdraws it |
+| `GET /doctors/me/documents` | Doctor | The documents shared with them now, with the patient's name |
+| `GET /doctors/me/documents/:id/file` | Doctor | The file, if shared now; writes `document.opened` in the audit log |
+
+Someone else's document, or one not shared, is always 404. A file that is not a PDF or a photo is 400, a file over 5 MB 413.

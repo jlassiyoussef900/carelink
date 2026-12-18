@@ -160,3 +160,12 @@ The place is a big number with words ("1er", "Vous êtes le prochain"); the esti
 ## Notifications: links
 
 On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
+
+## Documents
+
+| Screen | Path | States |
+|---|---|---|
+| Patient | `/patient/documents` | Loading, no documents, list (filter by category), adding (errors get the focus), sharing and withdrawing, AI reading (not available, to check, checked), service down |
+| Doctor | `/doctor/documents` ("Documents partagés" in the doctors' menu) | Loading, nothing shared, list with "Ouvrir" and the AI text in a closed `<details>` with its status |
+
+Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte avec l’IA") carry the document's name for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px.

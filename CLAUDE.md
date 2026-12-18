@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
-2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (#25, built on #24), then **`feature/reminders`** (built on #25). Each has a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (#25, built on #24), then **`feature/reminders`** (#26, built on #25), then **`feature/documents`** (built on #26). Each has a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
 3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -25,9 +25,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24), `feature/waiting-room` (#25) and `feature/reminders` are finished and waiting for Youssef. Fix anything he asks for. The notes of the #22 review are done (2026-12-18).
+1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24), `feature/waiting-room` (#25), `feature/reminders` (#26) and `feature/documents` are finished and waiting for Youssef. Fix anything he asks for. The notes of the #22 review are done (2026-12-18).
 2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
-3. Group 1 is done on your side once these are merged. Next, if time is left: `feature/documents`, then `feature/doctor-calendar`.
+3. Group 1 is done on your side once these are merged. Next, if time is left: `feature/doctor-calendar` (see Blockers / requests for #23's consultation summaries).
 4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -219,7 +219,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | done |
 | 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | in review |
 | 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
-| 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
+| 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | in review |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | in review |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
@@ -277,6 +277,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18 (evening), Oumayma, `feature/documents`
+- Done: row 4. Tables `documents`, `document_contents` (the bytes, kept in the database: 5 MB and 50 per patient at most) and `document_shares` (migration `20261218220000_documents`, with checks). `/documents` (patient): upload a PDF or a photo (type from the first bytes), name, category, date; list, open, rename, delete; share one with a doctor they have had an appointment with, and withdraw it. `/doctors/me/documents` (doctor): the documents shared now; each opening writes `document.opened` in the audit log. On request the AI copies the text (`DocumentReader`, same key as the scan); it stays "à vérifier" until the patient checks it. Pages `/patient/documents` ("Mes documents" in the header) and `/doctor/documents` ("Documents partagés" in the doctors' menu). Demo: Sami's invented lab result (a small PDF), shared with Dr Amira. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 128 unit and 264 e2e tests on a local database (10 new), and in the browser as Sami (add, share with Dr Karim, AI not available without a key, filter, open) and as Dr Amira and Dr Karim; axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/reminders` (#26), waiting for Youssef. Not tried with the real AI key yet. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, #26, then this one. **Oumayma**: try the scan and the document reading with the real key; then `feature/doctor-calendar` if time is left.
 
 ### 2026-12-18 (late afternoon), Oumayma, `feature/reminders`
 - Done: row 2. `AppointmentReminders.sendDue()`, every minute from `main.ts`: a reminder of each confirmed appointment the day before (within 24 hours) and on the day (within 2 hours), each once (columns `reminded_day_at`, `reminded_soon_at`); only the second when it is already that close. `SlotFreedNotifications`: when a confirmed time comes free more than an hour ahead (cancelled, or moved), the doctor's patients booked later within 14 days get one `slot_freed` notice each (10 at most), never told who cancelled, and nothing if the time is taken again. The appointment event now carries `from`. On `/notifications`, a patient's notices link to where they can act. Migration `20261218200000_reminders`. Docs 03, 06, 07, 09, 10, 11 and 13.
