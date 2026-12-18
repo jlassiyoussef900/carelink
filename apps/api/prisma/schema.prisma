@@ -71,6 +71,8 @@ enum NotificationType {
   /// Waiting room: the patient is next, then it is their turn.
   queue_next
   queue_turn
+  /// A confirmed time came free: told to the doctor's patients booked later.
+  slot_freed
 
   @@map("notification_type")
 }
@@ -299,6 +301,9 @@ model Appointment {
   /// When the consultation began and ended. Used to estimate waiting times.
   startedAt         DateTime?         @map("started_at") @db.Timestamptz(3)
   completedAt       DateTime?         @map("completed_at") @db.Timestamptz(3)
+  /// Reminders already sent: the day before, and on the day.
+  remindedDayAt     DateTime?         @map("reminded_day_at") @db.Timestamptz(3)
+  remindedSoonAt    DateTime?         @map("reminded_soon_at") @db.Timestamptz(3)
   /// Set on the new appointment; the old one is kept with status `rescheduled`.
   rescheduledFromId String?           @unique @map("rescheduled_from_id") @db.Uuid
   createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
