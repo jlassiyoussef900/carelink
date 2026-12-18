@@ -69,3 +69,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | A pharmacy's own stock is kept apart from the national stock of a medicine | The national status is invented reference data; what one pharmacy says is a different fact, and mixing them would hide shortages |
 | 2026-12-18 | A pharmacist enters their own duties; the admin creates pharmacies and pharmacist accounts | In Tunisia duties are assigned to pharmacies, which know them; anyone signing up as a pharmacist could change stock |
 | 2026-12-18 | Nights past midnight are two ranges of hours; a duty is one span of at most 24 hours | Same model as the doctors' weekly availability; duties are dates, not a weekly pattern |
+
+| 2026-12-18 | A treatment's dose is the patient's text from the prescription; CareLink never computes or suggests one | The master brief: the system must not prescribe or change dosage |
+| 2026-12-18 | Treatment reminders run on a one-minute timer started in `main.ts`, not on a scheduling package | No new dependency, and tests call `sendDue()` directly instead of waiting |
+| 2026-12-18 | A "running out" warning only when the treatment goes on longer than the medicine left | A treatment that ends first needs no refill |
+

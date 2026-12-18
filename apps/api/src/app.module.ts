@@ -16,6 +16,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SecretariesModule } from './secretaries/secretaries.module.js';
+import { TreatmentsModule } from './treatments/treatments.module.js';
 import { ReferenceDataModule } from './reference-data/reference-data.module.js';
 
 @Module({
@@ -37,6 +38,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     AdminModule,
     MedicinesModule,
     PharmaciesModule,
+    TreatmentsModule,
     PrescriptionsModule,
   ],
   controllers: [AppController],

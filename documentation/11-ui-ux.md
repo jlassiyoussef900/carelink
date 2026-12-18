@@ -129,6 +129,18 @@ The stock is shown with a text and an icon, never with a colour alone.
 
 "Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
 
+## Treatments
+
+| Screen | Path | States |
+|---|---|---|
+| My treatments | `/patient/treatments` | Loading, nothing yet, today's doses, running out, finished, service down (with retry), list out of date |
+
+- The page says at the top that CareLink never chooses or changes a dose.
+- "Pris" and "Oublié" are toggle buttons (`aria-pressed`), named with the medicine and the time. A dose later in the day says "À venir".
+- Typing a name suggests medicines from CareLink's list; choosing one links its stock. Any other name can be written as on the prescription.
+- After adding, the green message gets the focus; after a stop, the list title. Adding or removing a time moves the focus to the next time field.
+- "Arrêter" asks first, and reminds the patient to do it only on the doctor's advice.
+
 ## Prescription scan
 
 | Screen | Path | States |

@@ -273,6 +273,48 @@ export type OwnPharmacy = Pick<
   "id" | "name" | "address" | "phone" | "city"
 >;
 
+export type IntakeStatus = "taken" | "missed";
+
+/** One dose of today. `due`: it can be marked now (from an hour before). */
+export type Dose = {
+  scheduledAt: string;
+  time: string;
+  status: IntakeStatus | null;
+  due: boolean;
+};
+
+/** A medicine the patient takes, copied from the doctor's instructions. */
+export type Treatment = {
+  id: string;
+  name: string;
+  dose: string;
+  times: string[];
+  startDate: string;
+  endDate: string | null;
+  instructions: string | null;
+  unitsLeft: number | null;
+  unitsPerDose: number;
+  daysLeft: number | null;
+  runningOut: boolean;
+  stoppedAt: string | null;
+  finished: boolean;
+  doses: Dose[];
+  medicine: {
+    id: string;
+    name: string;
+    dosage: string;
+    form: string;
+    stock: StockStatus;
+    alternativesAvailable: number;
+  } | null;
+};
+
+export type Treatments = {
+  today: string;
+  current: Treatment[];
+  finished: Treatment[];
+};
+
 /** What the AI read. `certain` is false when the patient has to look again. */
 export type ReadMedicine = { name: string; dosage: string; certain: boolean };
 

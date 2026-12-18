@@ -281,7 +281,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-18, Oumayma, `feature/pharmacies`
 - Done: row 8. Role `pharmacist`; tables `pharmacies`, `pharmacy_hours`, `pharmacy_duties` (a constraint refuses two overlapping duties), `pharmacy_stock` and `pharmacy_staff` (migration `20261218140000_pharmacies`, with checks). Public search `/pharmacies` (city, name, "Ouvertes maintenant", "De garde", a medicine) and `/pharmacies/[id]` (week's hours, duties of the next 14 days). "Où le trouver" on each medicine page. A pharmacist manages only their own pharmacy at `/pharmacy`: stock, hours, duties (404 for any other). The admin creates a pharmacy with its first pharmacist at `/admin/pharmacies`, with audit rows. A pharmacy's stock doesn't change the national status of a medicine. Demo: 6 pharmacies, one open at night, duties that follow today's date, and `pharmacie@carelink.test`. Docs 03, 06, 07, 09, 10, 11 and 13.
 - Checked: full build, lint, 99 unit and 211 e2e tests on a local database (35 new), and the pages in the browser as visitor, pharmacist and admin, with axe at 1280, 390 and 320 px.
-- Stopped at: PR open, waiting for Youssef's review. Built from `main`; `main` with #14 merged in. Not run on Neon yet.
+- Stopped at: PR open, waiting for Youssef's review. Built on `feature/treatments` (#22), so merge #22 first; `main` with #14 merged in. Not run on Neon yet.
 - Next: **Youssef** reviews #22, then this one. **Oumayma** starts `feature/waiting-room`.
 
 ### 2026-12-18, Oumayma, `feature/treatments`
