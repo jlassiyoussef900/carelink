@@ -113,3 +113,14 @@ Each person documents their own features here.
 | ME-3 | A medicine shows the other brands with exactly the same molecule, dosage and form, those in stock first. |
 | ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
 | ME-5 | Brands and stock are invented, and every medicine page says so. |
+
+## Medical record
+
+| # | Requirement |
+|---|---|
+| MR-1 | A patient keeps their conditions, allergies and vaccinations, with dates, on one timeline, newest first, and can show one kind at a time. |
+| MR-2 | Each entry shows who wrote it: the patient, or the doctor by name. |
+| MR-3 | Nothing is overwritten. A correction replaces an entry and keeps the old version; a removal hides it but keeps it. Only the author corrects or removes an entry. |
+| MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult, and can withdraw at any time. Secretaries and admins never see records. |
+| MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, follow-up date). The patient reads it in their record. |
+| MR-6 | Every read of a record by a doctor, every change and every share or withdrawal is written to the audit log, in the same transaction. |

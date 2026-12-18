@@ -60,3 +60,9 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
+| 2026-12-18 | A doctor sees a medical record only after the patient shares it, and the patient can withdraw it (Youssef) | The brief: a doctor role doesn't authorize every record; access needs consent and can be revoked |
+| 2026-12-18 | Consultation summaries are part of the medical record; the doctor's private notes stay in row 6 (Youssef) | The patient should read what the doctor concluded; private notes are the doctor's own |
+| 2026-12-18 | One `medical_entries` table with a `kind`, not one table per kind | One query for the timeline, one set of rules for corrections and access |
+| 2026-12-18 | Corrections add a row and mark the old one `replaced`; removals mark `entered_in_error`; only the author changes an entry | Brief 8.2 rule 7: corrections are traceable, history isn't overwritten |
+| 2026-12-18 | The doctor's records are one page (`/doctor/patients`), not `/doctor/patients/[patientId]` | The doctor menu reads the path outside `<Suspense>`, which breaks the build on a dynamic route (as in #14) |
+| 2026-12-18 | The medical record migration was tested on a temporary Neon branch (`test-medical-record`, expires 25 December) | The shared database gets a migration only after its PR is merged |

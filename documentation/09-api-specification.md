@@ -212,3 +212,48 @@ Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.rea
 | `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
 
 A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
+
+## Medical record
+
+Messages are in French. Dates are `YYYY-MM-DD`.
+
+**Patient** (`patient` role and a patient profile, else 403):
+
+| Method and path | Answer |
+|---|---|
+| `GET /patients/me/record?kind=allergy` | `{ entries }`: current entries, newest first. `kind` is optional |
+| `POST /patients/me/record` | 201, the new entry. Not `consultation` (403) |
+| `POST /patients/me/record/:entryId/correction` | 201, the new entry. The old one is kept as `replaced` |
+| `DELETE /patients/me/record/:entryId` | 204. Marks it `entered_in_error`; nothing is deleted |
+| `GET /patients/me/record/shares` | `{ doctors }`: the doctors the patient consults (an appointment not cancelled), each with `sharedAt` or null |
+| `POST /patients/me/record/shares` | Body `{ doctorId }`. 201. 403 if the patient doesn't consult this doctor, 409 if already shared |
+| `DELETE /patients/me/record/shares/:doctorId` | 204. 404 if not shared |
+
+**Doctor** (`doctor` role and a doctor profile, else 403). Without an open share, the patient answers 404:
+
+| Method and path | Answer |
+|---|---|
+| `GET /doctors/me/patients` | The patients who share their record with this doctor: `[{ id, firstName, lastName, dateOfBirth, sharedAt }]` |
+| `GET /doctors/me/patients/:patientId/record?kind=` | `{ patient, entries, toSummarize }`. `toSummarize`: this doctor's completed appointments with the patient that have no summary. Writes a `medical_record.read` audit row |
+| `POST /doctors/me/patients/:patientId/record` | 201, the new entry (all four kinds) |
+| `POST .../record/:entryId/correction`, `DELETE .../record/:entryId` | As for the patient |
+
+**Body** (one of, unknown fields refused):
+- `{ kind: "condition", title, occurredOn, endedOn?, details? }`
+- `{ kind: "allergy", title, occurredOn, reaction?, severity?: "mild" | "moderate" | "severe", details? }`
+- `{ kind: "vaccination", title, occurredOn, dose?, details? }`
+- `{ kind: "consultation", appointmentId, title, details, followUpOn? }`: its date is the appointment's day.
+
+Event dates can't be in the future; `endedOn` can't be before `occurredOn`. A correction keeps the kind (and, for a summary, the appointment): else 400.
+
+**Entry:** `{ id, kind, title, details, occurredOn, endedOn, reaction, severity, dose, appointmentId, followUpOn, source, author: { firstName, lastName } | null, corrected, createdAt, canChange }`. `canChange`: the person asking wrote it.
+
+| Error | When |
+|---|---|
+| 400 | Invalid body, id or `kind`; a correction of another kind or appointment |
+| 401 | Not logged in |
+| 403 | Wrong role or no profile; correcting or removing what someone else wrote; a patient writing a summary; sharing with a doctor they don't consult |
+| 404 | Unknown entry (or already replaced or removed); a patient without an open share, for a doctor |
+| 409 | Already shared; a summary for an appointment that isn't completed, isn't with this doctor and patient, or already has one |
+
+**Audit actions:** `medical_record.read`, `medical_entry.created`, `medical_entry.corrected`, `medical_entry.entered_in_error`, `record_share.granted`, `record_share.revoked`. Each is written in the same transaction as what it records.

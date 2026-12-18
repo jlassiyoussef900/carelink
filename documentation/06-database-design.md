@@ -28,6 +28,31 @@ erDiagram
     users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
     appointments |o--o| appointments : "rescheduled from"
+    patient_profiles ||--o{ medical_entries : "has in their record"
+    users |o--o{ medical_entries : writes
+    appointments |o--o{ medical_entries : "summarised in"
+    medical_entries |o--o| medical_entries : corrects
+    patient_profiles ||--o{ record_shares : shares
+    doctor_profiles ||--o{ record_shares : "is shown"
+    medical_entries {
+        uuid id PK
+        uuid patient_id FK
+        medical_entry_kind kind
+        text title
+        date occurred_on
+        entry_source source
+        uuid author_id FK
+        entry_status status
+        uuid replaces_id FK
+        uuid appointment_id FK
+    }
+    record_shares {
+        uuid id PK
+        uuid patient_id FK
+        uuid doctor_id FK
+        timestamptz shared_at
+        timestamptz revoked_at
+    }
     appointments |o--o{ notifications : "is about"
 
     users {
@@ -122,6 +147,9 @@ erDiagram
 - **Medicines stand alone.** `medicines` has no link to patients or appointments, so nothing says who looked for what. Alternatives aren't stored: they are the rows with the same molecule, dosage and form. `search_text` is the brand and molecule in lower case without accents.
 - **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
 - **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.
+- **One table for the whole medical record.** `medical_entries` holds conditions, allergies, vaccinations and consultation summaries, with a `kind` and a few columns that only some kinds use. The timeline is then one query. FHIR would split them (Condition, AllergyIntolerance, Immunization, Encounter); a mapping is easy later.
+- **Medical entries are never overwritten.** A correction adds a row whose `replaces_id` points to the old one, which becomes `replaced`. A mistake becomes `entered_in_error`. `source` says whether the patient or a doctor wrote it (brief 8.2, rules 3 and 7).
+- **Sharing is a history.** `record_shares` keeps every share; withdrawing sets `revoked_at`, sharing again adds a row.
 - **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
 
 ## Rules enforced by the database
@@ -135,6 +163,9 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `availabilities_no_overlap` | A doctor's working periods can't overlap on the same weekday |
 | `availabilities_valid_weekday`, `_period`, `_slot` | Weekday is 1 to 7, the period is within one day, and a slot fits in it |
 | `users_email_lowercase` | Emails are stored in lowercase |
+| `medical_entries_one_summary_per_appointment` | At most one current consultation summary per appointment (partial unique index) |
+| `medical_entries_appointment_only_for_consultation`, `_consultation_by_doctor` | Only a consultation points to an appointment, and only a doctor writes one |
+| `record_shares_one_open_share` | At most one open share per patient and doctor (partial unique index) |
 
 ### No double-booking
 
@@ -180,6 +211,8 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Secretary | `secretary@carelink.test` (works for Dr Amira and Dr Karim) |
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
+
+Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
 
 ## Not modelled yet
 

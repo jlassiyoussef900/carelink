@@ -108,3 +108,16 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 | One medicine | `/medicines/[id]` | With other brands, without other brands, not found, service down (with retry) |
 
 The stock is shown with a text and an icon, never with a colour alone.
+
+## Medical record
+
+**`/patient/record` "Mon dossier médical"** (patients), linked from the header ("Mon dossier") and `/account`. Same look as the doctor pages.
+
+| Part | Content |
+|---|---|
+| Historique de santé | Filters (Tout, Maladies, Allergies, Vaccins, Consultations), then each entry: kind, date, title, facts ("En cours", "Réaction", "Gravité", "Dose", "À revoir le …"), details, who wrote it ("Saisi par vous", "Écrit par Dr …") and "Corrigé". "Corriger" and "Supprimer" only on what the patient wrote. "Ajouter une information" opens the form (type, then the fields of that type). Empty: "Le dossier est vide pour le moment." |
+| Partage avec mes médecins | What sharing means (secretaries never see it), then each doctor the patient consults: "Voit votre dossier" or not, with "Partager" or "Retirer le partage" (asks first). No doctor yet: a link "Trouver un médecin" |
+
+**`/doctor/patients` "Mes patients"** (doctors, in the doctor menu): the patients who shared their record, with "Ouvrir le dossier". The record opens on the same page, with "Retour à la liste" (one page, so the doctor menu stays on a static route). Above it, "Comptes rendus à rédiger": each completed consultation without a summary, with "Rédiger le compte rendu". The doctor can't change what the patient wrote.
+
+States: loading, load failed ("Réessayer"), page out of date, saving ("Enregistrement…"), saved (green message, announced; focus on "Historique de santé"), removal asks first, errors from the API shown in the form or above the list (session expired, entry no longer there, not shared any more). The keyboard goes to a form's title when it opens and back to the timeline when it closes; dates can't be after today except "À revoir le".

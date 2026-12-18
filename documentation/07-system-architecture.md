@@ -39,6 +39,7 @@ flowchart TD
         secretaries[secretaries]
         admin[admin]
         medicines[medicines]
+        record[medical-record]
     end
     appointments -->|guards| auth
     notifications -->|guards| auth
@@ -60,6 +61,7 @@ flowchart TD
 | `secretaries` | Which secretary works for which doctor |
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `medicines` | Medicine search, stock and other brands |
+| `medical-record` | The patient's record, the doctors it is shared with, and consultation summaries, with an audit row for each read by a doctor and each change |
 | `prisma` | The one connection to the database |
 
 ### Layers
