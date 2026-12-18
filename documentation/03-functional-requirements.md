@@ -124,3 +124,13 @@ Each person documents their own features here.
 | ME-3 | A medicine shows the other brands with exactly the same molecule, dosage and form, those in stock first. |
 | ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
 | ME-5 | Brands and stock are invented, and every medicine page says so. |
+
+## Prescription scan
+
+| # | Requirement |
+|---|---|
+| PS-1 | A logged-in user takes or chooses a photo of a prescription, and an AI copies the names and dosages. |
+| PS-2 | The user always checks the list against the paper and can correct, add or remove a medicine. One that was hard to read must be ticked before going on. |
+| PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
+| PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
+| PS-5 | The AI never gives advice, a dose or a diagnosis. |

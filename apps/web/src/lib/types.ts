@@ -218,3 +218,13 @@ export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
 
 /** At most 20 items; `total` counts every match. */
 export type MedicineSearchResult = { items: Medicine[]; total: number };
+
+/** What the AI read. `certain` is false when the patient has to look again. */
+export type ReadMedicine = { name: string; dosage: string; certain: boolean };
+
+export type CheckedMedicine = {
+  name: string;
+  dosage: string;
+  /** Exactly this brand or molecule and this dosage. In stock first. */
+  matches: MedicineWithAlternatives[];
+};
