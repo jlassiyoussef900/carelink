@@ -79,3 +79,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | A freed time is offered to the doctor's patients booked later (14 days, 10 patients at most), not to everyone | Only they can come earlier by moving; telling everyone would be spam |
 | 2026-12-18 | Documents are kept in the database (`bytea`), 5 MB and 50 per patient at most | We have no file storage service, and both of us must see the same files on the shared Neon database |
 | 2026-12-18 | The AI reads a document's text only on the patient's request, and the text stays "à vérifier" until the patient checks it | Brief 6.3: text read by AI is marked as such; the patient decides what is sent to the AI |
+| 2026-12-18 | Days off are periods of days (first and last day), and the free slots leave them out; appointments already booked stay | A doctor knows best which patients to move; cancelling them all at once would hurt patients. The doctor is told how many there are |
+| 2026-12-18 | A consultation note is private to its doctor and kept apart from the medical record (#23) | The record is the patient's; a doctor's working notes are not shared without a decision on it. A summary for the patient belongs to #23 |
+| 2026-12-18 | The doctor's patient list shows only the name, the number of consultations, the last one and the next appointment | Brief 5.2: "minimum necessary information" |

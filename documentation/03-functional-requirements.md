@@ -189,3 +189,12 @@ Each person documents their own features here.
 | DO-3 | The patient can share one document with a doctor they have had an appointment with (not cancelled or moved), and withdraw the share; the doctor loses access at once. |
 | DO-4 | A doctor sees the documents shared with them at `/doctor/documents` and can open them. Every opening by a doctor writes an audit row. |
 | DO-5 | On request, the AI reads the text of a document (PDF or photo). It only copies: no summary, no advice, no diagnosis. The text is shown as "Lu par l’IA : à vérifier" until the patient checks or corrects it, and the doctor sees whether it was checked; the file always comes first. |
+
+## Doctor calendar
+
+| ID | Requirement |
+|---|---|
+| CA-1 | A doctor sees their week at `/doctor/calendar`, from Monday: each day's hours, days off, and appointments (time, patient's name, status). Cancelled and moved appointments don't show. Previous, this and next week. |
+| CA-2 | A doctor adds a period off (first and last day, an optional reason of 120 characters at most), from today on and for one year at most. Two periods off can't overlap. Patients can no longer book a free time on those days; appointments already there stay, and the doctor is told how many so they can move them. |
+| CA-3 | Once the patient has arrived (checked in, in consultation, completed or absent), the doctor can write a private note on the appointment (4000 characters at most), with an optional follow-up day that is not before the consultation, and mark the follow-up done. Only that doctor reads the note: not the patient, not the secretaries, not another doctor. It is not part of the patient's record. |
+| CA-4 | `/doctor/follow-ups` lists the follow-ups not done yet, soonest first (late ones marked), and the doctor's patients with the minimum information: name, number of consultations, the last one and the next appointment. |

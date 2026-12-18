@@ -312,3 +312,20 @@ No new route: the reminders and "a time came free" notices are notifications (`G
 | `GET /doctors/me/documents/:id/file` | Doctor | The file, if shared now; writes `document.opened` in the audit log |
 
 Someone else's document, or one not shared, is always 404. A file that is not a PDF or a photo is 400, a file over 5 MB 413.
+
+## Doctor calendar
+
+All for the doctor only (401 without login, 403 for other roles), on their own data.
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /doctors/me/calendar?week=YYYY-MM-DD` | Doctor | `{ weekStart, previousWeek, nextWeek, days }`: the Monday-to-Sunday week that holds `week` (today when absent). Each day: `date`, `weekday`, `dayOff` (`{ id, reason }` or null), `hours`, `appointments` (`id`, `startsAt`, `endsAt`, `status`, `patient` name, `hasNote`, `canWriteNote`) |
+| `GET /doctors/me/time-off` | Doctor | Periods off from today on |
+| `POST /doctors/me/time-off` | Doctor | `{ startsOn, endsOn, reason? }`. 201 with the period and `appointmentsDuring` (pending or confirmed appointments in it). 400 in the past or over a year, 409 when it overlaps another one |
+| `DELETE /doctors/me/time-off/:id` | Doctor | 204; 404 for another doctor's |
+| `GET /doctors/me/notes/:appointmentId` | Doctor | `{ appointment, note }` (`note` is null before the first save) |
+| `PUT /doctors/me/notes/:appointmentId` | Doctor | `{ text, followUpOn?, followUpDone? }`. 409 before the patient has arrived, 400 for a follow-up before the consultation |
+| `GET /doctors/me/follow-ups` | Doctor | Follow-ups not done yet, soonest first, with the note and the patient's name |
+| `GET /doctors/me/patient-list` | Doctor | Their patients: `id`, name, `consultations`, `lastConsultation`, `nextAppointment`. Nothing else |
+
+Another doctor's appointment is always 404. The free slots (`GET /doctors/:id/slots`) leave out the days off.

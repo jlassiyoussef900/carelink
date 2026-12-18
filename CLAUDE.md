@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
-2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (#25, built on #24), then **`feature/reminders`** (#26, built on #25), then **`feature/documents`** (built on #26). Each has a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (#25, built on #24), then **`feature/reminders`** (#26, built on #25), then **`feature/documents`** (#27, built on #26), then **`feature/doctor-calendar`** (built on #27). Each has a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
 3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -25,9 +25,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24), `feature/waiting-room` (#25), `feature/reminders` (#26) and `feature/documents` are finished and waiting for Youssef. Fix anything he asks for. The notes of the #22 review are done (2026-12-18).
+1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24), `feature/waiting-room` (#25), `feature/reminders` (#26), `feature/documents` (#27) and `feature/doctor-calendar` are finished and waiting for Youssef. Fix anything he asks for. The notes of the #22 review are done (2026-12-18).
 2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
-3. Group 1 is done on your side once these are merged. Next, if time is left: `feature/doctor-calendar` (see Blockers / requests for #23's consultation summaries).
+3. All of your group 1 rows are built. Once Youssef's are merged too, group 2 if time is left (`feature/labs`, then `feature/multi-doctor-calendar`), else the day 7 fixes.
 4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -221,7 +221,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | in review |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | in review |
-| 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
+| 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | in review |
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | in review |
 | 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | in review |
@@ -268,7 +268,6 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 ## Ideas for later (not MVP)
 
-- Days off and holidays for doctors.
 - Access + refresh tokens with revocation (logout everywhere).
 - Password reset and email verification.
 - French and Arabic UI for the auth pages (the doctor profile pages are already in French).
@@ -277,6 +276,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18 (night), Oumayma, `feature/doctor-calendar`
+- Done: row 6. Tables `doctor_time_off` (a constraint refuses two overlapping periods of one doctor) and `consultation_notes` (migration `20261218240000_doctor_calendar`, with checks). The free slots leave out days off (`availability/days-off.ts`); appointments already booked stay, and the doctor is told how many. `/doctors/me/calendar` (the week from Monday), `/doctors/me/time-off`, `/doctors/me/notes/:appointmentId` (a private note once the patient has arrived, a follow-up day, "done"), `/doctors/me/follow-ups`, `/doctors/me/patient-list` (name, number of consultations, last one, next appointment; nothing else; not `/doctors/me/patients`, which #23 uses). Pages `/doctor/calendar`, `/doctor/notes/[id]` and `/doctor/follow-ups` ("Calendrier" and "Suivis et patients" in the doctors' menu, which is now inside `<Suspense>` for the page with an id). The notes are not #23's consultation summaries: they stay the doctor's. Demo: Dr Amira's congress in three weeks and her note on Walid's last consultation. Docs 03, 06, 07, 09, 11 and 13.
+- Checked: full build, lint, 130 unit and 272 e2e tests on a local database (10 new), and in the browser as Dr Amira (week, days off added, refused when overlapping, no free time that day, removed; note saved; follow-up done; unknown note) and as Sami (no access); axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/documents` (#27), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, #26, #27, then this one. **Oumayma**: try the scan and the document reading with the real key; test `main` on her PC.
 
 ### 2026-12-18 (evening), Oumayma, `feature/documents`
 - Done: row 4. Tables `documents`, `document_contents` (the bytes, kept in the database: 5 MB and 50 per patient at most) and `document_shares` (migration `20261218220000_documents`, with checks). `/documents` (patient): upload a PDF or a photo (type from the first bytes), name, category, date; list, open, rename, delete; share one with a doctor they have had an appointment with, and withdraw it. `/doctors/me/documents` (doctor): the documents shared now; each opening writes `document.opened` in the audit log. On request the AI copies the text (`DocumentReader`, same key as the scan); it stays "à vérifier" until the patient checks it. Pages `/patient/documents` ("Mes documents" in the header) and `/doctor/documents` ("Documents partagés" in the doctors' menu). Demo: Sami's invented lab result (a small PDF), shared with Dr Amira. Docs 03, 06, 07, 09, 10, 11 and 13.

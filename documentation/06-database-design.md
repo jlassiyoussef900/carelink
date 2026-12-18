@@ -153,6 +153,7 @@ erDiagram
 - **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
 - **Treatments belong to the patient.** `treatments.times` holds minutes after midnight in Tunis (1 to 6 of them), and `dose` is the patient's text from the prescription: nothing in the database computes a dose. A dose is stored only once the patient says something about it, in `treatment_intakes` (unique per treatment and moment). `reminded_until` is the last dose reminded, so a reminder is sent once; `refill_notice_at` does the same for the "running out" notice. Checks: 1 to 6 times between 0 and 1439, end not before start, units not negative, 1 to 20 units per dose. A linked medicine that is deleted leaves the treatment, unlinked.
 - **Medicines stand alone.** `medicines` has no link to patients or appointments, so nothing says who looked for what. Alternatives aren't stored: they are the rows with the same molecule, dosage and form. `search_text` is the brand and molecule in lower case without accents.
+- **Doctor calendar:** `doctor_time_off` (first and last day, an optional reason; a constraint refuses two overlapping periods of one doctor), `consultation_notes` (one per appointment, the doctor's private text, an optional follow-up day and when it was done). Checks: last day not before the first, at most a year, note length, a done follow-up needs a day.
 - **Documents:** `documents` (name, category, date, type, size, the AI text and when it was read and checked), `document_contents` (the bytes, apart, so lists never load them; kept in the database so both of us see the same files on Neon), `document_shares` (one row per document and doctor, withdrawn with `revoked_at`). Checks: name length, 1 byte to 5 MB, only PDF, JPEG, PNG and WebP, a checked text needs a text.
 - **Reminders:** `appointments.reminded_day_at` and `reminded_soon_at` record the reminders already sent, so each goes out once even with two APIs running (a guarded `updateMany`). Notification type `slot_freed`.
 - **Waiting room:** no new table. `appointments.started_at` and `completed_at` are set by the lifecycle and give today's real consultation lengths for the estimate; a check refuses an end before the start. Notification types `queue_next` and `queue_turn`.
@@ -218,7 +219,3 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
-
-## Not modelled yet
-
-- **Days off and holidays.** Doctors can only describe a usual week.
