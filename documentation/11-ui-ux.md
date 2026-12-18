@@ -156,3 +156,7 @@ The photo stays next to the list, so that the two are easy to compare. At each s
 | Patient | `/patient/waiting-room` | Loading, not in any waiting room (link to "Mes rendez-vous"), waiting (position, people ahead, consultation running, estimate), your turn, update failed (old data kept, with "Réessayer"), service down |
 
 The place is a big number with words ("1er", "Vous êtes le prochain"); the estimate is in its own box and says it is an estimate and how it is calculated. One hidden `role="status"` sentence sums up the place, so screen readers read it again only when it changes. The page reloads every 30 seconds. "Mes rendez-vous" links to it for an appointment where the patient has arrived. Checked with axe at 1280, 390 and 320 px.
+
+## Notifications: links
+
+On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
