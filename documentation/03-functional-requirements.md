@@ -49,6 +49,17 @@ Each person documents their own features here.
 | AL-6 | Only the doctor, the doctor's secretaries and the patient of an appointment can see or change it. |
 | AL-7 | When an appointment is confirmed or cancelled, the other side gets a notification. For the clinic, that is the doctor and their secretaries. |
 
+## Rescheduling
+
+| # | Requirement |
+|---|---|
+| RS-1 | A patient moves their own request or confirmed appointment, before it starts, to a free time of the same doctor. A request is replaced at once. |
+| RS-2 | **A confirmed appointment is kept until the move is accepted.** The patient's move is a new request; when the doctor or their secretary confirms it, the old time is given up in the same transaction. If the move is refused, withdrawn, or its time goes to someone else, the old appointment stays as it was and can be moved again. |
+| RS-3 | The doctor or their secretary moves a confirmed appointment at once. The patient is told. |
+| RS-4 | One waiting move per appointment. The new time can't overlap the patient's other appointments. |
+| RS-5 | When the old appointment is cancelled, checked in or marked absent, its waiting move is closed. |
+| RS-6 | The other side is notified: the clinic of a move request or its withdrawal, the patient of a move by the clinic, or of the answer to their request. |
+
 ## Booking
 
 | # | Requirement |

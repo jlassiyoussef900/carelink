@@ -60,6 +60,12 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
+| 2026-12-17 | We no longer stop at the MVP: we aim at the final product of the master brief, one agreed part at a time. Medicines (#13) and the prescription scan (#14) go in | Decided by Youssef; Oumayma wanted them in, as medicine shortages are what makes CareLink different |
+| 2026-12-17 | `npm run db:seed` restores the demo state: demo doctors get back their verification, demo accounts become active again | The admin page can change demo data, and the e2e tests rely on the seed (Dr Rania stays pending) |
+| 2026-12-18 | Group 1 of the final product plan first; group 2 only if time is left. Oumayma's rows start with treatments and pharmacies | The medicine chain is what makes CareLink different; 17 features in 5 days is too many to test well (Oumayma) |
+| 2026-12-18 | Rescheduling keeps a confirmed time until the move is accepted (Youssef) | A patient never ends up with no appointment because a move was refused |
+| 2026-12-18 | A move is a new appointment linked to the old one (`rescheduled_from_id`), not a change of time | The history keeps both times, and the old one keeps its slot until the move is accepted. No migration needed |
+| 2026-12-18 | The clinic moves a confirmed appointment at once; a request can only be moved by its patient | The clinic answers requests; moving one for the patient would hide what they asked for |
 | 2026-12-18 | A doctor sees a medical record only after the patient shares it, and the patient can withdraw it (Youssef) | The brief: a doctor role doesn't authorize every record; access needs consent and can be revoked |
 | 2026-12-18 | Consultation summaries are part of the medical record; the doctor's private notes stay in row 6 (Youssef) | The patient should read what the doctor concluded; private notes are the doctor's own |
 | 2026-12-18 | One `medical_entries` table with a `kind`, not one table per kind | One query for the timeline, one set of rules for corrections and access |
