@@ -449,11 +449,57 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's treatments, made again on every run. One is out of stock and
+  // almost finished, so the warning shows at once.
+  const sami = patientIds.get('sami')!.profileId;
+  const started = addDays(today, -3);
+  const demoTreatments = [
+    {
+      medicine: ['Gastrofict', '20 mg', 'gélule'],
+      dose: '1 gélule',
+      times: [7 * 60 + 30],
+      instructions: 'Le matin, avant le petit-déjeuner',
+      unitsLeft: 3,
+    },
+    {
+      medicine: ['Dolodemo', '1 g', 'comprimé'],
+      dose: '1 comprimé',
+      times: [8 * 60, 14 * 60, 20 * 60],
+      instructions: 'Si la douleur revient, sans dépasser 3 par jour',
+      unitsLeft: 24,
+    },
+  ] as const;
+  const demoNames = demoTreatments.map(
+    ({ medicine: [name, dosage] }) => `${name} ${dosage}`,
+  );
+  await tx.treatment.deleteMany({
+    where: { patientId: sami, name: { in: demoNames } },
+  });
+  for (const {
+    medicine: [name, dosage, form],
+    ...treatment
+  } of demoTreatments) {
+    const medicine = await tx.medicine.findUniqueOrThrow({
+      where: { name_dosage_form: { name, dosage, form } },
+    });
+    await tx.treatment.create({
+      data: {
+        ...treatment,
+        times: [...treatment.times],
+        name: `${name} ${dosage}`,
+        patientId: sami,
+        medicineId: medicine.id,
+        startDate: started,
+      },
+    });
+  }
+
   return {
     doctors: doctors.length,
     patients: patients.length,
     appointments: appointments.length,
     medicines: medicines.length,
+    treatments: demoTreatments.length,
   };
 }
 
