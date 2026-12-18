@@ -199,6 +199,8 @@ model TreatmentIntake {
   treatmentId String       @map("treatment_id") @db.Uuid
   scheduledAt DateTime     @map("scheduled_at") @db.Timestamptz(3)
   status      IntakeStatus
+  /// Units this dose took off the count, given back exactly if it is undone.
+  unitsTaken  Int          @default(0) @map("units_taken")
   recordedAt  DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
 
   treatment Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
