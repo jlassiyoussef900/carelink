@@ -669,6 +669,30 @@ async function seed(tx: Prisma.TransactionClient) {
     },
   });
 
+  // Dr Amira's calendar: a congress in three weeks, and her private note on
+  // Walid's last consultation, with a follow-up next week. Invented.
+  const amira = doctorIds.get('amira')!.profileId;
+  const congress = { startsOn: addDays(today, 21), endsOn: addDays(today, 23) };
+  await tx.doctorTimeOff.deleteMany({
+    where: {
+      doctorId: amira,
+      startsOn: { lte: congress.endsOn },
+      endsOn: { gte: congress.startsOn },
+    },
+  });
+  await tx.doctorTimeOff.create({
+    data: { doctorId: amira, ...congress, reason: 'Congrès de cardiologie' },
+  });
+  // The note goes with its appointment, which is made again above.
+  await tx.consultationNote.create({
+    data: {
+      appointmentId: demoAppointmentId(5),
+      doctorId: amira,
+      text: 'Patient venu pour un contrôle (note fictive). Revoir dans une semaine.',
+      followUpOn: addDays(today, 7),
+    },
+  });
+
   return {
     doctors: doctors.length,
     patients: patients.length,
@@ -677,6 +701,8 @@ async function seed(tx: Prisma.TransactionClient) {
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
     documents: demoTitles.length,
+    timeOff: 1,
+    notes: 1,
   };
 }
 
