@@ -283,3 +283,11 @@ Reminders aren't a route: while the API runs, it checks every minute (`Treatment
 | `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
 
 `scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.
+
+## Waiting room
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /patients/me/waiting-room` | Patient | `{ items }`: one item per appointment of today that is `checked_in` or `in_progress` |
+
+An item is `{ appointmentId, startsAt, checkedInAt, doctor: { id, firstName, lastName }, yourTurn }`. With `yourTurn: false` it also has `position` (1 = next), `ahead`, `waitingTotal`, `consultationRunning` and `estimate: { minutes, perConsultation, basis }`, where `basis` is `today` (average of today's consultations) or `appointments` (booked length). Other patients are never named. 401 without login, 403 for any other role.

@@ -160,3 +160,13 @@ Each person documents their own features here.
 | PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
 | PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
 | PS-5 | The AI never gives advice, a dose or a diagnosis. |
+
+## Waiting room
+
+| ID | Requirement |
+|---|---|
+| WR-1 | A checked-in patient sees, at `/patient/waiting-room`, their place in the doctor's waiting room today: position, how many patients are ahead, how many wait in all, and whether a consultation is running. The order is the waiting list of the doctor and the secretary: first arrived first. |
+| WR-2 | The page shows an estimated wait, always called an estimate, with how it was calculated: the average length of today's consultations once there are two, otherwise the booked length of the appointments (20 minutes if nothing is known). What is left of the running consultation counts (at least 5 minutes), then one consultation per patient ahead, rounded up to 5 minutes. |
+| WR-3 | The first patient waiting gets one notice "Vous êtes le prochain patient du Dr …" (once per appointment), and a patient gets "C’est votre tour" when the doctor starts the consultation. |
+| WR-4 | Other patients are counted, never named. The page reloads every 30 seconds, and a change of place is read out by screen readers. |
+| WR-5 | The lifecycle records when a consultation starts and ends (`started_at`, `completed_at`); the database refuses an end before the start. |

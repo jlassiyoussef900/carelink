@@ -148,3 +148,11 @@ The stock is shown with a text and an icon, never with a colour alone.
 | Scan | `/medicines/scan` | Logged out, photo, reading, nothing read, file that doesn't open, AI not available, list to check, results with found and unknown medicines |
 
 The photo stays next to the list, so that the two are easy to compare. At each step the keyboard and the screen reader go to the new title.
+
+## Waiting room
+
+| Screen | Path | States |
+|---|---|---|
+| Patient | `/patient/waiting-room` | Loading, not in any waiting room (link to "Mes rendez-vous"), waiting (position, people ahead, consultation running, estimate), your turn, update failed (old data kept, with "Réessayer"), service down |
+
+The place is a big number with words ("1er", "Vous êtes le prochain"); the estimate is in its own box and says it is an estimate and how it is calculated. One hidden `role="status"` sentence sums up the place, so screen readers read it again only when it changes. The page reloads every 30 seconds. "Mes rendez-vous" links to it for an appointment where the patient has arrived. Checked with axe at 1280, 390 and 320 px.

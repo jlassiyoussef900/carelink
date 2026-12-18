@@ -73,4 +73,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | A treatment's dose is the patient's text from the prescription; CareLink never computes or suggests one | The master brief: the system must not prescribe or change dosage |
 | 2026-12-18 | Treatment reminders run on a one-minute timer started in `main.ts`, not on a scheduling package | No new dependency, and tests call `sendDue()` directly instead of waiting |
 | 2026-12-18 | A "running out" warning only when the treatment goes on longer than the medicine left | A treatment that ends first needs no refill |
-
+| 2026-12-18 | The waiting-room order is the arrival order (`checked_in_at`), the same as the clinic's waiting list | One order everywhere; the estimate says the doctor may take patients in another order |
+| 2026-12-18 | The estimate uses today's real consultation lengths once there are two, otherwise the booked length | Real lengths are better, but one consultation alone says too little |
