@@ -1,4 +1,4 @@
-export type Role = "patient" | "doctor" | "secretary" | "admin";
+export type Role = 'patient' | 'doctor' | 'secretary' | 'admin';
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -17,7 +17,7 @@ export interface RegisterInput {
   firstName: string;
   lastName: string;
   phone?: string;
-  role: "patient" | "doctor";
+  role: 'patient' | 'doctor';
 }
 
 export type Specialty = { id: number; name: string; nameAr: string | null };
@@ -43,7 +43,7 @@ export type Doctor = {
 /** What doctors see of their own profile. */
 export type OwnDoctorProfile = Doctor & {
   licenseNumber: string;
-  verificationStatus: "pending" | "verified" | "rejected";
+  verificationStatus: 'pending' | 'verified' | 'rejected';
 };
 
 /** Answer of GET /doctors (search). */
@@ -71,14 +71,14 @@ export type Schedule = {
 export type Slot = { startsAt: string; endsAt: string };
 
 export type AppointmentStatus =
-  | "pending"
-  | "confirmed"
-  | "checked_in"
-  | "in_progress"
-  | "completed"
-  | "cancelled"
-  | "no_show"
-  | "rescheduled";
+  | 'pending'
+  | 'confirmed'
+  | 'checked_in'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show'
+  | 'rescheduled';
 
 export type Appointment = {
   id: string;
@@ -165,8 +165,8 @@ export type PatientAppointments = {
   history: Appointment[];
 };
 
-export type VerificationStatus = "pending" | "verified" | "rejected";
-export type UserStatus = "active" | "suspended";
+export type VerificationStatus = 'pending' | 'verified' | 'rejected';
+export type UserStatus = 'active' | 'suspended';
 
 export type AdminDoctor = {
   id: string;
@@ -219,7 +219,17 @@ export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
 /** At most 20 items; `total` counts every match. */
 export type MedicineSearchResult = { items: Medicine[]; total: number };
 
-export type IntakeStatus = "taken" | "missed";
+/** What the AI read. `certain` is false when the patient has to look again. */
+export type ReadMedicine = { name: string; dosage: string; certain: boolean };
+
+export type CheckedMedicine = {
+  name: string;
+  dosage: string;
+  /** Exactly this brand or molecule and this dosage. In stock first. */
+  matches: MedicineWithAlternatives[];
+};
+
+export type IntakeStatus = 'taken' | 'missed';
 
 /** One dose of today. `due`: it can be marked now (from an hour before). */
 export type Dose = {
@@ -259,14 +269,4 @@ export type Treatments = {
   today: string;
   current: Treatment[];
   finished: Treatment[];
-};
-
-/** What the AI read. `certain` is false when the patient has to look again. */
-export type ReadMedicine = { name: string; dosage: string; certain: boolean };
-
-export type CheckedMedicine = {
-  name: string;
-  dosage: string;
-  /** Exactly this brand or molecule and this dosage. In stock first. */
-  matches: MedicineWithAlternatives[];
 };
