@@ -384,3 +384,71 @@ export type SharedDocument = Omit<PatientDocument, 'shares'> & {
   sharedAt: string;
   patient: { firstName: string; lastName: string };
 };
+
+/** A day of the doctor's week calendar. */
+export type CalendarDay = {
+  date: string;
+  weekday: number;
+  dayOff: { id: string; reason: string | null } | null;
+  hours: { start: string; end: string }[];
+  appointments: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+    hasNote: boolean;
+    canWriteNote: boolean;
+  }[];
+};
+
+export type CalendarWeek = {
+  weekStart: string;
+  previousWeek: string;
+  nextWeek: string;
+  days: CalendarDay[];
+};
+
+/** A period the doctor doesn't work, first and last day included. */
+export type TimeOff = {
+  id: string;
+  startsOn: string;
+  endsOn: string;
+  reason: string | null;
+};
+
+/** The doctor's private note on one appointment. */
+export type ConsultationNote = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string | null;
+  followUpDoneAt: string | null;
+};
+
+export type NoteView = {
+  appointment: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+  };
+  note: ConsultationNote | null;
+};
+
+export type FollowUp = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string;
+  consultationOn: string;
+  patient: { firstName: string; lastName: string };
+};
+
+export type DoctorPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  consultations: number;
+  lastConsultation: string | null;
+  nextAppointment: string | null;
+};
