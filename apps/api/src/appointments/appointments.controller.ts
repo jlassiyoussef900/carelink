@@ -18,7 +18,12 @@ import {
   type ChangeStatus,
 } from './appointments.schemas.js';
 import { AppointmentsService } from './appointments.service.js';
-import { bookSchema, type BookAppointment } from './booking.js';
+import {
+  bookSchema,
+  type BookAppointment,
+  rescheduleSchema,
+  type Reschedule,
+} from './booking.js';
 
 @Controller('appointments')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -42,6 +47,16 @@ export class AppointmentsController {
     @Param('id', { schema: appointmentIdSchema }) id: string,
   ) {
     return this.appointments.getOne(user, id);
+  }
+
+  /** Moves the appointment to another free time of the same doctor. */
+  @Post(':id/reschedule')
+  reschedule(
+    @CurrentUser() user: AuthUser,
+    @Param('id', { schema: appointmentIdSchema }) id: string,
+    @Body({ schema: rescheduleSchema }) body: Reschedule,
+  ) {
+    return this.appointments.reschedule(user, id, body);
   }
 
   @Patch(':id/status')

@@ -11,6 +11,10 @@ export const bookSchema = z.strictObject({
 });
 export type BookAppointment = z.infer<typeof bookSchema>;
 
+/** Moving an appointment: the new start, a free slot of the same doctor. */
+export const rescheduleSchema = bookSchema.pick({ startsAt: true });
+export type Reschedule = z.infer<typeof rescheduleSchema>;
+
 /**
  * A patient with an appointment in one of these statuses is busy at that time,
  * with any doctor. Cancelled, no-show, rescheduled and completed ones don't count.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MoveAppointment, when } from "@/components/move-appointment";
 import { api, ApiError } from "@/lib/api";
 import {
   avatar,
@@ -150,6 +151,8 @@ export function AppointmentsBoard({
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
   const [done, setDone] = useState("");
+  /** The appointment whose move box is open. */
+  const [movingId, setMovingId] = useState<string>();
   const requestsTitle = useRef<HTMLHeadingElement>(null);
   const dayTitle = useRef<HTMLHeadingElement>(null);
   const lastLoad = useRef(0);
@@ -232,7 +235,34 @@ export function AppointmentsBoard({
   const showDay = (days: number) => setDate(addDays(data.date, days));
   const isToday = date === undefined;
   const changingDay = !isToday && date !== data.date;
-  const actions = { busyId, onChange: change };
+  function startMove(appointment: Appointment) {
+    setError(undefined);
+    setDone("");
+    setMovingId(appointment.id);
+  }
+
+  function closeMove() {
+    const id = movingId;
+    setMovingId(undefined);
+    // Back to the button that opened the box.
+    setTimeout(() => document.getElementById(`move-${id}`)?.focus());
+  }
+
+  async function moved(message: string) {
+    setMovingId(undefined);
+    setDone(message);
+    dayTitle.current?.focus({ preventScroll: true });
+    await load();
+  }
+
+  const actions = {
+    busyId,
+    movingId,
+    onChange: change,
+    onMove: startMove,
+    onMoved: moved,
+    onCloseMove: closeMove,
+  };
 
   return (
     <>
@@ -378,10 +408,14 @@ type RowProps = {
   appointment: Appointment;
   busyId?: string;
   onChange: (appointment: Appointment, status: AppointmentStatus) => void;
+  movingId?: string;
+  onMove: (appointment: Appointment) => void;
+  onMoved: (message: string) => void;
+  onCloseMove: () => void;
 };
 
 function DayRow(props: RowProps) {
-  const { patient, status, startsAt, endsAt } = props.appointment;
+  const { patient, status, startsAt, endsAt, pendingMove } = props.appointment;
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
       <p className="tabular-nums">
@@ -390,9 +424,16 @@ function DayRow(props: RowProps) {
         </span>{" "}
         <span className={muted}>à {timeFormat.format(new Date(endsAt))}</span>
       </p>
-      <p className="min-w-36 flex-1 text-lg font-semibold">
-        {patient.firstName} {patient.lastName}
-      </p>
+      <div className="min-w-36 flex-1">
+        <p className="text-lg font-semibold">
+          {patient.firstName} {patient.lastName}
+        </p>
+        {pendingMove && (
+          <p className={muted}>
+            Le patient demande à le déplacer au {when(pendingMove.startsAt)}.
+          </p>
+        )}
+      </div>
       {statusText[status] && (
         <span
           className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status]}`}
@@ -401,6 +442,14 @@ function DayRow(props: RowProps) {
         </span>
       )}
       <Actions {...props} />
+      {props.movingId === props.appointment.id && (
+        <MoveAppointment
+          appointment={props.appointment}
+          byClinic
+          onMoved={props.onMoved}
+          onClose={props.onCloseMove}
+        />
+      )}
     </li>
   );
 }
@@ -412,7 +461,8 @@ function RequestRow({
   /** How many other requests ask for the same time. */
   rivals: number;
 }) {
-  const { patient, startsAt, endsAt, nextStatuses } = props.appointment;
+  const { patient, startsAt, endsAt, nextStatuses, movedFrom } =
+    props.appointment;
   const start = new Date(startsAt);
   return (
     <li className="py-4">
@@ -430,6 +480,12 @@ function RequestRow({
           </p>
         </div>
       </div>
+      {movedFrom?.status === "confirmed" && (
+        <p className={`mt-3 ${waitNotice}`}>
+          Demande de déplacement du rendez-vous du {when(movedFrom.startsAt)}.
+          Si vous la confirmez, l’ancienne heure est libérée.
+        </p>
+      )}
       {rivals > 0 && nextStatuses.includes("confirmed") && (
         <p className={`mt-3 ${waitNotice}`}>
           {rivals === 1
@@ -446,10 +502,14 @@ function Actions({
   appointment,
   busyId,
   onChange,
+  movingId,
+  onMove,
   wide = false,
 }: RowProps & { wide?: boolean }) {
-  const { patient, status, nextStatuses, startsAt } = appointment;
-  if (nextStatuses.length === 0) return null;
+  const { patient, status, nextStatuses, startsAt, canReschedule } =
+    appointment;
+  const showMove = canReschedule && movingId !== appointment.id;
+  if (nextStatuses.length === 0 && !showMove) return null;
   const time = timeFormat.format(new Date(startsAt));
 
   return (
@@ -466,6 +526,17 @@ function Actions({
           {actionText(status, next)}
         </button>
       ))}
+      {showMove && (
+        <button
+          id={`move-${appointment.id}`}
+          onClick={() => onMove(appointment)}
+          aria-disabled={busyId !== undefined}
+          aria-label={`Déplacer : ${patient.firstName} ${patient.lastName}, ${time}`}
+          className={`${secondaryButton} ${wide ? "flex-1" : ""}`}
+        >
+          Déplacer
+        </button>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import {
   APPOINTMENT_STATUS_CHANGED,
+  type AppointmentMove,
   type AppointmentStatusChanged,
 } from '../appointments/appointment-events.js';
 import type {
@@ -36,6 +37,34 @@ const forClinic: Messages = {
   },
 };
 
+/** Moving an appointment. The patient keeps the old time until a move is accepted. */
+const moveMessages: Record<
+  AppointmentMove,
+  { type: NotificationType; content: string }
+> = {
+  requested: {
+    type: 'appointment_rescheduled',
+    content: 'Demande de déplacement d’un rendez-vous.',
+  },
+  withdrawn: {
+    type: 'appointment_cancelled',
+    content: 'Le patient a retiré sa demande de déplacement.',
+  },
+  done: {
+    type: 'appointment_rescheduled',
+    content: 'Votre rendez-vous a été déplacé.',
+  },
+  accepted: {
+    type: 'appointment_confirmed',
+    content: 'Le déplacement de votre rendez-vous est accepté.',
+  },
+  refused: {
+    type: 'appointment_cancelled',
+    content:
+      'Le déplacement n’a pas été accepté : votre rendez-vous reste à l’heure prévue.',
+  },
+};
+
 /** The doctor didn't refuse this request: the time went to someone else. */
 const slotTakenMessage = {
   type: 'appointment_cancelled',
@@ -52,9 +81,12 @@ export class AppointmentNotifications {
   @OnEvent(APPOINTMENT_STATUS_CHANGED)
   async notify(event: AppointmentStatusChanged) {
     const byPatient = event.actor === 'patient';
+    // Who acted decides who is told, for moves too.
     const message = event.slotTaken
       ? slotTakenMessage
-      : (byPatient ? forClinic : forPatient)[event.status];
+      : event.move
+        ? moveMessages[event.move]
+        : (byPatient ? forClinic : forPatient)[event.status];
     if (!message) return;
     const userIds = byPatient
       ? await this.clinic(event.doctorUserId)
