@@ -124,3 +124,18 @@ Each person documents their own features here.
 | ME-3 | A medicine shows the other brands with exactly the same molecule, dosage and form, those in stock first. |
 | ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
 | ME-5 | Brands and stock are invented, and every medicine page says so. |
+
+## Treatments
+
+| # | Requirement |
+|---|---|
+| TR-1 | A patient copies a treatment from the prescription: medicine, dose, 1 to 6 times a day, start, optional end, optional instructions. The medicine can be linked to CareLink's list, so its stock shows. |
+| TR-2 | CareLink never chooses, suggests or changes a dose. The dose is the patient's text, and the page says so. |
+| TR-3 | Only the patient sees and changes their treatments. For anyone else, a treatment doesn't exist (404). |
+| TR-4 | Each dose of today can be marked taken or missed, from an hour before it, and up to a week later. Pressing the same choice again takes it back. |
+| TR-5 | When the patient counts units, a taken dose comes off the count, and goes back on if changed. |
+| TR-6 | When 5 days of medicine or fewer are left, and the treatment goes on longer, the page warns and one notification is sent. A refill allows a new notice later. |
+| TR-7 | When the linked medicine is low or out of stock, the warning says so, and says whether the same molecule exists under another brand in stock, asking the patient to see their pharmacist. |
+| TR-8 | Within 30 minutes after a dose nobody marked, the patient gets one "time to take" notification. Nothing for stopped, finished or not yet started treatments. |
+| TR-9 | A patient can stop a treatment; it then goes to "finished", with the ones past their end date. |
+

@@ -238,3 +238,20 @@ Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.rea
 | `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
 
 A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
+
+## Treatments
+
+Patient only (401 without login, 403 for other roles). Another patient's treatment answers 404.
+
+| Method and path | Body | Success |
+|---|---|---|
+| `GET /treatments` | | `{ today, current, finished }`. `finished`: the latest 20 stopped or ended |
+| `POST /treatments` | `{ medicineId?, name, dose, times: ["08:00", …], startDate, endDate?, instructions?, unitsLeft?, unitsPerDose? }` | 201 and the treatment. 404 for an unknown `medicineId` |
+| `PATCH /treatments/:id` | `{ unitsLeft }` (a number, or `null` to stop counting) | The treatment. A new "running out" notice can be sent later |
+| `POST /treatments/:id/stop` | | 201 and the treatment. 409 if already stopped |
+| `PUT /treatments/:id/intakes` | `{ scheduledAt, status: "taken" \| "missed" \| null }` | The treatment. 400 if `scheduledAt` isn't one of its doses, is more than an hour ahead or more than a week ago; 409 if stopped |
+
+A treatment is `{ id, name, dose, times, startDate, endDate, instructions, unitsLeft, unitsPerDose, daysLeft, runningOut, stoppedAt, finished, doses, medicine }`. `doses` are today's: `{ scheduledAt, time, status, due }`. `medicine` is null, or `{ id, name, dosage, form, stock, alternativesAvailable }`.
+
+Reminders aren't a route: while the API runs, it checks every minute (`TreatmentReminders.sendDue()`, started in `main.ts`) and saves `treatment_reminder` notifications. `treatment_refill` notifications are saved when a dose is marked.
+
