@@ -39,7 +39,9 @@ flowchart TD
         secretaries[secretaries]
         admin[admin]
         medicines[medicines]
+        pharmacies[pharmacies]
     end
+    pharmacies -->|passwords| auth
     appointments -->|guards| auth
     notifications -->|guards| auth
     admin -->|passwords| auth
@@ -60,6 +62,7 @@ flowchart TD
 | `secretaries` | Which secretary works for which doctor |
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `medicines` | Medicine search, stock and other brands |
+| `pharmacies` | Pharmacy search, opening hours and duties, each pharmacy's stock, and pharmacist accounts created by the admin |
 | `prisma` | The one connection to the database |
 
 ### Layers

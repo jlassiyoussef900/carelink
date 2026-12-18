@@ -66,3 +66,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | Rescheduling keeps a confirmed time until the move is accepted (Youssef) | A patient never ends up with no appointment because a move was refused |
 | 2026-12-18 | A move is a new appointment linked to the old one (`rescheduled_from_id`), not a change of time | The history keeps both times, and the old one keeps its slot until the move is accepted. No migration needed |
 | 2026-12-18 | The clinic moves a confirmed appointment at once; a request can only be moved by its patient | The clinic answers requests; moving one for the patient would hide what they asked for |
+| 2026-12-18 | A pharmacy's own stock is kept apart from the national stock of a medicine | The national status is invented reference data; what one pharmacy says is a different fact, and mixing them would hide shortages |
+| 2026-12-18 | A pharmacist enters their own duties; the admin creates pharmacies and pharmacist accounts | In Tunisia duties are assigned to pharmacies, which know them; anyone signing up as a pharmacist could change stock |
+| 2026-12-18 | Nights past midnight are two ranges of hours; a duty is one span of at most 24 hours | Same model as the doctors' weekly availability; duties are dates, not a weekly pattern |

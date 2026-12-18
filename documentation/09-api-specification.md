@@ -238,3 +238,23 @@ Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.rea
 | `GET /medicines/:id` | Everyone | One medicine with `alternatives`, those in stock first |
 
 A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
+
+## Pharmacies
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /pharmacies?cityId=1&q=lac&open=true&duty=true&medicineId=…&page=1` | Everyone | `{ items, total, page, pageSize }`, 20 a page, by name. Every filter is optional |
+| `GET /pharmacies/:id` | Everyone | One pharmacy with `hours` and the `duties` of the next 14 days |
+| `GET /pharmacies/mine` | Pharmacist | The pharmacies they work in |
+| `GET /pharmacies/:id/manage` | Pharmacist of it | Same as above with every coming duty and the `stock` |
+| `PUT /pharmacies/:id/hours` | Pharmacist of it | `{ hours: [{ weekday: 1, opensAt: "08:00", closesAt: "13:00" }] }` replaces the week. Answers like `manage` |
+| `POST /pharmacies/:id/duties` | Pharmacist of it | `{ date: "2026-12-20", from: "20:00", to: "08:00" }`: ends the next day when `to` is not after `from`. 201 with `{ id, startsAt, endsAt }` |
+| `DELETE /pharmacies/:id/duties/:dutyId` | Pharmacist of it | 204 |
+| `PUT /pharmacies/:id/stock/:medicineId` | Pharmacist of it | `{ status: "low" }`. Answers `{ status, updatedAt, medicine }` |
+| `DELETE /pharmacies/:id/stock/:medicineId` | Pharmacist of it | 204 |
+| `POST /pharmacies` | Admin | `{ name, cityId, address, phone?, pharmacist: { firstName, lastName, email, password } }`. 201 with the pharmacy and `pharmacists` |
+| `POST /pharmacies/:id/pharmacists` | Admin | `{ firstName, lastName, email, password }`. 201 with the account |
+
+A pharmacy is `{ id, name, address, phone, city, openNow, onDutyNow, closesAt, duty }`. `closesAt` is the end of the hours running now (`"24:00"` is midnight); `duty` is the duty running now or the next one within 24 hours. With `medicineId`, only pharmacies that have it (available or low) and a `stock` field. `open=true`: in its hours or on duty now. `duty=true`: on duty now or within 24 hours.
+
+Errors: 400 for a bad parameter or body (two ranges of one day that overlap, a duty already over or more than 90 days ahead, an unknown city), 401 or 403 for the wrong person, 404 for a pharmacy the pharmacist doesn't work in (the same as one that doesn't exist), an unknown medicine or duty, 409 for an overlapping duty or an email already used.
