@@ -60,3 +60,6 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, to decide by both before merging #13) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
+| 2026-12-17 | We no longer stop at the MVP: we aim at the final product of the master brief, one agreed part at a time. Medicines (#13) and the prescription scan (#14) go in | Decided by Youssef; Oumayma wanted them in, as medicine shortages are what makes CareLink different |
+| 2026-12-17 | `npm run db:seed` restores the demo state: demo doctors get back their verification, demo accounts become active again | The admin page can change demo data, and the e2e tests rely on the seed (Dr Rania stays pending) |
+| 2026-12-18 | Group 1 of the final product plan first; group 2 only if time is left. Oumayma's rows start with treatments and pharmacies | The medicine chain is what makes CareLink different; 17 features in 5 days is too many to test well (Oumayma) |
