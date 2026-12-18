@@ -48,6 +48,13 @@ function AccountView() {
           </Link>
         </p>
       )}
+      {user.roles.includes('pharmacist') && (
+        <p className="mb-6">
+          <Link href="/pharmacy" className="font-medium underline">
+            Open my pharmacy
+          </Link>
+        </p>
+      )}
       {user.roles.includes('admin') && (
         <p className="mb-6">
           <Link href="/admin" className="font-medium underline">

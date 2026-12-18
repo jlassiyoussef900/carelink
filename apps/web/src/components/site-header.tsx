@@ -30,6 +30,9 @@ export function SiteHeader() {
             <Link href="/medicines" className="hover:underline">
               Médicaments
             </Link>
+            <Link href="/pharmacies" className="hover:underline">
+              Pharmacies
+            </Link>
             {user ? (
               <>
                 {user.roles.includes('patient') && (
@@ -38,6 +41,11 @@ export function SiteHeader() {
                     className="hover:underline"
                   >
                     Mes rendez-vous
+                  </Link>
+                )}
+                {user.roles.includes('pharmacist') && (
+                  <Link href="/pharmacy" className="hover:underline">
+                    Ma pharmacie
                   </Link>
                 )}
                 {user.roles.includes('admin') && (

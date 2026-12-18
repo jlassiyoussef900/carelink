@@ -1,4 +1,4 @@
-export type Role = 'patient' | 'doctor' | 'secretary' | 'admin';
+export type Role = "patient" | "doctor" | "secretary" | "admin" | "pharmacist";
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -17,7 +17,7 @@ export interface RegisterInput {
   firstName: string;
   lastName: string;
   phone?: string;
-  role: 'patient' | 'doctor';
+  role: "patient" | "doctor";
 }
 
 export type Specialty = { id: number; name: string; nameAr: string | null };
@@ -43,7 +43,7 @@ export type Doctor = {
 /** What doctors see of their own profile. */
 export type OwnDoctorProfile = Doctor & {
   licenseNumber: string;
-  verificationStatus: 'pending' | 'verified' | 'rejected';
+  verificationStatus: "pending" | "verified" | "rejected";
 };
 
 /** Answer of GET /doctors (search). */
@@ -71,14 +71,14 @@ export type Schedule = {
 export type Slot = { startsAt: string; endsAt: string };
 
 export type AppointmentStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'checked_in'
-  | 'in_progress'
-  | 'completed'
-  | 'cancelled'
-  | 'no_show'
-  | 'rescheduled';
+  | "pending"
+  | "confirmed"
+  | "checked_in"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "no_show"
+  | "rescheduled";
 
 export type Appointment = {
   id: string;
@@ -165,8 +165,8 @@ export type PatientAppointments = {
   history: Appointment[];
 };
 
-export type VerificationStatus = 'pending' | 'verified' | 'rejected';
-export type UserStatus = 'active' | 'suspended';
+export type VerificationStatus = "pending" | "verified" | "rejected";
+export type UserStatus = "active" | "suspended";
 
 export type AdminDoctor = {
   id: string;
@@ -218,3 +218,57 @@ export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
 
 /** At most 20 items; `total` counts every match. */
 export type MedicineSearchResult = { items: Medicine[]; total: number };
+
+/** A duty ("garde"): open even outside the opening hours. */
+export type PharmacyDuty = { id?: string; startsAt: string; endsAt: string };
+
+/** Times as "HH:MM", Tunis time; "24:00" is midnight at the end of the day. */
+export type PharmacyHours = {
+  weekday: number;
+  opensAt: string;
+  closesAt: string;
+};
+
+/** A pharmacy in the search results. */
+export type Pharmacy = {
+  id: string;
+  name: string;
+  address: string;
+  phone: string | null;
+  city: { id: number; name: string; governorate: string };
+  openNow: boolean;
+  onDutyNow: boolean;
+  /** When the hours running now end, or null. */
+  closesAt: string | null;
+  /** The duty running now, or the next one within 24 hours. */
+  duty: PharmacyDuty | null;
+  /** Only when searching for a medicine. */
+  stock?: { status: StockStatus; updatedAt: string } | null;
+};
+
+export type PharmacySearchResult = {
+  items: Pharmacy[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type PharmacyDetail = Omit<Pharmacy, "stock"> & {
+  hours: PharmacyHours[];
+  duties: Required<PharmacyDuty>[];
+};
+
+export type PharmacyStockRow = {
+  status: StockStatus;
+  updatedAt: string;
+  medicine: Pick<Medicine, "id" | "name" | "molecule" | "dosage" | "form">;
+};
+
+/** What a pharmacist of the pharmacy sees. */
+export type ManagedPharmacy = PharmacyDetail & { stock: PharmacyStockRow[] };
+
+/** A pharmacy a pharmacist works in. */
+export type OwnPharmacy = Pick<
+  Pharmacy,
+  "id" | "name" | "address" | "phone" | "city"
+>;
