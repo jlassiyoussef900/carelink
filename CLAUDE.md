@@ -27,7 +27,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 *Now*
 1. **Fix the web build of #14** (Youssef's review asks for changes): wrap `<MedicineTabs />` in `<Suspense>` in `apps/web/src/app/medicines/layout.tsx`; the exact code is in the review. Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), write in the PR how it went, and mark it ready.
 2. **Review and merge `fix/demo-seed-and-scope`** (Youssef), **then `feature/rescheduling`** (built on it). Rescheduling changes your code: `saveStatus()` and `closeOtherRequests()` in `appointments.service.ts`, and `components/appointments-board.tsx` ("Déplacer" and the notes). No migration.
-3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in order, starting with `feature/reminders`.
+3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in your order, starting with `feature/treatments`.
 4. #13 (medicines) was approved and merged on 2026-12-17, and with it #18 and the admin feature. Its migration and the medicines are on Neon. After pulling: `npm install`. Then test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -212,6 +212,8 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 
 ### Group 1: core (first)
 
+**Oumayma's order** (agreed 2026-12-18): `feature/treatments`, `feature/pharmacies`, `feature/waiting-room`, `feature/reminders`; then `feature/documents` and `feature/doctor-calendar` if time is left. The medicine chain (medicines, scan, treatments, pharmacies) is what makes CareLink different, so it comes first.
+
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
 | 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | in review |
@@ -226,7 +228,10 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
 | 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | todo |
 
-### Group 2: then
+### Group 2: only if time is left
+
+Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What isn't built goes to "Future features" in the report.
+
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
