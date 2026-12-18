@@ -233,6 +233,7 @@ model PatientProfile {
   appointments Appointment[]
   treatments   Treatment[]
 
+  documents      Document[]
   @@map("patient_profiles")
 }
 
@@ -256,6 +257,7 @@ model DoctorProfile {
   appointments   Appointment[]
   secretaries    DoctorSecretary[]
 
+  documentShares DocumentShare[]
   @@index([verificationStatus, specialtyId, cityId])
   @@map("doctor_profiles")
 }
@@ -435,4 +437,65 @@ model PharmacyStaff {
   @@id([pharmacyId, userId])
   @@index([userId])
   @@map("pharmacy_staff")
+}
+
+enum DocumentCategory {
+  prescription
+  lab_result
+  imaging
+  report
+  vaccination
+  other
+
+  @@map("document_category")
+}
+
+/// A file the patient keeps in CareLink: a PDF or a photo. Fake data only.
+model Document {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  patientId    String           @map("patient_id") @db.Uuid
+  title        String
+  category     DocumentCategory
+  /// The day the document is about (an exam, a prescription), if given.
+  documentDate DateTime?        @map("document_date") @db.Date
+  mimeType     String           @map("mime_type")
+  sizeBytes    Int              @map("size_bytes")
+  /// Text read from the file by AI, only when the patient asks. Never trusted
+  /// until the patient checks it (`textCheckedAt`).
+  aiText        String?   @map("ai_text")
+  aiReadAt      DateTime? @map("ai_read_at") @db.Timestamptz(3)
+  textCheckedAt DateTime? @map("text_checked_at") @db.Timestamptz(3)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  patient PatientProfile   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  content DocumentContent?
+  shares  DocumentShare[]
+
+  @@index([patientId, createdAt])
+  @@map("documents")
+}
+
+/// The bytes of a document, apart, so that lists never load them.
+model DocumentContent {
+  documentId String   @id @map("document_id") @db.Uuid
+  data       Bytes
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("document_contents")
+}
+
+/// A document the patient shared with one doctor. Withdrawn, it is kept with `revokedAt`.
+model DocumentShare {
+  documentId String    @map("document_id") @db.Uuid
+  doctorId   String    @map("doctor_id") @db.Uuid
+  sharedAt   DateTime  @default(now()) @map("shared_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  document Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  doctor   DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, doctorId])
+  @@index([doctorId])
+  @@map("document_shares")
 }
