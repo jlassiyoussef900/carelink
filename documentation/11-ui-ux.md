@@ -75,9 +75,17 @@ Still to do on the shared pages: page language set to French, a "skip to content
 | Part | Content |
 |---|---|
 | À venir | Doctor, specialty, day and time, status ("En attente de confirmation", "Confirmé", "Arrivé", "En consultation"), and "Annuler" when it's allowed. Empty: "Aucun rendez-vous à venir." with a link "Trouver un médecin" |
-| Historique | The same rows, with "Terminé", "Annulé", "Absent", "Reporté", or "Sans réponse" for a request nobody answered. Empty: "Aucun rendez-vous passé." |
+| Historique | The same rows, with "Terminé", "Annulé", "Absent", "Déplacé" (with "Déplacé au …"), or "Sans réponse" for a request nobody answered. Empty: "Aucun rendez-vous passé." |
 
 States: loading, load failed (with "Réessayer"), cancel asks first ("Ce choix est définitif."), cancelling ("Annulation…"), cancelled (green message, announced by screen readers; the keyboard focus goes to "À venir"), cancel failed (session expired; "Ce rendez-vous vient de changer."; service down), page out of date (the list didn't reload: "La page n’est plus à jour : le service ne répond pas." with "Réessayer"). Checked in the browser by Youssef.
+
+## Rescheduling
+
+"Déplacer" appears on "Mes rendez-vous" (patient) and on the day list of the doctor and secretary board, only where the API says `canReschedule`. It opens a box under the row (`components/move-appointment.tsx`, shared): the doctor's free times 7 days at a time, without the appointment's own time; choosing one asks to confirm ("Demander ce déplacement" for a patient, "Déplacer le rendez-vous" for the clinic), or "Choisir une autre heure"; "Fermer" closes it.
+
+- A patient moving a confirmed appointment reads first: "Votre rendez-vous reste prévu tant que le cabinet n’a pas accepté la nouvelle heure."
+- Notes on the rows: "Demande de déplacement. Votre rendez-vous du … reste prévu jusqu’à la réponse." and "Déplacement demandé au …" (patient); "Demande de déplacement du rendez-vous du … Si vous la confirmez, l’ancienne heure est libérée." on the request and "Le patient demande à le déplacer au …" on the day list (clinic).
+- States: loading the times, no free time on these 7 days, times not loaded ("Réessayer"), sending ("Envoi…"), done (green message, focus on the list title), time just taken (the times reload), other 409, session expired, service down. The keyboard goes to the box title when it opens, to the chosen time's confirmation, and back to "Déplacer" when it closes.
 
 ## Secretary and notifications
 

@@ -154,6 +154,32 @@ Messages are in French.
 
 How it stays correct with two requests at once: the patient's row is locked (`SELECT … FOR UPDATE`) while the check and the insert run, so a second request of the same patient waits and then sees the first. An e2e test sends two requests at the same moment and expects one 201 and one 409; without the lock it got two 201s.
 
+## Rescheduling
+
+`POST /appointments/:id/reschedule`. The patient of the appointment, its doctor, or that doctor's secretary.
+
+Body: `{ "startsAt": "2030-01-07T09:00:00.000Z" }`, a free slot of the same doctor (same rules as booking). Unknown fields are refused.
+
+| Who | Moves | Answer (201): the new appointment |
+|---|---|---|
+| Patient | their `pending` request | `pending`. The old one is `rescheduled` at once |
+| Patient | their `confirmed` appointment | `pending`: a move request. The old one stays `confirmed` until the clinic confirms the new one |
+| Doctor or secretary | a `confirmed` appointment | `confirmed`. The old one is `rescheduled`; other requests for the new time are closed, as for a confirmation |
+
+Accepting or refusing a move request is the usual `PATCH /appointments/:id/status`. Confirming it gives up the old time in the same transaction (409 "Le rendez-vous à déplacer vient de changer" if the old one isn't confirmed any more). Refused, withdrawn or closed, it lets go of the old appointment, which can be moved again.
+
+**New fields of every appointment:** `canReschedule` (this user can move it now); `movedFrom` (`{ id, startsAt, status }` of the appointment this one moves; still `confirmed` means a move request); `movedTo` (on a `rescheduled` one, where it went); `pendingMove` (a move request waiting for an answer).
+
+**Notifications** (`appointment_rescheduled` unless said): move asked → the clinic, "Demande de déplacement d’un rendez-vous."; withdrawn → the clinic (`appointment_cancelled`); moved by the clinic → the patient, "Votre rendez-vous a été déplacé."; accepted → the patient (`appointment_confirmed`); refused → the patient (`appointment_cancelled`), "… votre rendez-vous reste à l’heure prévue."
+
+| Error | When |
+|---|---|
+| 400 | Invalid id or body |
+| 401 | Not logged in |
+| 403 | "Seul le patient peut déplacer une demande": the clinic moving a request |
+| 404 | Doesn't exist, or belongs to other people |
+| 409 | Started, not movable from this status, a move already waiting, the same time, not a free slot, or the patient has another appointment then |
+
 ## Patient dashboard
 
 `GET /patients/me/appointments`. Logged-in patient only. No query parameters (an unknown one is refused).

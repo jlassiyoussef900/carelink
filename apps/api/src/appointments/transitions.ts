@@ -87,3 +87,61 @@ export function nextStatuses(
     .map((t) => t.to)
     .filter((to) => checkTransition(appointment, to, actor, now).allowed);
 }
+
+/** What decides whether an appointment can be moved, besides who asks. */
+export interface Movable {
+  status: AppointmentStatus;
+  startsAt: Date;
+  /** This is a move request: it points to a confirmed appointment it would replace. */
+  isMoveRequest: boolean;
+  /** A move request for this appointment is waiting for an answer. */
+  hasWaitingMove: boolean;
+}
+
+/**
+ * Why this person can't move this appointment now, or undefined if they can.
+ * A patient moves a request or a confirmed appointment; the clinic only moves
+ * confirmed ones (a request is answered, not moved).
+ */
+export function rescheduleProblem(
+  appointment: Movable,
+  actor: Actor,
+  now: Date,
+): { reason: 'role' | 'state'; message: string } | undefined {
+  const { status, startsAt, isMoveRequest, hasWaitingMove } = appointment;
+  const movable: AppointmentStatus[] =
+    actor === 'patient' ? ['pending', 'confirmed'] : ['confirmed'];
+  if (!movable.includes(status)) {
+    return actor !== 'patient' && status === 'pending'
+      ? { reason: 'role', message: 'Seul le patient peut déplacer une demande' }
+      : {
+          reason: 'state',
+          message: 'Ce rendez-vous ne peut plus être déplacé',
+        };
+  }
+  if (now >= startsAt) {
+    return { reason: 'state', message: 'Ce rendez-vous a déjà commencé' };
+  }
+  if (hasWaitingMove) {
+    return {
+      reason: 'state',
+      message: 'Un déplacement est déjà demandé pour ce rendez-vous',
+    };
+  }
+  if (isMoveRequest) {
+    return {
+      reason: 'state',
+      message:
+        'Cette demande de déplacement attend une réponse : annulez-la pour en faire une autre',
+    };
+  }
+  return undefined;
+}
+
+export function canReschedule(
+  appointment: Movable,
+  actor: Actor,
+  now: Date,
+): boolean {
+  return rescheduleProblem(appointment, actor, now) === undefined;
+}

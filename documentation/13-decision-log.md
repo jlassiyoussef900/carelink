@@ -60,6 +60,9 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-17 | CareLink gets a "Médicaments" part (Oumayma's proposal, agreed by both) | Medicine shortages are a real problem in Tunisia, and it is what makes CareLink different |
 | 2026-12-17 | Invented brands with real molecules | A wrong stock next to a real brand could mislead a patient |
 | 2026-12-17 | An alternative has the same molecule, the same dosage and the same form | Anything else is a decision for a doctor |
-| 2026-12-17 | Prescriptions are read by Claude Sonnet 5.5 (Anthropic) | It reads photos and answers in a fixed format. A scan costs about one US cent. Only `prescription-reader.ts` knows about it |
-| 2026-12-17 | The patient checks every scan, and only exact matches are shown | A misread dosage is dangerous, so the AI only copies and never decides |
-| 2026-12-17 | Photos and lists are never saved or logged | They are health data, and nothing needs them later |
+| 2026-12-17 | We no longer stop at the MVP: we aim at the final product of the master brief, one agreed part at a time. Medicines (#13) and the prescription scan (#14) go in | Decided by Youssef; Oumayma wanted them in, as medicine shortages are what makes CareLink different |
+| 2026-12-17 | `npm run db:seed` restores the demo state: demo doctors get back their verification, demo accounts become active again | The admin page can change demo data, and the e2e tests rely on the seed (Dr Rania stays pending) |
+| 2026-12-18 | Group 1 of the final product plan first; group 2 only if time is left. Oumayma's rows start with treatments and pharmacies | The medicine chain is what makes CareLink different; 17 features in 5 days is too many to test well (Oumayma) |
+| 2026-12-18 | Rescheduling keeps a confirmed time until the move is accepted (Youssef) | A patient never ends up with no appointment because a move was refused |
+| 2026-12-18 | A move is a new appointment linked to the old one (`rescheduled_from_id`), not a change of time | The history keeps both times, and the old one keeps its slot until the move is accepted. No migration needed |
+| 2026-12-18 | The clinic moves a confirmed appointment at once; a request can only be moved by its patient | The clinic answers requests; moving one for the patient would hide what they asked for |

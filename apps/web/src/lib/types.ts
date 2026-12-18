@@ -96,6 +96,21 @@ export type Appointment = {
   patient: { id: string; firstName: string; lastName: string };
   /** What the logged-in user can do now: show one button for each. */
   nextStatuses: AppointmentStatus[];
+  /** Whether the logged-in user can move it to another time now. */
+  canReschedule: boolean;
+  /** The appointment this one moves. Still `confirmed`: a move request. */
+  movedFrom: MoveEnd | null;
+  /** Where a `rescheduled` appointment went. */
+  movedTo: MoveEnd | null;
+  /** A move request for this appointment, waiting for an answer. */
+  pendingMove: MoveEnd | null;
+};
+
+/** The other appointment of a move. */
+export type MoveEnd = {
+  id: string;
+  startsAt: string;
+  status: AppointmentStatus;
 };
 
 export type DoctorDashboard = {

@@ -11,16 +11,29 @@ import {
 } from '../availability/availability.service.js';
 import { startOfTunisDay, tunisDate } from '../availability/tunis-time.js';
 import type { AuthUser } from '../common/current-user.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { type AppointmentStatus, Prisma } from '../generated/prisma/client.js';
 import { isOverlapError } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   APPOINTMENT_STATUS_CHANGED,
+  type AppointmentMove,
   type AppointmentStatusChanged,
 } from './appointment-events.js';
 import type { ChangeStatus, DashboardQuery } from './appointments.schemas.js';
-import { ACTIVE_STATUSES, type BookAppointment, findSlot } from './booking.js';
-import { type Actor, checkTransition, nextStatuses } from './transitions.js';
+import {
+  ACTIVE_STATUSES,
+  type BookAppointment,
+  findSlot,
+  type Reschedule,
+} from './booking.js';
+import {
+  type Actor,
+  canReschedule,
+  checkTransition,
+  type Movable,
+  nextStatuses,
+  rescheduleProblem,
+} from './transitions.js';
 
 const person = { select: { id: true, firstName: true, lastName: true } };
 
@@ -35,15 +48,44 @@ const appointmentFields = {
   checkedInAt: true,
   doctor: { select: { id: true, specialty: true, user: person } },
   patient: { select: { id: true, user: person } },
+  rescheduledFrom: { select: { id: true, startsAt: true, status: true } },
+  rescheduledTo: { select: { id: true, startsAt: true, status: true } },
 } satisfies Prisma.AppointmentSelect;
 
 type AppointmentRow = Prisma.AppointmentGetPayload<{
   select: typeof appointmentFields;
 }>;
 
+/**
+ * A request to move a confirmed appointment. The old one stays confirmed until
+ * this one is accepted, so the patient never loses their time. (A request that
+ * replaced an older request points to one that is already `rescheduled`.)
+ */
+const isMoveRequest = (row: AppointmentRow) =>
+  row.status === 'pending' &&
+  row.rescheduledFrom !== null &&
+  row.rescheduledFrom.status !== 'rescheduled';
+
+function movable(row: AppointmentRow): Movable {
+  return {
+    status: row.status,
+    startsAt: row.startsAt,
+    isMoveRequest: isMoveRequest(row),
+    hasWaitingMove: row.rescheduledTo?.status === 'pending',
+  };
+}
+
+/** The other end of a move. Its status tells a move request (old one still
+ * `confirmed`) from a request that replaced another (old one `rescheduled`). */
+const moment = (
+  row: { id: string; startsAt: Date; status: AppointmentStatus } | null,
+) => (row ? { id: row.id, startsAt: row.startsAt, status: row.status } : null);
+
 /** What the API answers. `nextStatuses` depends on who is asking, and when. */
 function toView(row: AppointmentRow, actor: Actor) {
-  const { doctor, patient, ...appointment } = row;
+  const { doctor, patient, rescheduledFrom, rescheduledTo, ...appointment } =
+    row;
+  const now = new Date();
   return {
     ...appointment,
     doctor: {
@@ -57,13 +99,34 @@ function toView(row: AppointmentRow, actor: Actor) {
       firstName: patient.user.firstName,
       lastName: patient.user.lastName,
     },
-    nextStatuses: nextStatuses(row, actor, new Date()),
+    nextStatuses: nextStatuses(row, actor, now),
+    canReschedule: canReschedule(movable(row), actor, now),
+    /** The appointment this one moves, or moved. */
+    movedFrom: moment(rescheduledFrom),
+    /** Where this appointment went, once the move is done. */
+    movedTo: row.status === 'rescheduled' ? moment(rescheduledTo) : null,
+    /** A move request for this appointment, waiting for an answer. */
+    pendingMove:
+      rescheduledTo?.status === 'pending' ? moment(rescheduledTo) : null,
   };
 }
 
 /** On your own appointment you are the patient, whatever your job is. */
 const isPatientOf = (user: AuthUser, { patient }: AppointmentRow) =>
   patient.user.id === user.id;
+
+/** What a status change means for a move request, if it is one. */
+function moveOutcome(
+  row: AppointmentRow,
+  status: ChangeStatus['status'],
+  actor: Actor,
+): AppointmentMove | undefined {
+  if (!isMoveRequest(row)) return undefined;
+  if (status === 'confirmed') return 'accepted';
+  if (status === 'cancelled')
+    return actor === 'patient' ? 'withdrawn' : 'refused';
+  return undefined;
+}
 
 @Injectable()
 export class AppointmentsService {
@@ -271,14 +334,141 @@ export class AppointmentsService {
     }
 
     const { updated, closed } = await this.saveStatus(row, status);
-    const doctorUserId = row.doctor.user.id;
+    const move = moveOutcome(row, status, actor);
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
       actor,
-      doctorUserId,
+      ...(move && { move }),
+      doctorUserId: row.doctor.user.id,
       patientUserId: row.patient.user.id,
     } satisfies AppointmentStatusChanged);
+    await this.tellClosed(closed, actor, row.doctor.user.id);
+    return toView(updated, actor);
+  }
+
+  /**
+   * Moves an appointment to another free time of the same doctor. A patient's
+   * request is replaced at once; for a confirmed appointment the patient gets a
+   * move request, and the old time stays until the clinic accepts it. A move
+   * by the doctor or their secretary is done at once.
+   */
+  async reschedule(user: AuthUser, id: string, { startsAt }: Reschedule) {
+    const { row, actor } = await this.findMine(user, id);
+    this.checkMovable(row, actor);
+    if (startsAt.getTime() === row.startsAt.getTime()) {
+      throw new ConflictException('Le rendez-vous est déjà à cette heure');
+    }
+    const doctorId = row.doctor.id;
+    const slots = await this.availability.getFreeSlots(doctorId, {
+      from: tunisDate(startsAt),
+      days: 1,
+    });
+    const slot = findSlot(slots, startsAt);
+    if (!slot) throw new ConflictException('Ce créneau n’est plus disponible');
+
+    const byClinic = actor !== 'patient';
+    // The old one goes now, unless it's a confirmed time the patient keeps
+    // until the clinic accepts the new one.
+    const replaceNow = byClinic || row.status === 'pending';
+    const { created, closed } = await this.inTransaction(async (tx) => {
+      // Two moves of the same appointment wait for each other here, then the
+      // second one sees the first below.
+      await tx.$queryRaw`SELECT id FROM appointments WHERE id = ${row.id}::uuid FOR UPDATE`;
+      // Same lock as booking: no double booking of the patient.
+      await tx.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${row.patient.id}::uuid FOR UPDATE`;
+      const current = await tx.appointment.findUniqueOrThrow({
+        where: { id: row.id },
+        select: appointmentFields,
+      });
+      this.checkMovable(current, actor);
+
+      const overlapping = {
+        startsAt: { lt: slot.endsAt },
+        endsAt: { gt: slot.startsAt },
+      };
+      const busy = await tx.appointment.findFirst({
+        where: {
+          patientId: row.patient.id,
+          id: { not: row.id },
+          status: { in: [...ACTIVE_STATUSES] },
+          ...overlapping,
+        },
+        select: { id: true },
+      });
+      if (busy) {
+        throw new ConflictException(
+          byClinic
+            ? 'Le patient a déjà un rendez-vous à cette heure'
+            : 'Vous avez déjà un rendez-vous à cette heure',
+        );
+      }
+      // As in booking (request) and confirming (clinic): a confirmation of
+      // someone else at this time is either visible here or waits for us.
+      if (byClinic) {
+        await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${doctorId}::uuid FOR NO KEY UPDATE`;
+      } else {
+        await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${doctorId}::uuid FOR SHARE`;
+      }
+      const taken = await tx.appointment.findFirst({
+        where: {
+          doctorId,
+          status: { in: [...TAKEN_STATUSES] },
+          ...overlapping,
+        },
+        select: { id: true },
+      });
+      if (taken)
+        throw new ConflictException('Ce créneau n’est plus disponible');
+
+      if (replaceNow) {
+        await tx.appointment.update({
+          where: { id: row.id, status: current.status },
+          data: { status: 'rescheduled' },
+        });
+      }
+      const created = await tx.appointment.create({
+        data: {
+          doctorId,
+          patientId: row.patient.id,
+          startsAt: slot.startsAt,
+          endsAt: slot.endsAt,
+          status: byClinic ? 'confirmed' : 'pending',
+          rescheduledFromId: row.id,
+        },
+        select: appointmentFields,
+      });
+      const closed = byClinic ? await this.closeOtherRequests(tx, created) : [];
+      return { created, closed };
+    });
+
+    await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
+      appointmentId: created.id,
+      status: created.status,
+      actor,
+      move: byClinic ? 'done' : 'requested',
+      doctorUserId: row.doctor.user.id,
+      patientUserId: row.patient.user.id,
+    } satisfies AppointmentStatusChanged);
+    await this.tellClosed(closed, actor, row.doctor.user.id);
+    return toView(created, actor);
+  }
+
+  private checkMovable(row: AppointmentRow, actor: Actor) {
+    const problem = rescheduleProblem(movable(row), actor, new Date());
+    if (problem) {
+      throw problem.reason === 'role'
+        ? new ForbiddenException(problem.message)
+        : new ConflictException(problem.message);
+    }
+  }
+
+  /** The requests closed because their time was given to someone else. */
+  private async tellClosed(
+    closed: { id: string; patient: { userId: string } }[],
+    actor: Actor,
+    doctorUserId: string,
+  ) {
     for (const request of closed) {
       await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
         appointmentId: request.id,
@@ -289,38 +479,17 @@ export class AppointmentsService {
         patientUserId: request.patient.userId,
       } satisfies AppointmentStatusChanged);
     }
-    return toView(updated, actor);
   }
 
-  private async saveStatus(
-    row: AppointmentRow,
-    status: ChangeStatus['status'],
-  ) {
-    const save = (db: Prisma.TransactionClient) =>
-      db.appointment.update({
-        // Also matching the old status makes a second, simultaneous change fail.
-        where: { id: row.id, status: row.status },
-        data: {
-          status,
-          ...(status === 'checked_in' && { checkedInAt: new Date() }),
-        },
-        select: appointmentFields,
-      });
+  /** Neon can need a few seconds to wake up. Overlaps and lost races are 409s. */
+  private async inTransaction<T>(
+    work: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
     try {
-      if (status !== 'confirmed') {
-        return { updated: await save(this.prisma), closed: [] };
-      }
-      return await this.prisma.$transaction(
-        async (tx) => {
-          // Two confirmations of the same doctor wait for each other here.
-          // Without this, each could wait for the request the other one closes.
-          await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${row.doctor.id}::uuid FOR NO KEY UPDATE`;
-          const updated = await save(tx);
-          return { updated, closed: await this.closeOtherRequests(tx, row) };
-        },
-        // Neon can need a few seconds to wake up.
-        { maxWait: 10_000, timeout: 10_000 },
-      );
+      return await this.prisma.$transaction(work, {
+        maxWait: 10_000,
+        timeout: 10_000,
+      });
     } catch (error) {
       if (isOverlapError(error)) {
         throw new ConflictException(
@@ -335,6 +504,53 @@ export class AppointmentsService {
       }
       throw error;
     }
+  }
+
+  private saveStatus(row: AppointmentRow, status: ChangeStatus['status']) {
+    const moveRequest = isMoveRequest(row);
+    return this.inTransaction(async (tx) => {
+      if (status === 'confirmed') {
+        // Two confirmations of the same doctor wait for each other here.
+        // Without this, each could wait for the request the other one closes.
+        await tx.$queryRaw`SELECT id FROM doctor_profiles WHERE id = ${row.doctor.id}::uuid FOR NO KEY UPDATE`;
+      }
+      const updated = await tx.appointment.update({
+        // Also matching the old status makes a second, simultaneous change fail.
+        where: { id: row.id, status: row.status },
+        data: {
+          status,
+          ...(status === 'checked_in' && { checkedInAt: new Date() }),
+          // A move request that ends without being accepted lets go of the
+          // old appointment, which can then be moved again (the link is unique).
+          ...(moveRequest &&
+            status === 'cancelled' && { rescheduledFromId: null }),
+        },
+        select: appointmentFields,
+      });
+      // Cancelled, arrived or absent: a waiting move has nothing left to move.
+      if (row.status === 'confirmed') await this.closeWaitingMove(tx, row.id);
+      if (status !== 'confirmed') return { updated, closed: [] };
+      if (moveRequest) {
+        // Accepted: the old time is given up in the same transaction.
+        const old = await tx.appointment.updateMany({
+          where: { id: row.rescheduledFrom!.id, status: 'confirmed' },
+          data: { status: 'rescheduled' },
+        });
+        if (old.count === 0) {
+          throw new ConflictException(
+            'Le rendez-vous à déplacer vient de changer',
+          );
+        }
+      }
+      return { updated, closed: await this.closeOtherRequests(tx, row) };
+    });
+  }
+
+  private closeWaitingMove(tx: Prisma.TransactionClient, id: string) {
+    return tx.appointment.updateMany({
+      where: { rescheduledFromId: id, status: 'pending' },
+      data: { status: 'cancelled', rescheduledFromId: null },
+    });
   }
 
   private async worksFor(user: AuthUser, doctorId: string) {
@@ -360,7 +576,8 @@ export class AppointmentsService {
         startsAt: { lt: row.endsAt },
         endsAt: { gt: row.startsAt },
       },
-      data: { status: 'cancelled' },
+      // A closed move request lets go of the appointment it would replace.
+      data: { status: 'cancelled', rescheduledFromId: null },
       select: { id: true, patient: { select: { userId: true } } },
     });
   }
