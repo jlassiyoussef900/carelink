@@ -349,3 +349,38 @@ export type WaitingRoomPlace = {
 );
 
 export type WaitingRooms = { items: WaitingRoomPlace[] };
+
+export type DocumentCategory =
+  | 'prescription'
+  | 'lab_result'
+  | 'imaging'
+  | 'report'
+  | 'vaccination'
+  | 'other';
+
+/** A patient's document. `aiText` is read by AI: shown as such until checked. */
+export type PatientDocument = {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  documentDate: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  aiText: string | null;
+  aiReadAt: string | null;
+  textCheckedAt: string | null;
+  createdAt: string;
+  shares: { sharedAt: string; doctor: { id: string; firstName: string; lastName: string } }[];
+};
+
+export type MyDocuments = {
+  documents: PatientDocument[];
+  /** The doctors the patient can share with. */
+  doctors: { id: string; firstName: string; lastName: string }[];
+};
+
+/** A document shared with the doctor. */
+export type SharedDocument = Omit<PatientDocument, 'shares'> & {
+  sharedAt: string;
+  patient: { firstName: string; lastName: string };
+};
