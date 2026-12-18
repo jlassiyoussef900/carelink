@@ -176,6 +176,26 @@ describe.skipIf(!process.env.DATABASE_URL)('treatments', () => {
       );
     }));
 
+  it('gives back only the units a dose really took', () =>
+    rolledBack(async (tx) => {
+      const { newPatient, daily, noon } = await setup(tx);
+      const me = await newPatient('me');
+      const { body } = await me.api
+        .post('/treatments')
+        .send({ ...daily, unitsLeft: 1, unitsPerDose: 2 })
+        .expect(201);
+      const mark = (status: string | null) =>
+        me.api
+          .put(`/treatments/${body.id}/intakes`)
+          .send({ scheduledAt: noon.toISOString(), status });
+      // Only 1 unit was there: the dose takes 1, and an undo gives back 1.
+      expect((await mark('taken').expect(200)).body.unitsLeft).toBe(0);
+      expect((await mark('taken').expect(200)).body.unitsLeft).toBe(0);
+      expect((await mark(null).expect(200)).body.unitsLeft).toBe(1);
+      expect((await mark('taken').expect(200)).body.unitsLeft).toBe(0);
+      expect((await mark('missed').expect(200)).body.unitsLeft).toBe(1);
+    }));
+
   it('stops a treatment once, and then refuses intakes', () =>
     rolledBack(async (tx) => {
       const { newPatient, daily, noon } = await setup(tx);
