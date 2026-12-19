@@ -69,6 +69,13 @@ function AccountView() {
           </Link>
         </p>
       )}
+      {user.roles.includes('patient') && (
+        <p className="mb-6">
+          <Link href="/patient/family" className="font-medium underline">
+            My family
+          </Link>
+        </p>
+      )}
       <p className="mb-6">
         <Link href="/notifications" className="font-medium underline">
           My notifications

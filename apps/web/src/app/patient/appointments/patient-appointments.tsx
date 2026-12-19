@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MoveAppointment, when } from "@/components/move-appointment";
-import { api, ApiError } from "@/lib/api";
+import { usePatientApi, usePersonHref } from "@/lib/acting-for";
+import { ApiError } from "@/lib/api";
 import {
   badNotice,
   waitNotice,
@@ -70,6 +71,7 @@ function explain(error: unknown): string {
 }
 
 export function PatientAppointments() {
+  const api = usePatientApi();
   const [data, setData] = useState<Lists>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string>();
@@ -91,7 +93,7 @@ export function PatientAppointments() {
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     // Outside the effect body, so no state is set while rendering.
@@ -106,7 +108,7 @@ export function PatientAppointments() {
     const when = `${dayFormat.format(start)} à ${timeFormat.format(start)}`;
     if (
       !window.confirm(
-        `Annuler votre rendez-vous avec Dr ${doctor.firstName} ${doctor.lastName}, ${when} ? Ce choix est définitif.`,
+        `Annuler le rendez-vous avec Dr ${doctor.firstName} ${doctor.lastName}, ${when} ? Ce choix est définitif.`,
       )
     ) {
       return;
@@ -268,6 +270,7 @@ function Row({
   const { doctor, status, nextStatuses, movedFrom, movedTo, pendingMove } =
     appointment;
   const moving = movingId === appointment.id;
+  const personHref = usePersonHref();
   const start = new Date(appointment.startsAt);
   const end = new Date(appointment.endsAt);
   const name = `Dr ${doctor.firstName} ${doctor.lastName}`;
@@ -299,8 +302,8 @@ function Row({
         )}
         {(status === "checked_in" || status === "in_progress") && (
           <p className="mt-1">
-            <Link href="/patient/waiting-room" className={link}>
-              Voir ma place dans la salle d’attente
+            <Link href={personHref("/patient/waiting-room")} className={link}>
+              Voir la place dans la salle d’attente
             </Link>
           </p>
         )}

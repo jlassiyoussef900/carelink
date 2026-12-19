@@ -12,6 +12,7 @@ import {
   title,
   waitNotice,
 } from "@/lib/doctor-theme";
+import { usePersonHref } from "@/lib/acting-for";
 import type { WaitingRoomPlace, WaitingRooms } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -38,6 +39,7 @@ function summary(place: WaitingRoomPlace) {
 export function WaitingRoom() {
   const rooms = useApi<WaitingRooms>("/patients/me/waiting-room");
   const { reload } = rooms;
+  const personHref = usePersonHref();
 
   // Places change as patients go in: look again every 30 seconds.
   useEffect(() => {
@@ -80,8 +82,8 @@ export function WaitingRoom() {
             place s’affiche alors ici.
           </p>
           <p className="mt-3">
-            <Link href="/patient/appointments" className={link}>
-              Voir mes rendez-vous
+            <Link href={personHref("/patient/appointments")} className={link}>
+              Voir les rendez-vous
             </Link>
           </p>
         </section>

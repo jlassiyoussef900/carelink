@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { usePatientApi, usePerson } from "@/lib/acting-for";
+import { ApiError } from "@/lib/api";
 import {
   badNotice,
   card,
@@ -41,6 +42,9 @@ function explain(error: unknown): string {
 }
 
 export function PatientTreatments() {
+  const api = usePatientApi();
+  // A caregiver marks doses; only the patient or a guardian changes the list.
+  const canManage = usePerson()?.kind !== "caregiver";
   const [data, setData] = useState<Treatments>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState<string>();
@@ -61,7 +65,7 @@ export function PatientTreatments() {
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     const first = setTimeout(load);
@@ -131,7 +135,7 @@ export function PatientTreatments() {
   async function added(treatment: Treatment) {
     setAdding(false);
     setError(undefined);
-    setDone(`${treatment.name} est ajouté à vos traitements.`);
+    setDone(`${treatment.name} est ajouté aux traitements.`);
     status.current?.focus({ preventScroll: true });
     await load();
   }
@@ -213,7 +217,7 @@ export function PatientTreatments() {
           >
             Mes médicaments
           </h2>
-          {!adding && (
+          {canManage && !adding && (
             <button onClick={() => setAdding(true)} className={secondaryButton}>
               Ajouter un traitement
             </button>
@@ -229,7 +233,8 @@ export function PatientTreatments() {
         {data.current.length === 0 ? (
           !adding && (
             <p className={`mt-3 ${muted}`}>
-              Aucun traitement en cours. Ajoutez celui de votre ordonnance.
+              Aucun traitement en cours.
+              {canManage && " Ajoutez celui de votre ordonnance."}
             </p>
           )
         ) : (
@@ -240,6 +245,7 @@ export function PatientTreatments() {
                 treatment={treatment}
                 today={data.today}
                 busy={busy === treatment.id}
+                canManage={canManage}
                 onStop={stop}
                 onRefill={refill}
               />
@@ -321,12 +327,15 @@ function TreatmentCard({
   treatment,
   today,
   busy,
+  canManage,
   onStop,
   onRefill,
 }: {
   treatment: Treatment;
   today: string;
   busy: boolean;
+  /** Can renew and stop it. */
+  canManage: boolean;
   onStop: (treatment: Treatment) => void;
   onRefill: (treatment: Treatment, unitsLeft: number) => void;
 }) {
@@ -390,7 +399,7 @@ function TreatmentCard({
         </p>
       )}
 
-      {refilling ? (
+      {!canManage ? null : refilling ? (
         <form
           className="mt-4 flex flex-wrap items-end gap-3"
           onSubmit={(event) => {

@@ -55,13 +55,17 @@ export async function apiFetch<T>(
 /**
  * Shorter form, for example `api<City[]>('/cities')` or
  * `api('/doctors/me', { method: 'PUT', body })`. Same as apiFetch.
+ * `patientId`: act for this family member (see `acting-for.tsx`).
  */
 export function api<T>(
   path: string,
-  options: { method?: string; body?: unknown } = {},
+  options: { method?: string; body?: unknown; patientId?: string } = {},
 ): Promise<T> {
   return apiFetch<T>(path, {
     method: options.method,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    headers: options.patientId
+      ? { 'X-Patient-Id': options.patientId }
+      : undefined,
   });
 }

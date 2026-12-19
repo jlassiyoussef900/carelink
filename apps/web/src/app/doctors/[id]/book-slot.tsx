@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/lib/api";
 import { muted, primaryButton, secondaryButton } from "@/lib/doctor-theme";
-import type { Slot } from "@/lib/types";
+import type { Family, FamilyLink, Slot } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
+import { PersonSelect } from "@/components/person-select";
 
 const timeZone = "Africa/Tunis";
 const dayFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -43,10 +45,14 @@ export function BookSlot({
   doctorName: string;
   slot: Slot;
   onCancel: () => void;
-  onBooked: () => void;
+  /** With the family member it is for, if it isn't the user. */
+  onBooked: (person?: FamilyLink) => void;
   /** The slot or the patient's time was taken meanwhile: reload the list. */
   onTaken: () => void;
 }) {
+  const family = useApi<Family>("/family");
+  const people = family.data?.people.filter(({ can }) => can.appointments) ?? [];
+  const [patientId, setPatientId] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const box = useRef<HTMLDivElement>(null);
@@ -67,8 +73,9 @@ export function BookSlot({
       await api("/appointments", {
         method: "POST",
         body: { doctorId, startsAt: slot.startsAt },
+        patientId: patientId || undefined,
       });
-      onBooked();
+      onBooked(people.find((person) => person.patientId === patientId));
     } catch (problem) {
       setError(explain(problem));
       if (problem instanceof ApiError && problem.status === 409) onTaken();
@@ -92,6 +99,15 @@ export function BookSlot({
       <p className={`mt-1 ${muted}`}>
         Le médecin doit confirmer votre demande.
       </p>
+      {people.length > 0 && (
+        <div className="mt-4">
+          <PersonSelect
+            people={people}
+            value={patientId}
+            onChange={setPatientId}
+          />
+        </div>
+      )}
       {error && (
         <p role="alert" className="mt-3 text-red-800">
           {error}

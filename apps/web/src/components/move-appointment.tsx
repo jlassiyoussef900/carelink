@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePatientApi } from "@/lib/acting-for";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -85,6 +86,7 @@ export function MoveAppointment({
   onMoved: (message: string) => void;
   onClose: () => void;
 }) {
+  const patientApi = usePatientApi();
   const [week, setWeek] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ week: number; slots?: Slot[] }>();
@@ -123,7 +125,7 @@ export function MoveAppointment({
     setSending(true);
     setError(undefined);
     try {
-      await api(`/appointments/${appointment.id}/reschedule`, {
+      await patientApi(`/appointments/${appointment.id}/reschedule`, {
         method: "POST",
         body: { startsAt: selected.startsAt },
       });
@@ -132,7 +134,7 @@ export function MoveAppointment({
         byClinic
           ? `Rendez-vous déplacé au ${to}. Le patient est prévenu.`
           : appointment.status === "confirmed"
-            ? `Demande de déplacement au ${to} envoyée. Votre rendez-vous du ${when(appointment.startsAt)} reste prévu jusqu’à la réponse.`
+            ? `Demande de déplacement au ${to} envoyée. Le rendez-vous du ${when(appointment.startsAt)} reste prévu jusqu’à la réponse.`
             : `Demande déplacée au ${to}. Le médecin doit la confirmer.`,
       );
     } catch (caught) {
