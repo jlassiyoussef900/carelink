@@ -246,6 +246,10 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors. They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
 
+Also future (Oumayma, 2026-12-19): home visits, maybe for psychology first, next to teleconsultation.
+
+**To agree (both), proposed by Oumayma on 2026-12-19:** four ideas from comparing CareLink with Tunisian health sites (reserve a medicine at a pharmacy, "tell me when it's back", a cost and CNAM refund tracker, nearest first), and real medicine names, molecules and prices from the PCT and CNAM lists with the stock kept invented. Details: [`documentation/specs/2026-12-19-tunisia-comparison.md`](documentation/specs/2026-12-19-tunisia-comparison.md). Nothing is built until we agree; group 1 comes first.
+
 ## Documentation and report
 
 - `documentation/` holds the docs (see its README for who writes what). Each person documents their own features.
