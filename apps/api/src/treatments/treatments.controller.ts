@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Put } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../common/current-user.js';
+import { ActsFor } from '../family/acts-for.js';
 import {
   createTreatmentSchema,
   intakeSchema,
@@ -11,17 +12,22 @@ import {
 } from './treatments.schemas.js';
 import { TreatmentsService } from './treatments.service.js';
 
-/** A patient's own treatments. Nobody else can see them. */
+/**
+ * A patient's own treatments. A family member with this access sees them and
+ * marks doses; only a guardian changes them.
+ */
 @Controller('treatments')
 export class TreatmentsController {
   constructor(private readonly treatments: TreatmentsService) {}
 
   @Get()
+  @ActsFor('treatments')
   list(@CurrentUser('patient') user: AuthUser) {
     return this.treatments.list(user);
   }
 
   @Post()
+  @ActsFor('treatments', 'guardian')
   create(
     @CurrentUser('patient') user: AuthUser,
     @Body({ schema: createTreatmentSchema }) input: CreateTreatment,
@@ -30,6 +36,7 @@ export class TreatmentsController {
   }
 
   @Patch(':id')
+  @ActsFor('treatments', 'guardian')
   updateUnits(
     @CurrentUser('patient') user: AuthUser,
     @Param('id', { schema: treatmentIdSchema }) id: string,
@@ -39,6 +46,7 @@ export class TreatmentsController {
   }
 
   @Post(':id/stop')
+  @ActsFor('treatments', 'guardian')
   stop(
     @CurrentUser('patient') user: AuthUser,
     @Param('id', { schema: treatmentIdSchema }) id: string,
@@ -47,6 +55,7 @@ export class TreatmentsController {
   }
 
   @Put(':id/intakes')
+  @ActsFor('treatments')
   recordIntake(
     @CurrentUser('patient') user: AuthUser,
     @Param('id', { schema: treatmentIdSchema }) id: string,

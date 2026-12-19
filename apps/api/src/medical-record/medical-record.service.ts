@@ -71,30 +71,49 @@ export class MedicalRecordService {
 
   // ---------- Patient ----------
 
-  async patientTimeline(user: AuthUser, { kind }: TimelineQuery) {
+  /** `actor` is the person asking: the patient, or a family member. */
+  async patientTimeline(
+    user: AuthUser,
+    actor: AuthUser,
+    { kind }: TimelineQuery,
+  ) {
     const patientId = await this.patientId(user);
-    return {
-      entries: await this.timeline(this.prisma, patientId, user.id, kind),
-    };
+    return this.prisma.$transaction(async (tx) => {
+      if (actor.id !== user.id) {
+        await this.audit(
+          tx,
+          actor.id,
+          'medical_record.read',
+          'patient',
+          patientId,
+        );
+      }
+      return { entries: await this.timeline(tx, patientId, actor.id, kind) };
+    }, TX);
   }
 
-  async patientAdd(user: AuthUser, body: EntryBody) {
+  async patientAdd(user: AuthUser, actor: AuthUser, body: EntryBody) {
     if (body.kind === 'consultation') {
       throw new ForbiddenException(
         'Seul un médecin rédige un compte rendu de consultation',
       );
     }
-    const writer = { userId: user.id, patientId: await this.patientId(user) };
+    const writer = { userId: actor.id, patientId: await this.patientId(user) };
     return this.add(writer, body);
   }
 
-  async patientCorrect(user: AuthUser, entryId: string, body: EntryBody) {
-    const writer = { userId: user.id, patientId: await this.patientId(user) };
+  async patientCorrect(
+    user: AuthUser,
+    actor: AuthUser,
+    entryId: string,
+    body: EntryBody,
+  ) {
+    const writer = { userId: actor.id, patientId: await this.patientId(user) };
     return this.correct(writer, entryId, body);
   }
 
-  async patientRemove(user: AuthUser, entryId: string) {
-    const writer = { userId: user.id, patientId: await this.patientId(user) };
+  async patientRemove(user: AuthUser, actor: AuthUser, entryId: string) {
+    const writer = { userId: actor.id, patientId: await this.patientId(user) };
     await this.remove(writer, entryId);
   }
 
@@ -128,7 +147,7 @@ export class MedicalRecordService {
     };
   }
 
-  async share(user: AuthUser, { doctorId }: ShareBody) {
+  async share(user: AuthUser, actor: AuthUser, { doctorId }: ShareBody) {
     const patientId = await this.patientId(user);
     const seen = await this.prisma.appointment.findFirst({
       where: { doctorId, ...this.seenBy(patientId) },
@@ -147,7 +166,7 @@ export class MedicalRecordService {
         });
         await this.audit(
           tx,
-          user.id,
+          actor.id,
           'record_share.granted',
           'record_share',
           share.id,
@@ -164,7 +183,7 @@ export class MedicalRecordService {
     }
   }
 
-  async unshare(user: AuthUser, doctorId: string) {
+  async unshare(user: AuthUser, actor: AuthUser, doctorId: string) {
     const patientId = await this.patientId(user);
     await this.prisma.$transaction(async (tx) => {
       const closed = await tx.recordShare.updateManyAndReturn({
@@ -177,7 +196,7 @@ export class MedicalRecordService {
       }
       await this.audit(
         tx,
-        user.id,
+        actor.id,
         'record_share.revoked',
         'record_share',
         closed[0].id,
