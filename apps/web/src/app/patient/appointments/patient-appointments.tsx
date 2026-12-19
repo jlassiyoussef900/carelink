@@ -134,14 +134,14 @@ export function PatientAppointments() {
   if (!data) {
     return loadFailed ? (
       <div role="alert" className="mt-8">
-        <p>Vos rendez-vous ne s’affichent pas. Réessayez dans un instant.</p>
+        <p>Les rendez-vous ne s’affichent pas. Réessayez dans un instant.</p>
         <button onClick={load} className={`${secondaryButton} mt-4`}>
           Réessayer
         </button>
       </div>
     ) : (
       <p role="status" className="mt-8">
-        Chargement de vos rendez-vous…
+        Chargement des rendez-vous…
       </p>
     );
   }

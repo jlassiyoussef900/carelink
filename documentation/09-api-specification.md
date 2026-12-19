@@ -14,7 +14,7 @@ Logging in or registering sets the httpOnly cookie `carelink_token` (24 hours). 
 
 | Method and path | Who | Body | Success | Errors |
 |---|---|---|---|---|
-| `POST /auth/register` | Anyone | `email`, `password` (8–72), `firstName`, `lastName`, `phone?`, `role` (`patient` or `doctor`) | 201 + user, cookie set | 400 invalid, 409 email taken |
+| `POST /auth/register` | Anyone | `email`, `password` (8–72), `firstName`, `lastName`, `phone?`, `role` (`patient` or `doctor`) | 201 + user, cookie set | 400 invalid, 409 email taken, 429 more than 10 tries a minute |
 | `POST /auth/login` | Anyone | `email`, `password` | 200 + user, cookie set | 400 invalid, 401 wrong email or password, 429 more than 5 tries a minute |
 | `POST /auth/logout` | Anyone | none | 204, cookie cleared | none |
 | `GET /auth/me` | Logged in | none | 200 + user | 401 not logged in or session expired |

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { formatDay } from "@/components/medical-record/entry-text";
 import { RecordView } from "@/components/medical-record/record-view";
 import { LoadProblem } from "@/components/load-problem";
@@ -24,12 +25,10 @@ export function SharedPatients() {
   const lastChosen = useRef<string>(undefined);
 
   function back() {
-    setChosen(undefined);
-    reload();
+    flushSync(() => setChosen(undefined));
     // Back to the patient's button in the list.
-    setTimeout(() =>
-      document.getElementById(`patient-${lastChosen.current}`)?.focus(),
-    );
+    document.getElementById(`patient-${lastChosen.current}`)?.focus();
+    reload();
   }
 
   if (chosen) {

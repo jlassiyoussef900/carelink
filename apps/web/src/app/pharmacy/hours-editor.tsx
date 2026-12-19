@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -100,8 +101,8 @@ export function HoursEditor({
   }
 
   function showError(message: string) {
-    setError(message);
-    setTimeout(() => errorBox.current?.focus());
+    flushSync(() => setError(message));
+    errorBox.current?.focus();
   }
 
   async function save(event: React.FormEvent) {

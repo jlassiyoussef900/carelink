@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -38,24 +39,26 @@ export function DutyPlanner({
   const [busy, setBusy] = useState(false);
   const errorBox = useRef<HTMLParagraphElement>(null);
 
+  function show(message: string) {
+    flushSync(() => setError(message));
+    errorBox.current?.focus();
+  }
+
   function showError(caught: unknown, action: string) {
-    setError(
+    show(
       caught instanceof ApiError && caught.status === 401
         ? "Votre session a expiré. Reconnectez-vous."
         : caught instanceof ApiError && [400, 409].includes(caught.status)
           ? caught.message
           : `La garde n’a pas été ${action} : le service ne répond pas.`,
     );
-    setTimeout(() => errorBox.current?.focus());
   }
 
   async function add(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
     if (!date || !from || !to) {
-      setError("Choisissez une date et deux heures.");
-      setTimeout(() => errorBox.current?.focus());
-      return;
+      return show("Choisissez une date et deux heures.");
     }
     setBusy(true);
     setError(undefined);

@@ -35,7 +35,7 @@ export class ActingForGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<ActingRequest>();
     const header = req.headers[PATIENT_HEADER];
     if (header === undefined) return true;
-    if (!req.user) throw new UnauthorizedException('Not logged in');
+    if (!req.user) throw new UnauthorizedException('Connectez-vous d’abord');
     const rule = this.reflector.getAllAndOverride<ActsForRule | undefined>(
       ACTS_FOR,
       [context.getHandler(), context.getClass()],
@@ -46,7 +46,7 @@ export class ActingForGuard implements CanActivate {
       );
     }
     if (!req.user.roles.includes('patient')) {
-      throw new ForbiddenException('Only a patient can do this');
+      throw new ForbiddenException('Cette action est réservée aux patients');
     }
     const patientId = uuidSchema.safeParse(header);
     const link =

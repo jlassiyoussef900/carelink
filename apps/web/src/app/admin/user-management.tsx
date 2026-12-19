@@ -179,6 +179,7 @@ function UserList({
         {data.items.map((user) => {
           const suspended = user.status === "suspended";
           const isMe = user.id === me?.id;
+          const name = `${user.firstName} ${user.lastName}`;
           return (
             <li
               key={user.id}
@@ -186,7 +187,7 @@ function UserList({
             >
               <div className="min-w-0">
                 <p className="font-semibold">
-                  {user.firstName} {user.lastName}
+                  {name}
                   {isMe && " (vous)"}
                 </p>
                 <p className={`break-words ${muted}`}>
@@ -202,6 +203,7 @@ function UserList({
                   <button
                     onClick={() => setStatus(user, "active")}
                     aria-disabled={busyId !== undefined}
+                    aria-label={`Réactiver le compte de ${name}`}
                     className={secondaryButton}
                   >
                     Réactiver
@@ -210,6 +212,7 @@ function UserList({
                   <button
                     onClick={() => setStatus(user, "suspended")}
                     aria-disabled={busyId !== undefined}
+                    aria-label={`Suspendre le compte de ${name}`}
                     className={dangerButton}
                   >
                     Suspendre

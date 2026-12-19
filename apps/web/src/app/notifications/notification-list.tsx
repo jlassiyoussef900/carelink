@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LoadProblem } from "@/components/load-problem";
+import { NOTIFICATIONS_READ } from "@/components/notifications-link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -78,6 +79,8 @@ export function NotificationList() {
         method: "POST",
         body: { ids: unreadIds },
       });
+      // The number in the header.
+      window.dispatchEvent(new Event(NOTIFICATIONS_READ));
       const readAt = new Date().toISOString();
       setData({
         unread: 0,

@@ -9,6 +9,7 @@
 - **Roles are read from the database on every request**, not from the token, so suspending an account or removing a role takes effect at once.
 - **No account enumeration**: a wrong email and a wrong password give the same message, and an unknown email still runs a password check, so both take about the same time.
 - **Brute force**: login is limited to 5 attempts per minute per IP (`@nestjs/throttler`).
+- **Limits per address**: 5 logins, 10 sign-ups and 5 family invitations a minute. Inviting by email still says whether a patient account exists (the pending list then shows the name), so the limit only slows someone who tries many addresses. Hiding it needs invitations stored by email, for later.
 - **Validation**: every body is validated; unknown fields are refused (400). Nobody can register as admin or secretary.
 - **Authorization**: a global `SessionGuard` identifies the caller but never opens or closes a route by itself. Each protected route checks the role (`@CurrentUser('doctor')`, or `JwtAuthGuard` + `RolesGuard`), and each feature's service checks that the record belongs to the caller.
 - **Known limits (MVP)**: logout clears the cookie, but a copied token stays valid until it expires. No email verification yet. See "Ideas for later" in CLAUDE.md.

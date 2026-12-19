@@ -74,6 +74,12 @@ type Db = Prisma.TransactionClient;
  * What only an admin can do. Every change writes one audit row, in the same
  * transaction, so a change is never recorded without happening or the reverse.
  */
+/** Equal, whatever the capitals. Prisma uses LIKE for this, hence the escape. */
+const sameText = (text: string) => ({
+  equals: escapeLike(text),
+  mode: 'insensitive' as const,
+});
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -210,7 +216,12 @@ export class AdminService {
   }
 
   createSpecialty(admin: AuthUser, dto: CreateSpecialty) {
-    return this.create('Cette spécialité existe déjà', async (db) => {
+    const duplicate = 'Cette spécialité existe déjà';
+    return this.create(duplicate, async (db) => {
+      const same = await db.specialty.findFirst({
+        where: { name: sameText(dto.name) },
+      });
+      if (same) throw new ConflictException(duplicate);
       const row = await db.specialty.create({ data: dto });
       await audit(db, admin, 'specialty.created', 'specialty', String(row.id));
       return row;
@@ -218,14 +229,19 @@ export class AdminService {
   }
 
   createCity(admin: AuthUser, dto: CreateCity) {
-    return this.create(
-      'Cette ville existe déjà dans ce gouvernorat',
-      async (db) => {
-        const row = await db.city.create({ data: dto });
-        await audit(db, admin, 'city.created', 'city', String(row.id));
-        return row;
-      },
-    );
+    const duplicate = 'Cette ville existe déjà dans ce gouvernorat';
+    return this.create(duplicate, async (db) => {
+      const same = await db.city.findFirst({
+        where: {
+          name: sameText(dto.name),
+          governorate: sameText(dto.governorate),
+        },
+      });
+      if (same) throw new ConflictException(duplicate);
+      const row = await db.city.create({ data: dto });
+      await audit(db, admin, 'city.created', 'city', String(row.id));
+      return row;
+    });
   }
 
   private async create<T>(duplicate: string, work: (db: Db) => Promise<T>) {

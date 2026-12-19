@@ -143,14 +143,14 @@ export function PatientTreatments() {
   if (!data) {
     return loadFailed ? (
       <div role="alert" className="mt-8">
-        <p>Vos traitements ne s’affichent pas. Réessayez dans un instant.</p>
+        <p>Les traitements ne s’affichent pas. Réessayez dans un instant.</p>
         <button onClick={load} className={`${secondaryButton} mt-4`}>
           Réessayer
         </button>
       </div>
     ) : (
       <p role="status" className="mt-8">
-        Chargement de vos traitements…
+        Chargement des traitements…
       </p>
     );
   }
@@ -215,7 +215,7 @@ export function PatientTreatments() {
             tabIndex={-1}
             className={cardTitle}
           >
-            Mes médicaments
+            Médicaments suivis
           </h2>
           {canManage && !adding && (
             <button onClick={() => setAdding(true)} className={secondaryButton}>

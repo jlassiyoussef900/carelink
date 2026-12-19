@@ -21,13 +21,13 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 3. `feature/account` (row 10) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy` and `npm run db:seed` again.
 4. `feature/search-filters` (row 11) is built on `feature/account`; its PR waits too. Merge #32 first. That was the last row of group 1 for Youssef: next are the small fixes below. Building stops on the evening of 22 December.
 5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-6. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages. From the #31 review: inviting by email says whether the account exists (a neutral answer would hide it), titles that still say "Mes traitements" when acting for someone, and one English message in the family guard. Where a page moves the focus with `setTimeout(() => ref.current?.focus())` after an API call, the timer can come before the message is drawn and the focus stays behind: use `flushSync` as in `delete-account.tsx` (`my-family`, `my-documents`, `add-treatment`, `duty-planner`, `hours-editor`, `shared-patients`; not checked one by one).
+6. The small fixes (day 7) are built on `fix/french-and-accessibility`, on top of #33; its PR waits too. Left from them: invitations by email still say whether an account exists (only limited to 5 a minute; hiding it needs a migration).
 7. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. **Review the PR of `feature/account` (#32), then the PR of `feature/search-filters`**, which is built on it. Both have a migration: don't run `db:deploy` before the merges (rule 5). After pulling `main`: `npm install`.
+1. **Review the PR of `feature/account` (#32), then the PR of `feature/search-filters`** and the PR of `fix/french-and-accessibility`, each built on the one before. The first two have a migration: don't run `db:deploy` before the merges (rule 5). After pulling `main`: `npm install`.
 2. Small notes from the reviews, for day 7: #24 (a night pharmacy says "Ouverte jusqu'à minuit" although it stays open until 08:00; the "De garde" badge on `/pharmacy` after adding a duty that starts now) and #27 (after deleting a document, the focus goes to a title without `tabIndex={-1}`).
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
 4. Group 2 if time is left (`feature/labs`, then `feature/multi-doctor-calendar`), else the day 7 fixes. Test `main` in the browser on your own computer.
@@ -37,7 +37,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 6. After pulling `main`: `npm install`, and `npm run db:deploy` if a merged PR has a migration. Every migration up to #28 is on Neon (2026-12-19).
 
 *Day 7*
-7. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
+7. From the #7 review: the lifecycle messages are in English, the booking ones in French. **French everywhere is decided (2026-12-19)**: change them in `appointments.service.ts` and `transitions.ts`, and the two texts that `components/move-appointment.tsx` looks for ("Another appointment", "just changed").
 
 *Day 8–9*
 8. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
@@ -199,7 +199,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
-| 7 | `fix/*` (testing and bug fixing) | Both | todo |
+| 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | todo |
@@ -258,15 +258,15 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
 - **For every new patient route (both), from `feature/family`:** a family member can use it only with `@ActsFor('appointments' | 'treatments' | 'record')`; without it, the header `X-Patient-Id` gets 400. In the service, `user` is the patient; use `@Actor()` for who is really logged in (audit, author). On the web, use `usePatientApi()` or `useApi()` inside `<ForPerson>`. See "Acting for a family member" in doc 09. Documents aren't open to family members yet.
 - **`users.email` can be null** since `feature/family`: a child has no login.
-- **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
+- ~~To agree (both): one validation style~~ **done in `fix/french-and-accessibility`:** every route uses Zod, class-validator is removed. After pulling: `npm install`.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - ~~For `feature/availability` (idea): the next free slot in the search results~~ **done in `feature/search-filters`.**
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
-- **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
-- **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
+- ~~Accessibility of the shared pages (Youssef)~~ **done in `fix/french-and-accessibility`.**
+- **One language and one look:** Youssef decided on 2026-12-19: French everywhere and the look of `doctor-theme.ts` on every page, without a dark mode. Built in `fix/french-and-accessibility`; Oumayma, say so in the review if you disagree.
 - ~~How a secretary is linked to doctors~~ **agreed on 2026-12-17 (PR #11):** table `doctor_secretaries`, filled by the doctor at `/doctor/secretaries`.
 - ~~For `feature/admin`: let the admin create secretary accounts~~ **done in `feature/admin`** (`/admin`, "Créer un compte secrétaire").
-- **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
+- ~~For the shared header (Youssef): a link to `/notifications` with the unread count~~ **done in `fix/french-and-accessibility`.**
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
 - ~~To decide (both): #13 (medicines) and #14 (AI prescription scan)~~ **decided on 2026-12-17 by Youssef: both go in**, and we go beyond the MVP. Both are merged.
 - **For row 6, `feature/doctor-calendar` (Oumayma), from `feature/medical-record`:** the consultation summary the patient may read is already in the medical record (`medical_entries` with `kind = 'consultation'`, linked to the appointment, with an optional `followUpOn` date). A doctor writes it from "Mes patients" once the appointment is `completed`, only if the patient shared their record with them. Row 6 keeps the doctor's **private** notes and the follow-up list; it can show or reuse that summary (`GET /api/doctors/me/patients/:patientId/record`), but please don't make a second table for it. Your patient list can also link to "Mes patients" (`/doctor/patients`).
@@ -276,12 +276,20 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 - Access + refresh tokens with revocation (logout everywhere).
 - Email verification (password reset is done in `feature/account`).
-- French and Arabic UI for the auth pages (the doctor profile pages are already in French).
+- Arabic UI (every page is in French).
 - Mobile login that returns the token in the body.
 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (late night), Youssef, `fix/french-and-accessibility`
+- Decided by Youssef: French everywhere.
+- Done, on top of `feature/search-filters` (#33), no migration: home, login, sign-up, header and their messages in French with the look of `doctor-theme.ts` (no dark mode); "Aller au contenu"; the first wrong sign-up field gets the focus; "Notifications" with the unread number in the header; auth moved to Zod and class-validator removed; 10 sign-ups and 5 family invitations a minute; specialties and cities that differ only by capitals refused; admin buttons named and the focus after "Vérifier"; the user reloaded after the first `/doctor/profile`; neutral titles on the patient pages; the focus moved after drawing (`flushSync`) on 6 older pages; doc 11 corrected (the search needs JavaScript).
+- Not done: hiding whether an invited email exists (needs a migration, doc 10). The lifecycle messages are Oumayma's (NEXT TASKS).
+- Checked: build, lint, 151 unit and 319 e2e tests (2 new). In a headless browser as visitor, Sami, Dr Amira, admin and pharmacist: each fix, then axe on 21 pages at 1280, 390 and 320 px.
+- Stopped at: PR open, after #32 and #33. Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #32, #33, then this one. **Youssef** tries them by hand; then the report.
 
 ### 2026-12-19 (night), Youssef, `feature/search-filters`
 - Decided by Youssef: "Au cabinet" and "À domicile" are information and a filter; booking doesn't change.

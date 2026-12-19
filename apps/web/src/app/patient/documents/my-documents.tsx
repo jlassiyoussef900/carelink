@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { LoadProblem } from "@/components/load-problem";
 import { api, apiFetch, ApiError, API_URL } from "@/lib/api";
 import {
@@ -149,8 +150,8 @@ function Upload({ onAdded }: { onAdded: (document: PatientDocument) => void }) {
   const errorBox = useRef<HTMLParagraphElement>(null);
 
   function fail(message: string) {
-    setError(message);
-    setTimeout(() => errorBox.current?.focus());
+    flushSync(() => setError(message));
+    errorBox.current?.focus();
   }
 
   async function send(event: FormEvent<HTMLFormElement>) {

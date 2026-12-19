@@ -7,7 +7,9 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUser, type AuthUser } from '../common/current-user.js';
 import {
   caregiverSchema,
@@ -47,7 +49,9 @@ export class FamilyController {
     return this.family.removeChild(user, patientId);
   }
 
+  // The answer says whether a patient account exists, so not many at once.
   @Post('caregivers')
+  @UseGuards(ThrottlerGuard)
   invite(
     @CurrentUser('patient') user: AuthUser,
     @Body({ schema: caregiverSchema }) body: NewCaregiver,

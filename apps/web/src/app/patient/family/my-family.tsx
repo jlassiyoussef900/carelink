@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { LoadProblem } from "@/components/load-problem";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -63,8 +64,8 @@ export function MyFamily() {
       // The button pressed may be gone after the reload.
       status.current?.focus();
     } catch (caught) {
-      setError(explain(caught));
-      setTimeout(() => problem.current?.focus());
+      flushSync(() => setError(explain(caught)));
+      problem.current?.focus();
     }
     reload();
     setBusy(false);

@@ -11,11 +11,11 @@ export class ApiError extends Error {
 }
 
 function messageFrom(body: unknown, status: number): string {
-  if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+  if (status === 429) return 'Trop d’essais. Attendez une minute, puis réessayez.';
   const message = (body as { message?: unknown } | null)?.message;
   if (Array.isArray(message)) return message.join('. ');
   if (typeof message === 'string') return message;
-  return 'Something went wrong. Please try again.';
+  return 'Une erreur est survenue. Réessayez dans un instant.';
 }
 
 /**
@@ -43,7 +43,7 @@ export async function apiFetch<T>(
   } catch {
     throw new ApiError(
       0,
-      'Cannot reach the server. Check your connection and try again.',
+      'Le service ne répond pas. Vérifiez votre connexion, puis réessayez.',
     );
   }
   if (res.status === 204) return undefined as T;

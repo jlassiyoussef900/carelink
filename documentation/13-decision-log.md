@@ -100,3 +100,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | Real medicines, pharmacies and doctors wait until after the project (Youssef) | No public file with clear terms of reuse was found, and real doctors with invented bookings would mislead people |
 | 2026-12-19 | "Au cabinet" and "À domicile" are information and a search filter, not a choice when booking (Youssef) | Choosing it when booking changes booking, moving and the calendar, and needs an address and travel time; building stops on 22 December |
 | 2026-12-19 | The next free time is calculated at each search, not stored | It can never disagree with the booking page. With thousands of doctors it should be stored |
+| 2026-12-19 | French on every page, with one light look (Youssef) | Patients and doctors in Tunisia use it; most pages ignored dark mode, which gave a black header above a light page, and error texts that were hard to read |
+| 2026-12-19 | Every route is validated with Zod; class-validator is removed | One way to write rules, agreed by both |
