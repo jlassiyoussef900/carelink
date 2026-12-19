@@ -5,7 +5,7 @@ Base URL: `http://localhost:4000/api`. Bodies are JSON. Each person documents th
 Errors look like this; `message` is a list of strings when the request is invalid:
 
 ```json
-{ "statusCode": 404, "message": "Doctor not found", "error": "Not Found" }
+{ "statusCode": 404, "message": "Médecin introuvable", "error": "Not Found" }
 ```
 
 ## Authentication

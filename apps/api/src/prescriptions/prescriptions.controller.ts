@@ -42,7 +42,7 @@ export class PrescriptionsController {
   async scan(@UploadedFile() photo?: { buffer: Buffer }) {
     const type = photo && photoType(photo.buffer);
     if (!type) {
-      throw new BadRequestException('Send a JPEG, PNG or WebP photo');
+      throw new BadRequestException('Envoyez une photo JPEG, PNG ou WebP');
     }
     return { medicines: await this.reader.read(photo.buffer, type) };
   }

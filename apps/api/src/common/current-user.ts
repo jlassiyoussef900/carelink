@@ -20,9 +20,9 @@ export interface AuthUser {
 export const CurrentUser = createParamDecorator(
   (role: Role, context: ExecutionContext): AuthUser => {
     const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
-    if (!user) throw new UnauthorizedException('Please log in');
+    if (!user) throw new UnauthorizedException('Connectez-vous d’abord');
     if (!user.roles.includes(role)) {
-      throw new ForbiddenException(`Only a ${role} can do this`);
+      throw new ForbiddenException('Vous n’avez pas accès à cette page');
     }
     return user;
   },
