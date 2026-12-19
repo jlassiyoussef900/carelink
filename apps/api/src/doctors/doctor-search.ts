@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import type { Prisma } from '../generated/prisma/client.js';
+import {
+  ConsultationType,
+  Language,
+  type Prisma,
+} from '../generated/prisma/client.js';
 
 export const PAGE_SIZE = 20;
 const MAX_WORDS = 5;
@@ -40,10 +44,19 @@ export const searchDoctorsSchema = z.strictObject({
     }),
   specialtyId: optionalId,
   cityId: optionalId,
-  page: z.preprocess(
+  language: z.preprocess(emptyToUndefined, z.enum(Language).optional()),
+  consultationType: z.preprocess(
     emptyToUndefined,
-    wholeNumber(MAX_PAGE).default(1),
+    z.enum(ConsultationType).optional(),
   ),
+  /** Free within this many days, today included. */
+  within: z.preprocess(
+    emptyToUndefined,
+    z.enum(['1', '3', '7']).transform(Number).optional(),
+  ),
+  /** By name when left out. */
+  sort: z.preprocess(emptyToUndefined, z.enum(['name', 'nextSlot']).optional()),
+  page: z.preprocess(emptyToUndefined, wholeNumber(MAX_PAGE).default(1)),
 });
 export type SearchDoctorsQuery = z.infer<typeof searchDoctorsSchema>;
 
@@ -57,20 +70,29 @@ export function escapeLike(text: string): string {
 
 /** Who appears in the search: the same rule as the public profile, plus the filters. */
 export function buildSearchWhere(
-  query: Pick<SearchDoctorsQuery, 'q' | 'specialtyId' | 'cityId'>,
+  query: Pick<
+    SearchDoctorsQuery,
+    'q' | 'specialtyId' | 'cityId' | 'language' | 'consultationType'
+  >,
 ): Prisma.DoctorProfileWhereInput {
   return {
     verificationStatus: 'verified',
     user: { status: 'active' },
     ...(query.specialtyId !== undefined && { specialtyId: query.specialtyId }),
     ...(query.cityId !== undefined && { cityId: query.cityId }),
+    ...(query.language && { languages: { has: query.language } }),
+    ...(query.consultationType && {
+      consultationTypes: { has: query.consultationType },
+    }),
     // Every word must be in the first name or the last name.
     AND: query.q.map((word) => {
       const contains = {
         contains: escapeLike(word),
         mode: 'insensitive' as const,
       };
-      return { user: { OR: [{ firstName: contains }, { lastName: contains }] } };
+      return {
+        user: { OR: [{ firstName: contains }, { lastName: contains }] },
+      };
     }),
   };
 }

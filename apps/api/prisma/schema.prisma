@@ -314,6 +314,24 @@ model PatientProfile {
   @@map("patient_profiles")
 }
 
+/// Languages a doctor speaks, as ISO 639-1 codes.
+enum Language {
+  ar
+  fr
+  en
+  it
+  de
+
+  @@map("language")
+}
+
+enum ConsultationType {
+  clinic
+  home
+
+  @@map("consultation_type")
+}
+
 model DoctorProfile {
   id                 String             @id @default(uuid(7)) @db.Uuid
   userId             String             @unique @map("user_id") @db.Uuid
@@ -324,6 +342,9 @@ model DoctorProfile {
   verificationStatus VerificationStatus @default(pending) @map("verification_status")
   bio                String?
   clinicAddress      String?            @map("clinic_address")
+  languages          Language[]         @default([])
+  /// Information for patients and a search filter; booking is the same for both.
+  consultationTypes  ConsultationType[] @default([clinic]) @map("consultation_types")
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
 import { api, ApiError } from "@/lib/api";
+import { consultationText, languageText } from "@/lib/doctor-labels";
 import { card, muted, title } from "@/lib/doctor-theme";
 import type { Doctor } from "@/lib/types";
 import { FreeSlots } from "./free-slots";
@@ -67,6 +68,26 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
             {doctor.city.name}, gouvernorat de {doctor.city.governorate}
           </div>
         </address>
+
+        <h2 className="mt-6 text-lg font-bold">Consultations</h2>
+        <p className={`mt-1.5 ${muted}`}>
+          {doctor.consultationTypes.map((t) => consultationText[t]).join(", ")}
+        </p>
+        {doctor.consultationTypes.includes("home") && (
+          <p className={`mt-1.5 text-sm ${muted}`}>
+            Pour une visite à domicile, demandez un rendez-vous, puis organisez
+            la visite avec le cabinet.
+          </p>
+        )}
+
+        {doctor.languages.length > 0 && (
+          <>
+            <h2 className="mt-6 text-lg font-bold">Langues parlées</h2>
+            <p className={`mt-1.5 ${muted}`}>
+              {doctor.languages.map((l) => languageText[l]).join(", ")}
+            </p>
+          </>
+        )}
       </article>
 
       <FreeSlots

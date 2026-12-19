@@ -10,6 +10,8 @@ import {
   type AppointmentStatus,
   type NotificationType,
   type Prisma,
+  type ConsultationType,
+  type Language,
 } from '../src/generated/prisma/client.js';
 import { toSearchText } from '../src/medicines/search-text.js';
 import { simplePdf } from './demo/pdf.js';
@@ -67,9 +69,20 @@ const specialties = [
   { name: 'Dentisterie', nameAr: 'طب الأسنان' },
 ];
 
-const doctors = [
+const doctors: {
+  key: string;
+  languages: Language[];
+  consultationTypes: ConsultationType[];
+  firstName: string;
+  lastName: string;
+  specialty: string;
+  city: string;
+  verified: boolean;
+}[] = [
   {
     key: 'amira',
+    languages: ['ar', 'fr', 'en'],
+    consultationTypes: ['clinic', 'home'],
     firstName: 'Amira',
     lastName: 'Demo-Trabelsi',
     specialty: 'Médecine générale',
@@ -78,6 +91,8 @@ const doctors = [
   },
   {
     key: 'karim',
+    languages: ['ar', 'fr'],
+    consultationTypes: ['clinic'],
     firstName: 'Karim',
     lastName: 'Demo-Gharbi',
     specialty: 'Cardiologie',
@@ -86,6 +101,8 @@ const doctors = [
   },
   {
     key: 'leila',
+    languages: ['ar', 'fr', 'it'],
+    consultationTypes: ['clinic', 'home'],
     firstName: 'Leila',
     lastName: 'Demo-Mansouri',
     specialty: 'Pédiatrie',
@@ -94,6 +111,8 @@ const doctors = [
   },
   {
     key: 'nizar',
+    languages: ['ar', 'fr', 'de'],
+    consultationTypes: ['clinic'],
     firstName: 'Nizar',
     lastName: 'Demo-Chaabane',
     specialty: 'Dermatologie',
@@ -102,6 +121,8 @@ const doctors = [
   },
   {
     key: 'rania',
+    languages: ['ar', 'fr'],
+    consultationTypes: ['clinic'],
     firstName: 'Rania',
     lastName: 'Demo-Khelifi',
     specialty: 'Ophtalmologie',
@@ -333,6 +354,8 @@ async function seed(tx: Prisma.TransactionClient) {
             verificationStatus: doctor.verified ? 'verified' : 'pending',
             bio: `Profil fictif : ${doctor.specialty} à ${doctor.city}.`,
             clinicAddress: `Cabinet fictif, ${doctor.city}`,
+            languages: doctor.languages,
+            consultationTypes: doctor.consultationTypes,
             availabilities: { create: weeklySchedule },
           },
         },
@@ -343,6 +366,8 @@ async function seed(tx: Prisma.TransactionClient) {
         doctorProfile: {
           update: {
             verificationStatus: doctor.verified ? 'verified' : 'pending',
+            languages: doctor.languages,
+            consultationTypes: doctor.consultationTypes,
           },
         },
       },
@@ -567,7 +592,11 @@ async function seed(tx: Prisma.TransactionClient) {
   });
   for (const [index, entry] of entries.entries()) {
     await tx.medicalEntry.create({
-      data: { ...entry, id: demoEntryId(index + 1), patientId: samiIds.profileId },
+      data: {
+        ...entry,
+        id: demoEntryId(index + 1),
+        patientId: samiIds.profileId,
+      },
     });
   }
   const openShare = {
@@ -629,7 +658,9 @@ async function seed(tx: Prisma.TransactionClient) {
     if (found) {
       await tx.familyLink.update({ where: { id: found.id }, data });
     } else {
-      await tx.familyLink.create({ data: { ...data, memberId: samiIds.userId } });
+      await tx.familyLink.create({
+        data: { ...data, memberId: samiIds.userId },
+      });
     }
   }
 

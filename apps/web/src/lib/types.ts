@@ -31,6 +31,9 @@ export type City = {
   governorate: string;
 };
 
+export type Language = 'ar' | 'fr' | 'en' | 'it' | 'de';
+export type ConsultationType = 'clinic' | 'home';
+
 /** What everyone can see. */
 export type Doctor = {
   id: string;
@@ -39,6 +42,8 @@ export type Doctor = {
   photoId: string | null;
   bio: string | null;
   clinicAddress: string | null;
+  languages: Language[];
+  consultationTypes: ConsultationType[];
   specialty: Specialty;
   city: City;
 };
@@ -51,7 +56,8 @@ export type OwnDoctorProfile = Doctor & {
 
 /** Answer of GET /doctors (search). */
 export type DoctorSearchResult = {
-  items: Doctor[];
+  /** `nextSlot`: the next free time within 14 days, as an ISO date. */
+  items: (Doctor & { nextSlot: string | null })[];
   total: number;
   page: number;
   pageSize: number;
