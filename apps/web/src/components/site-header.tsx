@@ -1,8 +1,28 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
+import { title } from "@/lib/doctor-theme";
+import type { Role } from "@/lib/types";
+import { NotificationsLink } from "./notifications-link";
+
+/** Without a role: for everyone. */
+const links: { href: string; text: string; role?: Role }[] = [
+  { href: "/doctors", text: "Trouver un médecin" },
+  { href: "/medicines", text: "Médicaments" },
+  { href: "/pharmacies", text: "Pharmacies" },
+  { href: "/patient/appointments", text: "Mes rendez-vous", role: "patient" },
+  { href: "/patient/record", text: "Mon dossier", role: "patient" },
+  { href: "/patient/treatments", text: "Mes traitements", role: "patient" },
+  { href: "/patient/documents", text: "Mes documents", role: "patient" },
+  { href: "/patient/family", text: "Ma famille", role: "patient" },
+  { href: "/pharmacy", text: "Ma pharmacie", role: "pharmacist" },
+  { href: "/admin", text: "Administration", role: "admin" },
+];
+const linkStyle = "inline-flex min-h-8 items-center hover:underline";
+const buttonStyle =
+  "inline-flex min-h-8 items-center rounded-[10px] border px-3 font-semibold";
 
 export function SiteHeader() {
   const { user, loading, logout } = useAuth();
@@ -10,89 +30,50 @@ export function SiteHeader() {
 
   async function handleLogout() {
     await logout();
-    router.push('/login');
+    router.push("/login");
   }
 
   return (
-    <header className="border-b border-zinc-200 dark:border-zinc-800">
-      <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-        <Link
-          href="/"
-          className="text-lg font-semibold text-teal-700 dark:text-teal-400"
-        >
+    <header className="border-b border-[#DCEBE8] bg-white">
+      <nav
+        aria-label="Menu principal"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-5"
+      >
+        <Link href="/" className={`${title} text-xl text-[#0B5750]`}>
           CareLink
         </Link>
         {!loading && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            <Link href="/doctors" className="hover:underline">
-              Trouver un médecin
-            </Link>
-            <Link href="/medicines" className="hover:underline">
-              Médicaments
-            </Link>
-            <Link href="/pharmacies" className="hover:underline">
-              Pharmacies
-            </Link>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            {links
+              .filter(({ role }) => !role || user?.roles.includes(role))
+              .map(({ href, text }) => (
+                <Link key={href} href={href} className={linkStyle}>
+                  {text}
+                </Link>
+              ))}
             {user ? (
               <>
-                {user.roles.includes('patient') && (
-                  <Link
-                    href="/patient/appointments"
-                    className="hover:underline"
-                  >
-                    Mes rendez-vous
-                  </Link>
-                )}
-                {user.roles.includes('patient') && (
-                  <Link href="/patient/record" className="hover:underline">
-                    Mon dossier
-                  </Link>
-                )}
-                {user.roles.includes('patient') && (
-                  <Link href="/patient/treatments" className="hover:underline">
-                    Mes traitements
-                  </Link>
-                )}
-                {user.roles.includes('patient') && (
-                  <Link href="/patient/documents" className="hover:underline">
-                    Mes documents
-                  </Link>
-                )}
-                {user.roles.includes('patient') && (
-                  <Link href="/patient/family" className="hover:underline">
-                    Ma famille
-                  </Link>
-                )}
-                {user.roles.includes('pharmacist') && (
-                  <Link href="/pharmacy" className="hover:underline">
-                    Ma pharmacie
-                  </Link>
-                )}
-                {user.roles.includes('admin') && (
-                  <Link href="/admin" className="hover:underline">
-                    Administration
-                  </Link>
-                )}
-                <Link href="/account" className="hover:underline">
+                <NotificationsLink className={linkStyle} />
+                <Link href="/account" className={linkStyle}>
                   {user.firstName} {user.lastName}
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="rounded-lg border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                  className={`${buttonStyle} border-[#6F918B] hover:bg-[#E6F5F1]`}
                 >
-                  Log out
+                  Se déconnecter
                 </button>
               </>
             ) : (
               <>
-                <Link href="/login" className="hover:underline">
-                  Log in
+                <Link href="/login" className={linkStyle}>
+                  Se connecter
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg bg-teal-700 px-3 py-1 text-white hover:bg-teal-800"
+                  className={`${buttonStyle} border-[#0F766E] bg-[#0F766E] text-white hover:bg-[#0B5750]`}
                 >
-                  Sign up
+                  Créer un compte
                 </Link>
               </>
             )}

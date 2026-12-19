@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { cardTitle, page } from '@/lib/doctor-theme';
 import type { Role } from '@/lib/types';
 import { PageMessage } from './form';
 
@@ -25,9 +26,13 @@ export function RequireAuth({
     }
   }, [loading, user, router]);
 
-  if (loading || !user) return <PageMessage>Loading...</PageMessage>;
+  if (loading || !user) return <PageMessage>Chargement…</PageMessage>;
   if (roles && !roles.some((role) => user.roles.includes(role))) {
-    return <PageMessage>You don&apos;t have access to this page.</PageMessage>;
+    return (
+      <main className={`${page} flex items-center justify-center p-8`}>
+        <h1 className={cardTitle}>Vous n’avez pas accès à cette page.</h1>
+      </main>
+    );
   }
   return <>{children}</>;
 }

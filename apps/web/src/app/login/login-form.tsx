@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ErrorBox, Field, SubmitButton } from '@/components/form';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { link } from '@/lib/doctor-theme';
 import { safeNext } from '@/lib/safe-next';
 
 export function LoginForm() {
@@ -21,6 +22,7 @@ export function LoginForm() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError(null);
@@ -29,7 +31,9 @@ export function LoginForm() {
       router.replace(next);
     } catch (e) {
       setError(
-        e instanceof ApiError ? e.message : 'Something went wrong. Please try again.',
+        e instanceof ApiError
+          ? e.message
+          : 'Une erreur est survenue. Réessayez dans un instant.',
       );
       setBusy(false);
     }
@@ -38,32 +42,32 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} noValidate>
       <ErrorBox message={error} />
-      <Field label="Email" name="email" type="email" autoComplete="email" required />
+      <Field label="E-mail" name="email" type="email" autoComplete="email" required />
       <Field
-        label="Password"
+        label="Mot de passe"
         name="password"
         type="password"
         autoComplete="current-password"
         required
       />
-      <SubmitButton busy={busy} busyText="Signing in...">
-        Log in
+      <SubmitButton busy={busy} busyText="Connexion…">
+        Se connecter
       </SubmitButton>
       <p className="mt-4 text-center text-sm">
         <Link
           href="/forgot-password"
-          className="font-medium text-teal-700 hover:underline dark:text-teal-400"
+          className={link}
         >
-          Forgot your password?
+          Mot de passe oublié ?
         </Link>
       </p>
-      <p className="mt-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        No account yet?{' '}
+      <p className="mt-4 text-center text-sm">
+        Pas encore de compte ?{' '}
         <Link
           href="/register"
-          className="font-medium text-teal-700 hover:underline dark:text-teal-400"
+          className={link}
         >
-          Sign up
+          Créer un compte
         </Link>
       </p>
     </form>

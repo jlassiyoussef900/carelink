@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { consultationText, languageText } from "@/lib/doctor-labels";
 import {
   badNotice,
@@ -116,6 +117,7 @@ export function ProfileEditor() {
 }
 
 function ProfileForm({ specialties, cities, profile: initial }: Data) {
+  const { refresh } = useAuth();
   const [profile, setProfile] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -148,6 +150,8 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
       });
       setProfile(result);
       setSaved(true);
+      // The first save changes the account: it has a doctor profile now.
+      if (!profile) void refresh();
     } catch (caught) {
       setError(caught);
     } finally {

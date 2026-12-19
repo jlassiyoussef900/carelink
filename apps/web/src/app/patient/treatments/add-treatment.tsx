@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { usePatientApi } from "@/lib/acting-for";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -101,6 +102,11 @@ export function AddTreatment({
     setFocusTime(times.length);
   }
 
+  function showError(message: string) {
+    flushSync(() => setError(message));
+    errorBox.current?.focus();
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (sending) return;
@@ -110,11 +116,7 @@ export function AddTreatment({
         : endDate && endDate < startDate
           ? "La date de fin est avant la date de début."
           : undefined;
-    if (problem) {
-      setError(problem);
-      setTimeout(() => errorBox.current?.focus());
-      return;
-    }
+    if (problem) return showError(problem);
     setSending(true);
     setError(undefined);
     try {
@@ -134,14 +136,13 @@ export function AddTreatment({
       });
       onAdded(treatment);
     } catch (caught) {
-      setError(
+      showError(
         caught instanceof ApiError && caught.status === 400
           ? "Vérifiez les champs : une valeur n’est pas acceptée."
           : caught instanceof ApiError && caught.status === 401
             ? "Votre session a expiré. Reconnectez-vous."
             : "Le traitement n’a pas été ajouté : le service ne répond pas.",
       );
-      setTimeout(() => errorBox.current?.focus());
     }
     setSending(false);
   }

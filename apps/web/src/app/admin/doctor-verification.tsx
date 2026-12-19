@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { LoadProblem } from "@/components/load-problem";
 import { api } from "@/lib/api";
 import {
@@ -38,6 +39,13 @@ export function DoctorVerification() {
   const [status, setStatus] = useState<VerificationStatus>("pending");
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
+  const message = useRef<HTMLParagraphElement>(null);
+
+  /** The button pressed leaves the list, so the focus goes to the message. */
+  function showDone(text: string) {
+    flushSync(() => setDone(text));
+    if (text) message.current?.focus();
+  }
 
   return (
     <section aria-labelledby="doctors-title" className={card}>
@@ -70,7 +78,12 @@ export function DoctorVerification() {
           {error}
         </p>
       )}
-      <p role="status" className={done ? `mt-4 ${goodNotice}` : undefined}>
+      <p
+        role="status"
+        ref={message}
+        tabIndex={-1}
+        className={done ? `mt-4 ${goodNotice}` : undefined}
+      >
         {done}
       </p>
 
@@ -78,7 +91,7 @@ export function DoctorVerification() {
       <DoctorList
         key={status}
         status={status}
-        setDone={setDone}
+        setDone={showDone}
         setError={setError}
       />
     </section>
@@ -138,49 +151,58 @@ function DoctorList({
         <p className={`mt-4 ${muted}`}>{empty[status]}</p>
       ) : (
         <ul className="mt-4 divide-y divide-[#DCEBE8]">
-          {data.map((doctor) => (
-            <li
-              key={doctor.id}
-              className="flex flex-wrap items-center justify-between gap-4 py-4"
-            >
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  Dr {doctor.user.firstName} {doctor.user.lastName}
-                  {doctor.user.status === "suspended" && " (compte suspendu)"}
-                </p>
-                <p className={`break-words ${muted}`}>
-                  {doctor.specialty.name} · {doctor.city.name} (
-                  {doctor.city.governorate}) · {doctor.user.email}
-                </p>
-                <p className={muted}>
-                  N° d’inscription : <strong>{doctor.licenseNumber}</strong> ·
-                  inscrit le {dateFormat.format(new Date(doctor.createdAt))}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {status !== "verified" && (
-                  <button
-                    onClick={() => decide(doctor, "verified")}
-                    aria-disabled={busyId !== undefined}
-                    className={primaryButton}
-                  >
-                    Vérifier
-                  </button>
-                )}
-                {status !== "rejected" && (
-                  <button
-                    onClick={() => decide(doctor, "rejected")}
-                    aria-disabled={busyId !== undefined}
-                    className={dangerButton}
-                  >
-                    {status === "verified"
-                      ? "Retirer la vérification"
-                      : "Refuser"}
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
+          {data.map((doctor) => {
+            const name = `Dr ${doctor.user.firstName} ${doctor.user.lastName}`;
+            return (
+              <li
+                key={doctor.id}
+                className="flex flex-wrap items-center justify-between gap-4 py-4"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {name}
+                    {doctor.user.status === "suspended" && " (compte suspendu)"}
+                  </p>
+                  <p className={`break-words ${muted}`}>
+                    {doctor.specialty.name} · {doctor.city.name} (
+                    {doctor.city.governorate}) · {doctor.user.email}
+                  </p>
+                  <p className={muted}>
+                    N° d’inscription : <strong>{doctor.licenseNumber}</strong> ·
+                    inscrit le {dateFormat.format(new Date(doctor.createdAt))}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {status !== "verified" && (
+                    <button
+                      onClick={() => decide(doctor, "verified")}
+                      aria-disabled={busyId !== undefined}
+                      aria-label={`Vérifier ${name}`}
+                      className={primaryButton}
+                    >
+                      Vérifier
+                    </button>
+                  )}
+                  {status !== "rejected" && (
+                    <button
+                      onClick={() => decide(doctor, "rejected")}
+                      aria-disabled={busyId !== undefined}
+                      aria-label={
+                        status === "verified"
+                          ? `Retirer la vérification de ${name}`
+                          : `Refuser ${name}`
+                      }
+                      className={dangerButton}
+                    >
+                      {status === "verified"
+                        ? "Retirer la vérification"
+                        : "Refuser"}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
