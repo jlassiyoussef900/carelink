@@ -32,6 +32,8 @@ const listFields = {
   aiReadAt: true,
   textCheckedAt: true,
   createdAt: true,
+  /** Set when a laboratory sent it. */
+  lab: { select: { id: true, name: true } },
 } satisfies Prisma.DocumentSelect;
 
 /** Doctors are shown by name only. */

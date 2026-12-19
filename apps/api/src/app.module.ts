@@ -16,6 +16,7 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { MedicalRecordModule } from './medical-record/medical-record.module.js';
 import { FamilyModule } from './family/family.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
+import { LabsModule } from './labs/labs.module.js';
 import { PharmaciesModule } from './pharmacies/pharmacies.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module.js';
@@ -48,6 +49,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     AdminModule,
     FamilyModule,
     MedicinesModule,
+    LabsModule,
     PharmaciesModule,
     RemindersModule,
     TreatmentsModule,
