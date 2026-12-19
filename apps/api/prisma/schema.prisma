@@ -18,6 +18,8 @@ enum Role {
   admin
   /// Works in a pharmacy and keeps its hours, on-duty times and stock up to date.
   pharmacist
+  /// Works in a laboratory: keeps its services and sends results to patients who allowed it.
+  lab
 
   @@map("role")
 }
@@ -77,6 +79,8 @@ enum NotificationType {
   slot_freed
   family_invitation
   family_update
+  /// A laboratory sent a result to the patient's documents.
+  lab_result
 
   @@map("notification_type")
 }
@@ -147,6 +151,7 @@ model User {
   photo          Photo?          @relation(fields: [photoId], references: [id], onDelete: SetNull)
   passwordResets PasswordReset[]
 
+  labs              LabStaff[]
   @@map("users")
 }
 
@@ -197,6 +202,7 @@ model City {
   doctors    DoctorProfile[]
   pharmacies Pharmacy[]
 
+  labs     Lab[]
   @@unique([name, governorate])
   @@map("cities")
 }
@@ -311,6 +317,7 @@ model PatientProfile {
   /// The people who may act for this patient.
   familyLinks    FamilyLink[]
 
+  labLinks          LabPatientLink[]
   @@map("patient_profiles")
 }
 
@@ -571,7 +578,11 @@ model Document {
   textCheckedAt DateTime? @map("text_checked_at") @db.Timestamptz(3)
   createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// The laboratory that sent it, or null when the patient added it.
+  labId         String?   @map("lab_id") @db.Uuid
+
   patient PatientProfile   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  lab     Lab?             @relation(fields: [labId], references: [id], onDelete: SetNull)
   content DocumentContent?
   shares  DocumentShare[]
 
@@ -743,4 +754,66 @@ model FamilyLink {
   @@index([memberId, status])
   @@index([patientId, status])
   @@map("family_links")
+}
+
+/// A laboratory. Created by the admin with its first account. Fake data only.
+model Lab {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  cityId    Int      @map("city_id")
+  address   String
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  city      City             @relation(fields: [cityId], references: [id])
+  staff     LabStaff[]
+  services  LabService[]
+  patients  LabPatientLink[]
+  documents Document[]
+
+  @@index([cityId, name])
+  @@map("labs")
+}
+
+model LabStaff {
+  labId     String   @map("lab_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  lab  Lab  @relation(fields: [labId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([labId, userId])
+  @@index([userId])
+  @@map("lab_staff")
+}
+
+/// What a laboratory does. Price in millimes (1 dinar = 1000), delay in days.
+model LabService {
+  id            Int    @id @default(autoincrement())
+  labId         String @map("lab_id") @db.Uuid
+  name          String
+  priceMillimes Int?   @map("price_millimes")
+  delayDays     Int?   @map("delay_days")
+
+  lab Lab @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  @@index([labId])
+  @@map("lab_services")
+}
+
+/// A patient allows a laboratory to send them results. Withdrawn, not deleted.
+model LabPatientLink {
+  labId       String    @map("lab_id") @db.Uuid
+  patientId   String    @map("patient_id") @db.Uuid
+  allowedAt   DateTime  @default(now()) @map("allowed_at") @db.Timestamptz(3)
+  withdrawnAt DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+
+  lab     Lab            @relation(fields: [labId], references: [id], onDelete: Cascade)
+  patient PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@id([labId, patientId])
+  @@index([patientId])
+  @@map("lab_patient_links")
 }

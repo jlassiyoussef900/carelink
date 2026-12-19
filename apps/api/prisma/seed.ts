@@ -300,6 +300,24 @@ function demoEntryId(n: number): string {
 /** Sami's daughter, who has no account. */
 const LINA_PROFILE_ID = '01a27b13-0000-7000-8000-0000000000c2';
 
+/** An invented laboratory. Prices in millimes (1 dinar = 1000). */
+const DEMO_LAB = {
+  name: 'Laboratoire Démo Pasteur',
+  city: 'Tunis',
+  address: '12 rue des Analyses (adresse fictive)',
+  phone: '+216 71 000 300',
+  services: [
+    {
+      name: 'Numération formule sanguine',
+      priceMillimes: 12_000,
+      delayDays: 1,
+    },
+    { name: 'Glycémie à jeun', priceMillimes: 5_000, delayDays: 1 },
+    { name: 'Bilan lipidique', priceMillimes: 25_000, delayDays: 2 },
+    { name: 'Vitamine D', priceMillimes: 45_000, delayDays: 4 },
+  ],
+} as const;
+
 async function seed(tx: Prisma.TransactionClient) {
   const cityIds = new Map<string, number>();
   for (const city of cities) {
@@ -802,8 +820,38 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // A laboratory, deleted and made again with its services; Sami allows it,
+  // and the invented lab result below is the one it sent. Deleting the lab
+  // also deletes its staff link, services and patient links.
+  await tx.lab.deleteMany({
+    where: { name: DEMO_LAB.name, cityId: cityIds.get(DEMO_LAB.city)! },
+  });
+  const labUser = await tx.user.upsert({
+    where: { email: 'labo@carelink.test' },
+    create: {
+      email: 'labo@carelink.test',
+      passwordHash: DEMO_PASSWORD_HASH,
+      firstName: 'Demo',
+      lastName: 'Laboratoire',
+      roles: { create: { role: 'lab' } },
+    },
+    update: { status: 'active' },
+  });
+  const demoLab = await tx.lab.create({
+    data: {
+      name: DEMO_LAB.name,
+      cityId: cityIds.get(DEMO_LAB.city)!,
+      address: DEMO_LAB.address,
+      phone: DEMO_LAB.phone,
+      services: { create: [...DEMO_LAB.services] },
+      staff: { create: { userId: labUser.id } },
+      patients: { create: { patientId: sami } },
+    },
+  });
+
   // Sami's documents, made again on every run: an invented lab result,
   // shared with Dr Amira.
+  // It was sent by the demo laboratory.
   const demoTitles = ['Analyse de sang (fictive)'];
   await tx.document.deleteMany({
     where: { patientId: sami, title: { in: demoTitles } },
@@ -825,6 +873,7 @@ async function seed(tx: Prisma.TransactionClient) {
       mimeType: 'application/pdf',
       sizeBytes: labResult.length,
       content: { create: { data: new Uint8Array(labResult) } },
+      labId: demoLab.id,
       shares: { create: { doctorId: doctorIds.get('amira')!.profileId } },
     },
   });
@@ -860,6 +909,7 @@ async function seed(tx: Prisma.TransactionClient) {
     medicines: medicines.length,
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
+    labs: 1,
     documents: demoTitles.length,
     timeOff: 1,
     notes: 1,
