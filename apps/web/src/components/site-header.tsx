@@ -48,6 +48,11 @@ export function SiteHeader() {
                     Mes traitements
                   </Link>
                 )}
+                {user.roles.includes('patient') && (
+                  <Link href="/patient/documents" className="hover:underline">
+                    Mes documents
+                  </Link>
+                )}
                 {user.roles.includes('pharmacist') && (
                   <Link href="/pharmacy" className="hover:underline">
                     Ma pharmacie

@@ -8,6 +8,7 @@ import { theme } from "@/lib/doctor-theme";
 const doctorLinks = [
   { href: "/doctor/dashboard", label: "Rendez-vous" },
   { href: "/doctor/availability", label: "Mes horaires" },
+  { href: "/doctor/documents", label: "Documents partagés" },
   { href: "/doctor/secretaries", label: "Mes secrétaires" },
   { href: "/doctor/profile", label: "Mon profil" },
 ] as const;

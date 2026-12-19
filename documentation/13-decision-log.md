@@ -77,3 +77,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | The estimate uses today's real consultation lengths once there are two, otherwise the booked length | Real lengths are better, but one consultation alone says too little |
 | 2026-12-18 | Appointment reminders 24 hours and 2 hours before; only the second when it is already that close | Two notices at once would be noise |
 | 2026-12-18 | A freed time is offered to the doctor's patients booked later (14 days, 10 patients at most), not to everyone | Only they can come earlier by moving; telling everyone would be spam |
+| 2026-12-18 | Documents are kept in the database (`bytea`), 5 MB and 50 per patient at most | We have no file storage service, and both of us must see the same files on the shared Neon database |
+| 2026-12-18 | The AI reads a document's text only on the patient's request, and the text stays "à vérifier" until the patient checks it | Brief 6.3: text read by AI is marked as such; the patient decides what is sent to the AI |

@@ -179,3 +179,13 @@ Each person documents their own features here.
 | RM-2 | The reminder of the day before asks the patient to cancel if they can't come, to free the time. |
 | RM-3 | When a confirmed time comes free more than an hour ahead (cancelled, or the appointment moved), the doctor's patients booked later within 14 days (pending or confirmed, at most 10) get one notice each, about their soonest appointment, and can move it. Nobody is told who cancelled. Nothing is sent if the time is already taken again. |
 | RM-4 | On `/notifications`, a patient's notices link to where they can act: their appointments, the waiting room or their treatments. |
+
+## Documents
+
+| ID | Requirement |
+|---|---|
+| DO-1 | A patient keeps their medical documents at `/patient/documents`: a PDF or a photo (JPEG, PNG, WebP; 5 MB at most, checked from the file's first bytes, not its name), with a name, a category (prescription, lab result, imaging, report, vaccination, other) and an optional date that is not in the future. At most 50 documents per patient. |
+| DO-2 | The patient can open, rename, recategorise and delete each document, and filter the list by category. |
+| DO-3 | The patient can share one document with a doctor they have had an appointment with (not cancelled or moved), and withdraw the share; the doctor loses access at once. |
+| DO-4 | A doctor sees the documents shared with them at `/doctor/documents` and can open them. Every opening by a doctor writes an audit row. |
+| DO-5 | On request, the AI reads the text of a document (PDF or photo). It only copies: no summary, no advice, no diagnosis. The text is shown as "Lu par l’IA : à vérifier" until the patient checks or corrects it, and the doctor sees whether it was checked; the file always comes first. |

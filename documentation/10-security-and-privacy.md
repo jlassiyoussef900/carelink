@@ -34,3 +34,10 @@
 
 - A "time came free" notice never says who cancelled or moved; it only gives the doctor and the time.
 - Only patients who already have an appointment with that doctor are told, at most 10 for one time.
+
+## Documents
+
+- A document is seen only by its patient and the doctors they share it with, while the share lasts. Ownership is checked in the service on every route; anyone else gets 404.
+- Every opening by a doctor is written in the audit log.
+- The type comes from the file's first bytes; files are sent with `nosniff` and are never cached.
+- The AI reads a document only when the patient asks, and the page says the file is sent to an AI service. Its text is marked as AI text until the patient checks it. Nothing is logged about the content when the reading fails.

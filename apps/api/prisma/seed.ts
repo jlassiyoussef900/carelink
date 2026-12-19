@@ -12,6 +12,7 @@ import {
   type Prisma,
 } from '../src/generated/prisma/client.js';
 import { toSearchText } from '../src/medicines/search-text.js';
+import { simplePdf } from './demo/pdf.js';
 
 /** argon2id hash of the shared demo password: CareLink123! */
 const DEMO_PASSWORD_HASH =
@@ -641,6 +642,33 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's documents, made again on every run: an invented lab result,
+  // shared with Dr Amira.
+  const demoTitles = ['Analyse de sang (fictive)'];
+  await tx.document.deleteMany({
+    where: { patientId: sami, title: { in: demoTitles } },
+  });
+  const labResult = simplePdf([
+    'CareLink - DOCUMENT FICTIF (donnees inventees)',
+    '',
+    'Laboratoire Demo - Analyse de sang',
+    'Patient : Sami Demo',
+    'Glycemie a jeun : 0,95 g/L (valeurs usuelles 0,70 - 1,10)',
+    'Cholesterol total : 1,80 g/L',
+  ]);
+  await tx.document.create({
+    data: {
+      patientId: sami,
+      title: demoTitles[0],
+      category: 'lab_result',
+      documentDate: addDays(today, -10),
+      mimeType: 'application/pdf',
+      sizeBytes: labResult.length,
+      content: { create: { data: new Uint8Array(labResult) } },
+      shares: { create: { doctorId: doctorIds.get('amira')!.profileId } },
+    },
+  });
+
   return {
     doctors: doctors.length,
     patients: patients.length,
@@ -648,6 +676,7 @@ async function seed(tx: Prisma.TransactionClient) {
     medicines: medicines.length,
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
+    documents: demoTitles.length,
   };
 }
 
