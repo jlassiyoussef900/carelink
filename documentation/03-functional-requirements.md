@@ -233,7 +233,7 @@ Each person documents their own features here.
 | AC-1 | Someone who forgot their password asks for a link with their email. The answer is the same whether the account exists or not. |
 | AC-2 | The link works once, for 30 minutes. Choosing a new password logs the account out everywhere. |
 | AC-3 | No real email is sent: the last messages show on a development page, only on the computer where the API runs, never in production. |
-| AC-4 | Any user adds, changes or removes a photo (JPEG, PNG or WebP, 2 MB at most). A verified doctor's photo is public, in the search and on their page. Any other photo is seen only by its owner. |
+| AC-4 | Any user adds, changes or removes a photo (JPEG, PNG or WebP; the page turns it into a small JPEG). What a phone writes in it, such as the place, is never kept. A verified doctor's photo is public, in the search and on their page. Any other photo is seen only by its owner. |
 | AC-5 | A patient deletes their account with their password. Name, email, phone, photo, date of birth and city are erased; documents, treatments, notifications and what the patient wrote in their record are deleted; coming appointments are cancelled and the clinic is told; every share and family access is closed. |
 | AC-6 | Past appointments and what doctors wrote stay, under "Compte supprimé". |
 | AC-7 | Deleting is refused for a professional account (the administration closes it), while the person manages a child's profile, and on the day they are registered at the clinic. |
