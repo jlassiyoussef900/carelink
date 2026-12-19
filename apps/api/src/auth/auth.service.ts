@@ -73,13 +73,19 @@ export class AuthService {
     return toAuthUser({ ...row, email: row.email });
   }
 
-  /** Reloaded on every request, so a suspension or role change applies at once. */
-  async findActiveUser(id: string): Promise<AuthUser | null> {
+  /**
+   * Reloaded on every request, so a suspension or role change applies at once.
+   * `issuedAt` is the token's `iat`, in seconds: a password reset ends the
+   * sessions opened before it.
+   */
+  async findActiveUser(id: string, issuedAt = 0): Promise<AuthUser | null> {
     const row = await this.prisma.user.findUnique({
       where: { id },
-      select: authUserSelect,
+      select: { ...authUserSelect, sessionsValidFrom: true },
     });
     if (!row?.email || row.status !== 'active') return null;
+    const validFrom = row.sessionsValidFrom?.getTime() ?? 0;
+    if (issuedAt * 1000 < validFrom) return null;
     return toAuthUser({ ...row, email: row.email });
   }
 

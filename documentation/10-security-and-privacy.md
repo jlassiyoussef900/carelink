@@ -11,7 +11,7 @@
 - **Brute force**: login is limited to 5 attempts per minute per IP (`@nestjs/throttler`).
 - **Validation**: every body is validated; unknown fields are refused (400). Nobody can register as admin or secretary.
 - **Authorization**: a global `SessionGuard` identifies the caller but never opens or closes a route by itself. Each protected route checks the role (`@CurrentUser('doctor')`, or `JwtAuthGuard` + `RolesGuard`), and each feature's service checks that the record belongs to the caller.
-- **Known limits (MVP)**: logout clears the cookie, but a copied token stays valid until it expires. No password reset or email verification yet. See "Ideas for later" in CLAUDE.md.
+- **Known limits (MVP)**: logout clears the cookie, but a copied token stays valid until it expires. No email verification yet. See "Ideas for later" in CLAUDE.md.
 
 ## Privacy
 
@@ -56,3 +56,12 @@
 - The audit log names the person who acted, not the patient. A family member opening a record is written like a doctor opening it.
 - Inviting says whether an active patient account has that email. The answer is the same for an unknown email and for another kind of account.
 - **Known limits:** the confirmation of being the legal guardian isn't checked against a document. The guardian keeps access after the child turns 18. One guardian per child.
+
+## Account
+
+- **Forgotten password.** The answer is the same for an unknown email, and one query does the work in both cases, so the time says nothing either. The token is 32 random bytes; the database keeps its SHA-256. It works once, for 30 minutes, at most 5 links an hour, 5 calls a minute per address. In the link it comes after `#`, so it reaches no server log.
+- A new password ends every open session: a token older than `sessions_valid_from` is refused.
+- **Dev outbox.** Its links open accounts, so it stays in the API's memory, never in the shared database, answers only to the same computer, and is closed when `NODE_ENV` is `production`.
+- **Photos.** The type comes from the first bytes, and files are sent with `nosniff`. The page draws the photo again as a small square, which leaves out the place a phone writes in it. The API doesn't check that: a photo sent another way keeps it.
+- **Deleting** asks for the password again. Identity goes, history stays (decision 2026-12-19). What a doctor wrote in free text can still contain the name.
+- **Known limits:** professional accounts are closed by the administration (suspension). A parent whose child's profile already has appointments, treatments or a record can't delete their account, because the profile can't be handed to someone else yet. A booking sent in the same instant as the deletion can leave one request, which the doctor can refuse.

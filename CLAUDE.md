@@ -17,16 +17,17 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. Everything of group 1 that was built is merged: #22, #24 to #28 and #30 on 2026-12-19, and `feature/medical-record` (#23) last. The shared database has all their migrations.
-2. `feature/family` (row 7) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy`, then `npm run db:seed` on the shared database.
-3. Next: `feature/account` (row 10) and `feature/search-filters` (row 11) if time is left. Building stops on the evening of 22 December.
-4. Give your opinion on #29 (Oumayma's ideas for medicines; real names and prices would change the decision of 2026-12-17).
-5. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-6. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+2. `feature/family` (row 7, #31) is merged (2026-12-19). Its migration and the demo data are on the shared database.
+3. `feature/account` (row 10) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy` and `npm run db:seed` again.
+4. Next: `feature/search-filters` (row 11) if time is left. Building stops on the evening of 22 December.
+5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
+6. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages. From the #31 review: inviting by email says whether the account exists (a neutral answer would hide it), titles that still say "Mes traitements" when acting for someone, and one English message in the family guard. Where a page moves the focus with `setTimeout(() => ref.current?.focus())` after an API call, the timer can come before the message is drawn and the focus stays behind: use `flushSync` as in `delete-account.tsx` (`my-family`, `my-documents`, `add-treatment`, `duty-planner`, `hours-editor`, `shared-patients`; not checked one by one).
+7. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. **Review the PR of `feature/family`.** It has a migration: don't run `db:deploy` before the merge (rule 5). Your group 1 rows are all merged and on the shared database. After pulling `main`: `npm install`.
+1. **Review the PR of `feature/account`.** It has a migration: don't run `db:deploy` before the merge (rule 5). After pulling `main`: `npm install`.
 2. Small notes from the reviews, for day 7: #24 (a night pharmacy says "Ouverte jusqu'à minuit" although it stays open until 08:00; the "De garde" badge on `/pharmacy` after adding a duty that starts now) and #27 (after deleting a document, the focus goes to a title without `tabIndex={-1}`).
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
 4. Group 2 if time is left (`feature/labs`, then `feature/multi-doctor-calendar`), else the day 7 fixes. Test `main` in the browser on your own computer.
@@ -223,10 +224,10 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | done |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | done |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | done |
-| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | in review |
+| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | done |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | done |
 | 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | done |
-| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
+| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | in review |
 | 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | todo |
 
 ### Group 2: only if time is left
@@ -274,13 +275,20 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Ideas for later (not MVP)
 
 - Access + refresh tokens with revocation (logout everywhere).
-- Password reset and email verification.
+- Email verification (password reset is done in `feature/account`).
 - French and Arabic UI for the auth pages (the doctor profile pages are already in French).
 - Mobile login that returns the token in the body.
 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (night), Youssef, `feature/account`
+- Decided by Youssef: deleting an account removes the identity and keeps the history; real medicine, pharmacy and doctor data waits until after the project (this also answers #29: not before the 24th).
+- Done: row 10, after #31 (`feature/family`) was merged. Forgotten password (`/forgot-password`, `/reset-password`, messages on `/dev/outbox`), which also logs the account out everywhere; photos for everyone, public for verified doctors; deletion of a patient account; `/account` is in French. Migration `20261219180000_account` (`photos`, `password_resets`, `users.photo_id`, `users.sessions_valid_from`, status `deleted`). `useAuth()` has `refresh()`. Docs 03, 06, 07, 09 to 13.
+- Checked: build, lint, 146 unit and 310 e2e tests (9 new) on a temporary Neon branch (`test-account`, expires 24 December). One full run lost a test process while it started (doc 12); the next one passed. In a headless browser: every path, then axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Oumayma's review. The migration of #31 is on the shared database; **the one of this PR is not.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews this one. **Youssef** starts `feature/search-filters`.
 
 ### 2026-12-19 (evening), Youssef, `feature/family`
 - Done: row 7. Children without an account (a user without email and password, with a patient profile) and adults who open chosen areas (appointments, treatments, record) to a family member who accepts. Table `family_links`, migration `20261219120000_family`. One global guard (`family/acting-for.guard.ts`): with the header `X-Patient-Id` the request runs as that patient, with the patient role only; routes say which access they need with `@ActsFor`. Routes `/family`; a child's notifications reach the guardian; audit rows name who acted. Page `/patient/family` ("Ma famille"), "Pour qui ?" on appointments, waiting room, treatments, record and the booking box. Demo: Lina (8), Sami's daughter; Ines lets Sami help with appointments and treatments. Docs 03, 06 to 13.

@@ -33,14 +33,14 @@ export class JwtAuthGuard implements CanActivate {
     const token = extractToken(req);
     if (!token) throw new UnauthorizedException('Not logged in');
 
-    let sub: string;
+    let payload: { sub: string; iat: number };
     try {
-      ({ sub } = await this.jwt.verifyAsync<{ sub: string }>(token));
+      payload = await this.jwt.verifyAsync(token);
     } catch {
       throw new UnauthorizedException(SESSION_EXPIRED);
     }
 
-    const user = await this.auth.findActiveUser(sub);
+    const user = await this.auth.findActiveUser(payload.sub, payload.iat);
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
     req.user = user;
     return true;

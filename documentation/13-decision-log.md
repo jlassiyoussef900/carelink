@@ -93,3 +93,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | One global guard replaces the user of the request; routes must say they accept it | The rule is in one place, and a route nobody thought about refuses instead of acting on the wrong person |
 | 2026-12-19 | A child's profile with appointments, treatments or a record can't be deleted | Health data is never deleted by accident |
 | 2026-12-19 | Not built: documents for a family member, two parents for one child, handing the profile over at 18 | Time. They are listed in the spec and go to the report as future work |
+| 2026-12-19 | Deleting an account removes the identity and keeps the history, under "Compte supprimé" (Youssef) | A doctor must keep a correct list of past consultations; the patient keeps the right to disappear from it by name |
+| 2026-12-19 | Only patient accounts can be deleted by their owner | Closing a doctor's or secretary's account affects other people, so the administration does it |
+| 2026-12-19 | Password links show on a development page, kept in memory | We have no email service, and the links must not be readable in the database we share |
+| 2026-12-19 | The browser crops the photo to a small square before sending it | Small files in the database, no image library in the API, and the place written by a phone is left out |
+| 2026-12-19 | Real medicines, pharmacies and doctors wait until after the project (Youssef) | No public file with clear terms of reuse was found, and real doctors with invented bookings would mislead people |

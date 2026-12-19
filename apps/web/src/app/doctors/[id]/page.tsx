@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Photo } from "@/components/photo";
 import { api, ApiError } from "@/lib/api";
-import { avatar, card, initials, muted, title } from "@/lib/doctor-theme";
+import { card, muted, title } from "@/lib/doctor-theme";
 import type { Doctor } from "@/lib/types";
 import { FreeSlots } from "./free-slots";
 
@@ -26,9 +27,11 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-3">
       <article className={card}>
-        <div aria-hidden="true" className={`${avatar} size-22 rounded-[28px] text-3xl`}>
-          {initials(doctor.firstName, doctor.lastName)}
-        </div>
+        <Photo
+          person={doctor}
+          path={`/doctors/${doctor.id}/photo`}
+          className="size-22 rounded-[28px] text-3xl"
+        />
         <h1 className={`${title} mt-5 text-3xl leading-tight`}>
           Dr {doctor.firstName} {doctor.lastName}
         </h1>

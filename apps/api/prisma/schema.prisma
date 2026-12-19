@@ -25,6 +25,8 @@ enum Role {
 enum UserStatus {
   active
   suspended
+  /// Deleted by its owner: no name, email or password left.
+  deleted
 
   @@map("user_status")
 }
@@ -123,6 +125,9 @@ model User {
   lastName     String     @map("last_name")
   phone        String?
   status       UserStatus @default(active)
+  /// Set when the password is reset: older sessions are refused.
+  sessionsValidFrom DateTime? @map("sessions_valid_from") @db.Timestamptz(3)
+  photoId      String?    @unique @map("photo_id") @db.Uuid
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -139,8 +144,36 @@ model User {
   medicalEntries MedicalEntry[]
   /// The people this person may act for.
   familyLinks    FamilyLink[]
+  photo          Photo?          @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  passwordResets PasswordReset[]
 
   @@map("users")
+}
+
+/// A profile photo. A new photo gets a new id, so browsers never show the old one.
+model Photo {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  mimeType  String   @map("mime_type")
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User?
+
+  @@map("photos")
+}
+
+/// An open "forgot password" link. Deleted when it is used.
+model PasswordReset {
+  /// SHA-256 of the token in the link. The token itself is never stored.
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("password_resets")
 }
 
 /// One row per role, so one person can be, for example, both doctor and patient.
