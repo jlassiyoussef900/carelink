@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. Everything of group 1 that was built is merged: #22, #24 to #28 and #30 on 2026-12-19, and `feature/medical-record` (#23) last. The shared database has all their migrations.
-2. `feature/family` (row 7, #31) is merged (2026-12-19). Its migration still has to go on the shared database: `npm run db:deploy`, then `npm run db:seed`.
+2. `feature/family` (row 7, #31) is merged (2026-12-19). Its migration and the demo data are on the shared database.
 3. `feature/account` (row 10) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy` and `npm run db:seed` again.
 4. Next: `feature/search-filters` (row 11) if time is left. Building stops on the evening of 22 December.
 5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
@@ -287,8 +287,8 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Decided by Youssef: deleting an account removes the identity and keeps the history; real medicine, pharmacy and doctor data waits until after the project (this also answers #29: not before the 24th).
 - Done: row 10, after #31 (`feature/family`) was merged. Forgotten password (`/forgot-password`, `/reset-password`, messages on `/dev/outbox`), which also logs the account out everywhere; photos for everyone, public for verified doctors; deletion of a patient account; `/account` is in French. Migration `20261219180000_account` (`photos`, `password_resets`, `users.photo_id`, `users.sessions_valid_from`, status `deleted`). `useAuth()` has `refresh()`. Docs 03, 06, 07, 09 to 13.
 - Checked: build, lint, 146 unit and 310 e2e tests (9 new) on a temporary Neon branch (`test-account`, expires 24 December). One full run lost a test process while it started (doc 12); the next one passed. In a headless browser: every path, then axe at 1280, 390 and 320 px.
-- Stopped at: PR open, waiting for Oumayma's review. **The migrations of #31 and of this PR are not on the shared database.** Not tried by hand by Youssef yet.
-- Next: **Youssef** runs `db:deploy` and `db:seed` for #31. **Oumayma** reviews this one. **Youssef** starts `feature/search-filters`.
+- Stopped at: PR open, waiting for Oumayma's review. The migration of #31 is on the shared database; **the one of this PR is not.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews this one. **Youssef** starts `feature/search-filters`.
 
 ### 2026-12-19 (evening), Youssef, `feature/family`
 - Done: row 7. Children without an account (a user without email and password, with a patient profile) and adults who open chosen areas (appointments, treatments, record) to a family member who accepts. Table `family_links`, migration `20261219120000_family`. One global guard (`family/acting-for.guard.ts`): with the header `X-Patient-Id` the request runs as that patient, with the patient role only; routes say which access they need with `@ActsFor`. Routes `/family`; a child's notifications reach the guardian; audit rows name who acted. Page `/patient/family` ("Ma famille"), "Pour qui ?" on appointments, waiting room, treatments, record and the booking box. Demo: Lina (8), Sami's daughter; Ines lets Sami help with appointments and treatments. Docs 03, 06 to 13.
