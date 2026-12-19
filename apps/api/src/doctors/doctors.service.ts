@@ -39,6 +39,18 @@ function flatten<T extends { user: { firstName: string; lastName: string } }>({
   return { ...profile, firstName: user.firstName, lastName: user.lastName };
 }
 
+/**
+ * Prisma reads the profile first, then its account, specialty and city. If the
+ * doctor is deleted in between, these are null, whatever the types say.
+ */
+function isComplete(profile: {
+  user: unknown;
+  specialty: unknown;
+  city: unknown;
+}) {
+  return Boolean(profile.user && profile.specialty && profile.city);
+}
+
 @Injectable()
 export class DoctorsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -49,7 +61,9 @@ export class DoctorsService {
       where: { id, verificationStatus: 'verified', user: { status: 'active' } },
       select: publicFields,
     });
-    if (!profile) throw new NotFoundException('Doctor not found');
+    if (!profile || !isComplete(profile)) {
+      throw new NotFoundException('Doctor not found');
+    }
     return flatten(profile);
   }
 
@@ -72,7 +86,7 @@ export class DoctorsService {
       }),
     ]);
     return {
-      items: profiles.map((profile) => flatten(profile)),
+      items: profiles.filter(isComplete).map((profile) => flatten(profile)),
       total,
       page: query.page,
       pageSize: PAGE_SIZE,

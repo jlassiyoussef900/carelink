@@ -191,7 +191,7 @@ Run from the repo root, after `neon init` has created `.env.local`.
 | `npm run db:deploy` | Apply the migrations that your database is missing. Never deletes data |
 | `npm run db:seed` | Add the fake data. Safe to repeat: it only rebuilds its own demo appointments |
 | `npm run db:migrate` | Create a migration after changing `schema.prisma` |
-| `npm run test:e2e -w api` | Test the rules above. Every test is rolled back |
+| `npm run test:e2e -w api` | Test the rules above, 4 test files at a time. Tests are rolled back, except the few that need two real transactions at once: they delete what they create |
 
 **`db:migrate` can offer to reset the database, which deletes everything in it. We share one database, so answer no** and find out what differs first. To experiment, use a throwaway Neon branch (`neon checkout <name> --create`).
 

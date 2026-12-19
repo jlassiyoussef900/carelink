@@ -13,5 +13,8 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     testTimeout: 30_000, // the database is remote
+    // With every file at once, Neon refuses some transactions ("Unable to start
+    // a transaction in the given time").
+    maxWorkers: 4,
   },
 });
