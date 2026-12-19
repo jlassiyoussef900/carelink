@@ -69,8 +69,22 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | A pharmacy's own stock is kept apart from the national stock of a medicine | The national status is invented reference data; what one pharmacy says is a different fact, and mixing them would hide shortages |
 | 2026-12-18 | A pharmacist enters their own duties; the admin creates pharmacies and pharmacist accounts | In Tunisia duties are assigned to pharmacies, which know them; anyone signing up as a pharmacist could change stock |
 | 2026-12-18 | Nights past midnight are two ranges of hours; a duty is one span of at most 24 hours | Same model as the doctors' weekly availability; duties are dates, not a weekly pattern |
-
 | 2026-12-18 | A treatment's dose is the patient's text from the prescription; CareLink never computes or suggests one | The master brief: the system must not prescribe or change dosage |
 | 2026-12-18 | Treatment reminders run on a one-minute timer started in `main.ts`, not on a scheduling package | No new dependency, and tests call `sendDue()` directly instead of waiting |
 | 2026-12-18 | A "running out" warning only when the treatment goes on longer than the medicine left | A treatment that ends first needs no refill |
-
+| 2026-12-18 | The waiting-room order is the arrival order (`checked_in_at`), the same as the clinic's waiting list | One order everywhere; the estimate says the doctor may take patients in another order |
+| 2026-12-18 | The estimate uses today's real consultation lengths once there are two, otherwise the booked length | Real lengths are better, but one consultation alone says too little |
+| 2026-12-18 | Appointment reminders 24 hours and 2 hours before; only the second when it is already that close | Two notices at once would be noise |
+| 2026-12-18 | A freed time is offered to the doctor's patients booked later (14 days, 10 patients at most), not to everyone | Only they can come earlier by moving; telling everyone would be spam |
+| 2026-12-18 | Documents are kept in the database (`bytea`), 5 MB and 50 per patient at most | We have no file storage service, and both of us must see the same files on the shared Neon database |
+| 2026-12-18 | The AI reads a document's text only on the patient's request, and the text stays "à vérifier" until the patient checks it | Brief 6.3: text read by AI is marked as such; the patient decides what is sent to the AI |
+| 2026-12-18 | Days off are periods of days (first and last day), and the free slots leave them out; appointments already booked stay | A doctor knows best which patients to move; cancelling them all at once would hurt patients. The doctor is told how many there are |
+| 2026-12-18 | A consultation note is private to its doctor and kept apart from the medical record (#23) | The record is the patient's; a doctor's working notes are not shared without a decision on it. A summary for the patient belongs to #23 |
+| 2026-12-18 | The doctor's patient list shows only the name, the number of consultations, the last one and the next appointment | Brief 5.2: "minimum necessary information" |
+| 2026-12-18 | A doctor sees a medical record only after the patient shares it, and the patient can withdraw it (Youssef) | The brief: a doctor role doesn't authorize every record; access needs consent and can be revoked |
+| 2026-12-18 | Consultation summaries are part of the medical record; the doctor's private notes stay in row 6 (Youssef) | The patient should read what the doctor concluded; private notes are the doctor's own |
+| 2026-12-18 | One `medical_entries` table with a `kind`, not one table per kind | One query for the timeline, one set of rules for corrections and access |
+| 2026-12-18 | Corrections add a row and mark the old one `replaced`; removals mark `entered_in_error`; only the author changes an entry | Brief 8.2 rule 7: corrections are traceable, history isn't overwritten |
+| 2026-12-18 | The doctor's records are one page (`/doctor/patients`), not `/doctor/patients/[patientId]` | The doctor menu reads the path outside `<Suspense>`, which breaks the build on a dynamic route (as in #14) |
+| 2026-12-18 | The medical record migration was tested on a temporary Neon branch (`test-medical-record`, expires 25 December) | The shared database gets a migration only after its PR is merged |
+| 2026-12-19 | The page of records shared with a doctor is called "Dossiers partagés", not "Mes patients" | `/doctor/follow-ups` already has a "Mes patients" list with other people in it: every patient, not only those who share |

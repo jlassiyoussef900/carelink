@@ -297,6 +297,13 @@ function Row({
             Déplacé au {when(movedTo.startsAt)}.
           </p>
         )}
+        {(status === "checked_in" || status === "in_progress") && (
+          <p className="mt-1">
+            <Link href="/patient/waiting-room" className={link}>
+              Voir ma place dans la salle d’attente
+            </Link>
+          </p>
+        )}
       </div>
       <span
         className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status] ?? "bg-[#EAF0EF] text-[#2F4744]"}`}

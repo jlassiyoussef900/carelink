@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AppointmentStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveSchedule, SlotsQuery } from './availability.schemas.js';
+import { withoutDaysOff } from './days-off.js';
 import { freeSlots, type Slot } from './free-slots.js';
 import { startOfTunisDay, tunisDate } from './tunis-time.js';
 
@@ -80,6 +81,15 @@ export class AvailabilityService {
       },
       select: {
         availabilities: true,
+        timeOff: {
+          where: {
+            endsOn: { gte: new Date(from) },
+            startsOn: {
+              lt: new Date(Date.parse(from) + query.days * 86_400_000),
+            },
+          },
+          select: { startsOn: true, endsOn: true },
+        },
         appointments: {
           where: {
             status: { in: [...TAKEN_STATUSES] },
@@ -91,13 +101,17 @@ export class AvailabilityService {
       },
     });
     if (!doctor) throw new NotFoundException('Doctor not found');
-    return freeSlots({
-      periods: doctor.availabilities,
-      booked: doctor.appointments,
-      from,
-      days: query.days,
-      now,
-    });
+    // No free time on the doctor's days off.
+    return withoutDaysOff(
+      freeSlots({
+        periods: doctor.availabilities,
+        booked: doctor.appointments,
+        from,
+        days: query.days,
+        now,
+      }),
+      doctor.timeOff,
+    );
   }
 
   private async ownDoctorId(userId: string): Promise<string> {

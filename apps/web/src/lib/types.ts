@@ -324,3 +324,215 @@ export type OwnPharmacy = Pick<
   Pharmacy,
   'id' | 'name' | 'address' | 'phone' | 'city'
 >;
+
+/** The patient's place in one doctor's waiting room today. */
+export type WaitingRoomPlace = {
+  appointmentId: string;
+  startsAt: string;
+  checkedInAt: string | null;
+  doctor: { id: string; firstName: string; lastName: string };
+} & (
+  | { yourTurn: true }
+  | {
+      yourTurn: false;
+      position: number;
+      ahead: number;
+      waitingTotal: number;
+      consultationRunning: boolean;
+      /** An estimate, always shown as one. */
+      estimate: {
+        minutes: number;
+        perConsultation: number;
+        basis: 'today' | 'appointments';
+      };
+    }
+);
+
+export type WaitingRooms = { items: WaitingRoomPlace[] };
+
+export type DocumentCategory =
+  | 'prescription'
+  | 'lab_result'
+  | 'imaging'
+  | 'report'
+  | 'vaccination'
+  | 'other';
+
+/** A patient's document. `aiText` is read by AI: shown as such until checked. */
+export type PatientDocument = {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  documentDate: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  aiText: string | null;
+  aiReadAt: string | null;
+  textCheckedAt: string | null;
+  createdAt: string;
+  shares: { sharedAt: string; doctor: { id: string; firstName: string; lastName: string } }[];
+};
+
+export type MyDocuments = {
+  documents: PatientDocument[];
+  /** The doctors the patient can share with. */
+  doctors: { id: string; firstName: string; lastName: string }[];
+};
+
+/** A document shared with the doctor. */
+export type SharedDocument = Omit<PatientDocument, 'shares'> & {
+  sharedAt: string;
+  patient: { firstName: string; lastName: string };
+};
+
+/** A day of the doctor's week calendar. */
+export type CalendarDay = {
+  date: string;
+  weekday: number;
+  dayOff: { id: string; reason: string | null } | null;
+  hours: { start: string; end: string }[];
+  appointments: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+    hasNote: boolean;
+    canWriteNote: boolean;
+  }[];
+};
+
+export type CalendarWeek = {
+  weekStart: string;
+  previousWeek: string;
+  nextWeek: string;
+  days: CalendarDay[];
+};
+
+/** A period the doctor doesn't work, first and last day included. */
+export type TimeOff = {
+  id: string;
+  startsOn: string;
+  endsOn: string;
+  reason: string | null;
+};
+
+/** The doctor's private note on one appointment. */
+export type ConsultationNote = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string | null;
+  followUpDoneAt: string | null;
+};
+
+export type NoteView = {
+  appointment: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+  };
+  note: ConsultationNote | null;
+};
+
+export type FollowUp = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string;
+  consultationOn: string;
+  patient: { firstName: string; lastName: string };
+};
+
+export type DoctorPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  consultations: number;
+  lastConsultation: string | null;
+  nextAppointment: string | null;
+};
+
+export type EntryKind = "condition" | "allergy" | "vaccination" | "consultation";
+export type AllergySeverity = "mild" | "moderate" | "severe";
+
+/** One line of a medical record. Dates are YYYY-MM-DD. */
+export type MedicalEntry = {
+  id: string;
+  kind: EntryKind;
+  title: string;
+  details: string | null;
+  occurredOn: string;
+  endedOn: string | null;
+  reaction: string | null;
+  severity: AllergySeverity | null;
+  dose: string | null;
+  appointmentId: string | null;
+  followUpOn: string | null;
+  /** Who wrote it: the patient, or a doctor. */
+  source: "patient" | "doctor";
+  author: { firstName: string; lastName: string } | null;
+  /** It replaced an earlier version. */
+  corrected: boolean;
+  createdAt: string;
+  /** The logged-in user wrote it, so they can correct or remove it. */
+  canChange: boolean;
+};
+
+/** What `POST .../record` takes. */
+export type EntryBody =
+  | {
+      kind: "condition";
+      title: string;
+      occurredOn: string;
+      endedOn?: string;
+      details?: string;
+    }
+  | {
+      kind: "allergy";
+      title: string;
+      occurredOn: string;
+      reaction?: string;
+      severity?: AllergySeverity;
+      details?: string;
+    }
+  | {
+      kind: "vaccination";
+      title: string;
+      occurredOn: string;
+      dose?: string;
+      details?: string;
+    }
+  | {
+      kind: "consultation";
+      appointmentId: string;
+      title: string;
+      details: string;
+      followUpOn?: string;
+    };
+
+export type RecordShares = {
+  doctors: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    specialty: Specialty;
+    /** Null when the record isn't shared with this doctor. */
+    sharedAt: string | null;
+  }[];
+};
+
+export type SharedPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+  sharedAt: string;
+};
+
+export type DoctorPatientRecord = {
+  patient: Omit<SharedPatient, "sharedAt">;
+  entries: MedicalEntry[];
+  /** Completed appointments of this doctor that have no summary yet. */
+  toSummarize: { id: string; startsAt: string }[];
+};

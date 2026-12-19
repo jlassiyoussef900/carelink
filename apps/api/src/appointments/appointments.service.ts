@@ -338,6 +338,7 @@ export class AppointmentsService {
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
+      from: row.status,
       actor,
       ...(move && { move }),
       doctorUserId: row.doctor.user.id,
@@ -520,6 +521,9 @@ export class AppointmentsService {
         data: {
           status,
           ...(status === 'checked_in' && { checkedInAt: new Date() }),
+          // Both times feed the waiting-room estimate.
+          ...(status === 'in_progress' && { startedAt: new Date() }),
+          ...(status === 'completed' && { completedAt: new Date() }),
           // A move request that ends without being accepted lets go of the
           // old appointment, which can then be moved again (the link is unique).
           ...(moveRequest &&

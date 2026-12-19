@@ -160,3 +160,52 @@ Each person documents their own features here.
 | PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
 | PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
 | PS-5 | The AI never gives advice, a dose or a diagnosis. |
+
+## Waiting room
+
+| ID | Requirement |
+|---|---|
+| WR-1 | A checked-in patient sees, at `/patient/waiting-room`, their place in the doctor's waiting room today: position, how many patients are ahead, how many wait in all, and whether a consultation is running. The order is the waiting list of the doctor and the secretary: first arrived first. |
+| WR-2 | The page shows an estimated wait, always called an estimate, with how it was calculated: the average length of today's consultations once there are two, otherwise the booked length of the appointments (20 minutes if nothing is known). What is left of the running consultation counts (at least 5 minutes), then one consultation per patient ahead, rounded up to 5 minutes. |
+| WR-3 | The first patient waiting gets one notice "Vous êtes le prochain patient du Dr …" (once per appointment), and a patient gets "C’est votre tour" when the doctor starts the consultation. |
+| WR-4 | Other patients are counted, never named. The page reloads every 30 seconds, and a change of place is read out by screen readers. |
+| WR-5 | The lifecycle records when a consultation starts and ends (`started_at`, `completed_at`); the database refuses an end before the start. |
+
+## Reminders and freed times
+
+| ID | Requirement |
+|---|---|
+| RM-1 | A patient gets a reminder of each confirmed appointment the day before (within 24 hours) and one on the day (within 2 hours), each once. An appointment confirmed less than 2 hours ahead gets only the one of the day. |
+| RM-2 | The reminder of the day before asks the patient to cancel if they can't come, to free the time. |
+| RM-3 | When a confirmed time comes free more than an hour ahead (cancelled, or the appointment moved), the doctor's patients booked later within 14 days (pending or confirmed, at most 10) get one notice each, about their soonest appointment, and can move it. Nobody is told who cancelled. Nothing is sent if the time is already taken again. |
+| RM-4 | On `/notifications`, a patient's notices link to where they can act: their appointments, the waiting room or their treatments. |
+
+## Documents
+
+| ID | Requirement |
+|---|---|
+| DO-1 | A patient keeps their medical documents at `/patient/documents`: a PDF or a photo (JPEG, PNG, WebP; 5 MB at most, checked from the file's first bytes, not its name), with a name, a category (prescription, lab result, imaging, report, vaccination, other) and an optional date that is not in the future. At most 50 documents per patient. |
+| DO-2 | The patient can open, rename, recategorise and delete each document, and filter the list by category. |
+| DO-3 | The patient can share one document with a doctor they have had an appointment with (not cancelled or moved), and withdraw the share; the doctor loses access at once. |
+| DO-4 | A doctor sees the documents shared with them at `/doctor/documents` and can open them. Every opening by a doctor writes an audit row. |
+| DO-5 | On request, the AI reads the text of a document (PDF or photo). It only copies: no summary, no advice, no diagnosis. The text is shown as "Lu par l’IA : à vérifier" until the patient checks or corrects it, and the doctor sees whether it was checked; the file always comes first. |
+
+## Doctor calendar
+
+| ID | Requirement |
+|---|---|
+| CA-1 | A doctor sees their week at `/doctor/calendar`, from Monday: each day's hours, days off, and appointments (time, patient's name, status). Cancelled and moved appointments don't show. Previous, this and next week. |
+| CA-2 | A doctor adds a period off (first and last day, an optional reason of 120 characters at most), from today on and for one year at most. Two periods off can't overlap. Patients can no longer book a free time on those days; appointments already there stay, and the doctor is told how many so they can move them. |
+| CA-3 | Once the patient has arrived (checked in, in consultation, completed or absent), the doctor can write a private note on the appointment (4000 characters at most), with an optional follow-up day that is not before the consultation, and mark the follow-up done. Only that doctor reads the note: not the patient, not the secretaries, not another doctor. It is not part of the patient's record. |
+| CA-4 | `/doctor/follow-ups` lists the follow-ups not done yet, soonest first (late ones marked), and the doctor's patients with the minimum information: name, number of consultations, the last one and the next appointment. |
+
+## Medical record
+
+| # | Requirement |
+|---|---|
+| MR-1 | A patient keeps their conditions, allergies and vaccinations, with dates, on one timeline, newest first, and can show one kind at a time. |
+| MR-2 | Each entry shows who wrote it: the patient, or the doctor by name. |
+| MR-3 | Nothing is overwritten. A correction replaces an entry and keeps the old version; a removal hides it but keeps it. Only the author corrects or removes an entry. |
+| MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult (a request still waiting for an answer is enough, so the doctor can prepare), and can withdraw at any time. Secretaries and admins never see records. |
+| MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, and a follow-up date that is not before the consultation). The patient reads it in their record. |
+| MR-6 | Every read of a record by a doctor, every change and every share or withdrawal is written to the audit log, in the same transaction. |

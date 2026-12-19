@@ -283,3 +283,94 @@ Reminders aren't a route: while the API runs, it checks every minute (`Treatment
 | `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
 
 `scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.
+
+## Waiting room
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /patients/me/waiting-room` | Patient | `{ items }`: one item per appointment of today that is `checked_in` or `in_progress` |
+
+An item is `{ appointmentId, startsAt, checkedInAt, doctor: { id, firstName, lastName }, yourTurn }`. With `yourTurn: false` it also has `position` (1 = next), `ahead`, `waitingTotal`, `consultationRunning` and `estimate: { minutes, perConsultation, basis }`, where `basis` is `today` (average of today's consultations) or `appointments` (booked length). Other patients are never named. 401 without login, 403 for any other role.
+
+## Reminders
+
+No new route: the reminders and "a time came free" notices are notifications (`GET /notifications`), with types `appointment_reminder` and `slot_freed`. `AppointmentReminders.sendDue()` runs every minute from `main.ts`, never in tests. The appointment event now also carries `from`, the status before the change.
+
+## Documents
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /documents` | Patient | `{ documents, doctors }`: their documents, newest first, each with its open `shares`; `doctors` they can share with |
+| `POST /documents` | Patient | Multipart: `file` (PDF, JPEG, PNG or WebP, 5 MB), `title`, `category`, `documentDate` (optional). 201 with the document |
+| `GET /documents/:id/file` | Patient (owner) | The file, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` |
+| `PATCH /documents/:id` | Patient (owner) | `{ title?, category?, documentDate?, checkedText? }`; `checkedText` marks the AI text as checked |
+| `DELETE /documents/:id` | Patient (owner) | 204 |
+| `POST /documents/:id/read-text` | Patient (owner) | The AI reads the text; the document with `aiText`, `aiReadAt` and `textCheckedAt: null`. 5 a minute; 503 when the AI is not available |
+| `PUT /documents/:id/shares/:doctorId` | Patient (owner) | Shares it; 403 for a doctor they have not seen |
+| `DELETE /documents/:id/shares/:doctorId` | Patient (owner) | Withdraws it |
+| `GET /doctors/me/documents` | Doctor | The documents shared with them now, with the patient's name |
+| `GET /doctors/me/documents/:id/file` | Doctor | The file, if shared now; writes `document.opened` in the audit log |
+
+Someone else's document, or one not shared, is always 404. A file that is not a PDF or a photo is 400, a file over 5 MB 413.
+
+## Doctor calendar
+
+All for the doctor only (401 without login, 403 for other roles), on their own data.
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /doctors/me/calendar?week=YYYY-MM-DD` | Doctor | `{ weekStart, previousWeek, nextWeek, days }`: the Monday-to-Sunday week that holds `week` (today when absent). Each day: `date`, `weekday`, `dayOff` (`{ id, reason }` or null), `hours`, `appointments` (`id`, `startsAt`, `endsAt`, `status`, `patient` name, `hasNote`, `canWriteNote`) |
+| `GET /doctors/me/time-off` | Doctor | Periods off from today on |
+| `POST /doctors/me/time-off` | Doctor | `{ startsOn, endsOn, reason? }`. 201 with the period and `appointmentsDuring` (pending or confirmed appointments in it). 400 in the past or over a year, 409 when it overlaps another one |
+| `DELETE /doctors/me/time-off/:id` | Doctor | 204; 404 for another doctor's |
+| `GET /doctors/me/notes/:appointmentId` | Doctor | `{ appointment, note }` (`note` is null before the first save) |
+| `PUT /doctors/me/notes/:appointmentId` | Doctor | `{ text, followUpOn?, followUpDone? }`. 409 before the patient has arrived, 400 for a follow-up before the consultation |
+| `GET /doctors/me/follow-ups` | Doctor | Follow-ups not done yet, soonest first, with the note and the patient's name |
+| `GET /doctors/me/patient-list` | Doctor | Their patients: `id`, name, `consultations`, `lastConsultation`, `nextAppointment`. Nothing else |
+
+Another doctor's appointment is always 404. The free slots (`GET /doctors/:id/slots`) leave out the days off.
+
+## Medical record
+
+Messages are in French. Dates are `YYYY-MM-DD`.
+
+**Patient** (`patient` role and a patient profile, else 403):
+
+| Method and path | Answer |
+|---|---|
+| `GET /patients/me/record?kind=allergy` | `{ entries }`: current entries, newest first. `kind` is optional |
+| `POST /patients/me/record` | 201, the new entry. Not `consultation` (403) |
+| `POST /patients/me/record/:entryId/correction` | 201, the new entry. The old one is kept as `replaced` |
+| `DELETE /patients/me/record/:entryId` | 204. Marks it `entered_in_error`; nothing is deleted |
+| `GET /patients/me/record/shares` | `{ doctors }`: the doctors the patient consults (an appointment not cancelled), each with `sharedAt` or null |
+| `POST /patients/me/record/shares` | Body `{ doctorId }`. 201. 403 if the patient doesn't consult this doctor, 409 if already shared |
+| `DELETE /patients/me/record/shares/:doctorId` | 204. 404 if not shared |
+
+**Doctor** (`doctor` role and a doctor profile, else 403). Without an open share, the patient answers 404:
+
+| Method and path | Answer |
+|---|---|
+| `GET /doctors/me/patients` | The patients who share their record with this doctor: `[{ id, firstName, lastName, dateOfBirth, sharedAt }]` |
+| `GET /doctors/me/patients/:patientId/record?kind=` | `{ patient, entries, toSummarize }`. `toSummarize`: this doctor's completed appointments with the patient that have no summary. Writes a `medical_record.read` audit row |
+| `POST /doctors/me/patients/:patientId/record` | 201, the new entry (all four kinds) |
+| `POST .../record/:entryId/correction`, `DELETE .../record/:entryId` | As for the patient |
+
+**Body** (one of, unknown fields refused):
+- `{ kind: "condition", title, occurredOn, endedOn?, details? }`
+- `{ kind: "allergy", title, occurredOn, reaction?, severity?: "mild" | "moderate" | "severe", details? }`
+- `{ kind: "vaccination", title, occurredOn, dose?, details? }`
+- `{ kind: "consultation", appointmentId, title, details, followUpOn? }`: its date is the appointment's day.
+
+Event dates can't be in the future; `endedOn` can't be before `occurredOn`, nor `followUpOn` before the appointment's day. A correction keeps the kind (and, for a summary, the appointment): else 400.
+
+**Entry:** `{ id, kind, title, details, occurredOn, endedOn, reaction, severity, dose, appointmentId, followUpOn, source, author: { firstName, lastName } | null, corrected, createdAt, canChange }`. `canChange`: the person asking wrote it.
+
+| Error | When |
+|---|---|
+| 400 | Invalid body, id or `kind`; a correction of another kind or appointment |
+| 401 | Not logged in |
+| 403 | Wrong role or no profile; correcting or removing what someone else wrote; a patient writing a summary; sharing with a doctor they don't consult |
+| 404 | Unknown entry (or already replaced or removed); a patient without an open share, for a doctor |
+| 409 | Already shared; a summary for an appointment that isn't completed, isn't with this doctor and patient, or already has one |
+
+**Audit actions:** `medical_record.read`, `medical_entry.created`, `medical_entry.corrected`, `medical_entry.entered_in_error`, `record_share.granted`, `record_share.revoked`. Each is written in the same transaction as what it records.

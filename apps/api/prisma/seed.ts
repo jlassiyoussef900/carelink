@@ -12,6 +12,7 @@ import {
   type Prisma,
 } from '../src/generated/prisma/client.js';
 import { toSearchText } from '../src/medicines/search-text.js';
+import { simplePdf } from './demo/pdf.js';
 
 /** argon2id hash of the shared demo password: CareLink123! */
 const DEMO_PASSWORD_HASH =
@@ -269,6 +270,10 @@ const pharmacies: {
     stock: [['Metfodemo', '850 mg', 'comprimé', 'low']],
   },
 ];
+/** Same idea for the medical entries. */
+function demoEntryId(n: number): string {
+  return `00000000-0000-7000-8001-${String(n).padStart(12, '0')}`;
+}
 
 async function seed(tx: Prisma.TransactionClient) {
   const cityIds = new Map<string, number>();
@@ -525,6 +530,57 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's record: two entries of his own, one by Dr Amira, shared with her.
+  const samiIds = patientIds.get('sami')!;
+  const amiraIds = doctorIds.get('amira')!;
+  const entries: Omit<Prisma.MedicalEntryUncheckedCreateInput, 'patientId'>[] =
+    [
+      {
+        kind: 'condition',
+        title: 'Asthme',
+        details: 'Inhalateur en cas de crise.',
+        occurredOn: new Date('2012-09-01'),
+        source: 'patient',
+        authorId: samiIds.userId,
+      },
+      {
+        kind: 'vaccination',
+        title: 'Grippe saisonnière',
+        dose: '1 dose',
+        occurredOn: new Date('2026-10-15'),
+        source: 'patient',
+        authorId: samiIds.userId,
+      },
+      {
+        kind: 'allergy',
+        title: 'Pénicilline',
+        reaction: 'Urticaire',
+        severity: 'moderate',
+        occurredOn: new Date('2019-04-20'),
+        source: 'doctor',
+        authorId: amiraIds.userId,
+      },
+    ];
+  // Corrections made in the browser point to these; they let go (SET NULL).
+  await tx.medicalEntry.deleteMany({
+    where: { id: { in: entries.map((_, i) => demoEntryId(i + 1)) } },
+  });
+  for (const [index, entry] of entries.entries()) {
+    await tx.medicalEntry.create({
+      data: { ...entry, id: demoEntryId(index + 1), patientId: samiIds.profileId },
+    });
+  }
+  const openShare = {
+    patientId: samiIds.profileId,
+    doctorId: amiraIds.profileId,
+    revokedAt: null,
+  };
+  if (!(await tx.recordShare.findFirst({ where: openShare }))) {
+    await tx.recordShare.create({
+      data: { patientId: samiIds.profileId, doctorId: amiraIds.profileId },
+    });
+  }
+
   for (const [name, molecule, dosage, form, stock] of medicines) {
     const stockNow = { stock, stockUpdatedAt: new Date() };
     await tx.medicine.upsert({
@@ -641,6 +697,57 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's documents, made again on every run: an invented lab result,
+  // shared with Dr Amira.
+  const demoTitles = ['Analyse de sang (fictive)'];
+  await tx.document.deleteMany({
+    where: { patientId: sami, title: { in: demoTitles } },
+  });
+  const labResult = simplePdf([
+    'CareLink - DOCUMENT FICTIF (donnees inventees)',
+    '',
+    'Laboratoire Demo - Analyse de sang',
+    'Patient : Sami Demo',
+    'Glycemie a jeun : 0,95 g/L (valeurs usuelles 0,70 - 1,10)',
+    'Cholesterol total : 1,80 g/L',
+  ]);
+  await tx.document.create({
+    data: {
+      patientId: sami,
+      title: demoTitles[0],
+      category: 'lab_result',
+      documentDate: addDays(today, -10),
+      mimeType: 'application/pdf',
+      sizeBytes: labResult.length,
+      content: { create: { data: new Uint8Array(labResult) } },
+      shares: { create: { doctorId: doctorIds.get('amira')!.profileId } },
+    },
+  });
+
+  // Dr Amira's calendar: a congress in three weeks, and her private note on
+  // Walid's last consultation, with a follow-up next week. Invented.
+  const amira = doctorIds.get('amira')!.profileId;
+  const congress = { startsOn: addDays(today, 21), endsOn: addDays(today, 23) };
+  await tx.doctorTimeOff.deleteMany({
+    where: {
+      doctorId: amira,
+      startsOn: { lte: congress.endsOn },
+      endsOn: { gte: congress.startsOn },
+    },
+  });
+  await tx.doctorTimeOff.create({
+    data: { doctorId: amira, ...congress, reason: 'Congrès de cardiologie' },
+  });
+  // The note goes with its appointment, which is made again above.
+  await tx.consultationNote.create({
+    data: {
+      appointmentId: demoAppointmentId(5),
+      doctorId: amira,
+      text: 'Patient venu pour un contrôle (note fictive). Revoir dans une semaine.',
+      followUpOn: addDays(today, 7),
+    },
+  });
+
   return {
     doctors: doctors.length,
     patients: patients.length,
@@ -648,6 +755,10 @@ async function seed(tx: Prisma.TransactionClient) {
     medicines: medicines.length,
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
+    documents: demoTitles.length,
+    timeOff: 1,
+    notes: 1,
+    medicalEntries: entries.length,
   };
 }
 
