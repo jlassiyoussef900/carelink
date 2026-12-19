@@ -1,4 +1,4 @@
-export type Role = 'patient' | 'doctor' | 'secretary' | 'admin' | 'pharmacist';
+export type Role = 'patient' | 'doctor' | 'secretary' | 'admin' | 'pharmacist' | 'lab';
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -381,6 +381,8 @@ export type PatientDocument = {
   aiReadAt: string | null;
   textCheckedAt: string | null;
   createdAt: string;
+  /** The laboratory that sent it, or null when the patient added it. */
+  lab: { id: string; name: string } | null;
   shares: { sharedAt: string; doctor: { id: string; firstName: string; lastName: string } }[];
 };
 
@@ -578,4 +580,58 @@ export type Family = {
   invitations: FamilyLink[];
   /** Those who can act for me, also the ones who haven't answered. */
   caregivers: FamilyLink[];
+};
+
+/** A service of a laboratory. Price in dinars, delay in days. */
+export type LabServiceItem = {
+  id: number;
+  name: string;
+  price: number | null;
+  delayDays: number | null;
+};
+
+/** A laboratory, as anyone sees it. */
+export type Lab = {
+  id: string;
+  name: string;
+  address: string;
+  phone: string | null;
+  city: { id: number; name: string; governorate: string };
+  services: LabServiceItem[];
+};
+
+export type LabSearchResult = {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: Lab[];
+};
+
+/** A lab the account works in. */
+export type OwnLab = { id: string; name: string; city: { name: string } };
+
+/** What the staff of a lab sees: only the patients who allow it now. */
+export type ManagedLab = Lab & {
+  patients: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string | null;
+    allowedAt: string;
+  }[];
+  sent: {
+    id: string;
+    title: string;
+    documentDate: string | null;
+    createdAt: string;
+    patient: { id: string; firstName: string; lastName: string };
+  }[];
+};
+
+/** A lab the patient allows to send them results. */
+export type AllowedLab = {
+  id: string;
+  name: string;
+  city: { name: string };
+  allowedAt: string;
 };

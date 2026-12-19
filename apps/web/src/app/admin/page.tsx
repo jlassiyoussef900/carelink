@@ -23,6 +23,11 @@ export default function AdminPage() {
               Pharmacies et comptes pharmaciens
             </Link>
           </p>
+          <p className="mt-2">
+            <Link href="/admin/labs" className={link}>
+              Laboratoires et leurs comptes
+            </Link>
+          </p>
           <div className="mt-8 grid gap-6">
             <DoctorVerification />
             <UserManagement />
