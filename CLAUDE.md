@@ -18,7 +18,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Youssef (`jlassiyoussef900`):**
 1. **Group 1 is complete and merged** (#32, #33 and #34 on 2026-12-19). The shared database has every migration up to `20261219220000_search_filters`, and the demo data.
 2. Try the account, the search filters and the French pages by hand.
-3. The report and the demo, with Oumayma. Docs 01 (vision), 02 (competitors) and 04 (non-functional requirements) are still empty, and 05 (use cases) is for both.
+3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
 5. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10), then `feature/mobile` or group 2.
 
@@ -38,7 +38,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 7. From the #7 review: the lifecycle messages are in English, the booking ones in French. **French everywhere is decided (2026-12-19)**: change them in `appointments.service.ts` and `transitions.ts`, and the two texts that `components/move-appointment.tsx` looks for ("Another appointment", "just changed").
 
 *Day 8–9*
-8. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
+8. The report: the outline is in `documentation/report.md` (2026-12-19). Proposed for you: sections 7, 8, 9 and 11, and your features in 5; 6 and 13 to 15 are for both. Say in the review if you want another split, the dates or the demo changed.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -200,7 +200,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
-| 9 | `docs/report` (final report + demo) | Both | todo |
+| 9 | `docs/report` (final report + demo) | Both | in progress |
 
 ## Final product plan (18 to 24 December)
 
@@ -280,6 +280,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (late night), Youssef, `docs/report`
+- Done: the outline of the final report, with a proposed writer, the points and the sources of each section, a 10-minute demo scenario and a list to check before handing it in.
+- Found while preparing the demo: the two demo requests for 10:00 can only be confirmed before 10:00 that day; the outline says what to do later in the day.
+- Stopped at: PR open, built on `fix/photo-location`. The demo steps were read in the code and the demo data, not rehearsed.
+- Next: **both** agree on the split, then write. Ask the professor for the format, the length and the language.
 
 ### 2026-12-19 (late night), Youssef, `fix/photo-location`
 - Done: #32, #33 and #34 were reviewed and merged by Oumayma; their migrations and the demo data are on the shared database. From the #32 review: the API keeps no metadata of a profile photo (`account/clean-jpeg.ts`) and accepts only a JPEG, which is what the page sends. NEXT TASKS rewritten.
