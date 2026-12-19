@@ -425,7 +425,7 @@ A new patient route that should work for family members needs `@ActsFor('appoint
 | `POST /auth/forgot-password` | Anyone | `{ email }` | Always 204 for a valid email. 429 after 5 calls a minute |
 | `POST /auth/reset-password` | Anyone | `{ token, password }` (8 to 72 characters) | 204. 400 for a link that is used, unknown or too old. 429 after 5 calls a minute |
 | `GET /dev/outbox` | The same computer, not in production | none | The last 20 messages: `[{ to, subject, text, link, sentAt }]`. Otherwise 404 |
-| `POST /account/photo` | Logged in | a form with `file` | 201, `{ photoId }`. 400 for another type, 413 above 2 MB |
+| `POST /account/photo` | Logged in | a form with `file`, a JPEG | 201, `{ photoId }`. Saved without its metadata. 400 for another type or an incomplete file, 413 above 2 MB |
 | `GET /account/photo` | Logged in | none | The photo, or 404 |
 | `DELETE /account/photo` | Logged in | none | 204 |
 | `GET /doctors/:id/photo` | Anyone | none | The photo of a verified, active doctor, or 404 |

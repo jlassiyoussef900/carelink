@@ -10,6 +10,15 @@ import { useRolledBack } from './rolled-back.js';
 
 const password = 'e2e-password-123';
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+/** The smallest file with the parts of a JPEG, with or without a place in it. */
+const jpeg = (place = '') =>
+  Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    place
+      ? Buffer.from([0xff, 0xe1, 0, place.length + 2, ...Buffer.from(place)])
+      : Buffer.alloc(0),
+    Buffer.from([0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9]),
+  ]);
 const hour = 60 * 60 * 1000;
 
 describe.skipIf(!process.env.DATABASE_URL)('account', () => {
@@ -188,15 +197,16 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
           http()
             .post(path)
             .set('Authorization', auth)
-            .attach('file', file, 'x.png');
+            .attach('file', file, 'x.jpg');
         await http().get(path).expect(401);
         await http().get(path).set('Authorization', auth).expect(404);
         await upload(Buffer.from('<svg onload=alert(1)>')).expect(400);
-        const tooBig = Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]);
+        await upload(png).expect(400);
+        const tooBig = Buffer.concat([jpeg(), Buffer.alloc(2 * 1024 * 1024)]);
         await upload(tooBig).expect(413);
 
-        const first = await upload(png).expect(201);
-        const second = await upload(png).expect(201);
+        const first = await upload(jpeg()).expect(201);
+        const second = await upload(jpeg('GPS 36.8, 10.2')).expect(201);
         expect(second.body.photoId).not.toBe(first.body.photoId);
         expect(
           await tx.photo.count({ where: { id: first.body.photoId } }),
@@ -205,8 +215,9 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
           .get(path)
           .set('Authorization', auth)
           .expect(200);
-        expect(got.headers['content-type']).toBe('image/png');
-        expect(got.body).toEqual(png);
+        expect(got.headers['content-type']).toBe('image/jpeg');
+        // Saved without the place.
+        expect(got.body).toEqual(jpeg());
         await http()
           .get(path)
           .set('Authorization', await tokenFor(other.id))
@@ -227,7 +238,7 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
         const saved = await http()
           .post('/api/account/photo')
           .set('Authorization', await tokenFor(doctor.id))
-          .attach('file', png, 'x.png')
+          .attach('file', jpeg(), 'x.jpg')
           .expect(201);
         await http().get(photo).expect(200);
         const page = await http().get(`/api/doctors/${doctor.doctorId}`);
@@ -319,7 +330,7 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
         await http()
           .post('/api/account/photo')
           .set('Authorization', auth)
-          .attach('file', png, 'x.png')
+          .attach('file', jpeg(), 'x.jpg')
           .expect(201);
         await http()
           .post('/api/family/caregivers')
