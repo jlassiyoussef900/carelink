@@ -64,8 +64,27 @@ export function openState(hours: Hours[], duties: Duty[], now: Date) {
     openNow: Boolean(range || current),
     onDutyNow: Boolean(current),
     /** The end of the opening hours that are running now, as "HH:MM". */
-    closesAt: range ? toTime(range.closesAt) : null,
+    closesAt: range ? closingTime(hours, range) : null,
     /** The duty running now, or the next one in the coming 24 hours. */
     duty: soon ? { startsAt: soon.startsAt, endsAt: soon.endsAt } : null,
   };
+}
+
+/**
+ * When the running hours end. A night is two ranges, until 24:00 and from 00:00
+ * the next day, so a range that ends at midnight goes on into the next day's.
+ * Null when the pharmacy never closes.
+ */
+function closingTime(hours: Hours[], range: Hours): string | null {
+  let current = range;
+  for (let day = 0; day < 7; day++) {
+    if (current.closesAt !== 1440) return toTime(current.closesAt);
+    const nextDay = (current.weekday % 7) + 1;
+    const next = hours.find(
+      (row) => row.weekday === nextDay && row.opensAt === 0,
+    );
+    if (!next) return toTime(1440);
+    current = next;
+  }
+  return null;
 }
