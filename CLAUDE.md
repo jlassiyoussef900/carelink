@@ -20,7 +20,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 2. Try the account, the search filters and the French pages by hand.
 3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10), then `feature/mobile` or group 2.
+5. `feature/admin-insights` (row 12) is built; its PR waits for Oumayma, after #40. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
@@ -231,7 +231,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 12 | `feature/admin-insights` | Admin statistics, the audit log on a page, abuse reports (5.7) | Youssef | todo |
+| 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | in review |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | todo |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
@@ -276,6 +276,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (night), Youssef, `feature/admin-insights`
+- Done: row 12, without abuse reports. `GET /admin/insights` and `GET /admin/history` (`admin/insights.*`), page `/admin/insights`. The history never says which patient (Youssef's choice); patients who act are not named either. No migration. Spec in `documentation/specs`; docs 03, 09, 10, 11 and 13.
+- For `feature/labs` (Oumayma): the filters already know the `lab` actions, but the page needs their sentences in `apps/web/src/app/admin/insights/history.tsx`.
+- Checked: build, lint, 161 unit and 335 e2e tests (12 new) on a temporary Neon branch, and in a headless browser (numbers against the database, filters, pages, focus, axe at 1280, 390 and 320 px).
+- Stopped at: PR open, built on `fix/last-english-messages` (#40). Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #40, then this one. **Youssef** tries the app by hand, then the report.
 
 ### 2026-12-19 (night), Youssef, `fix/last-english-messages`
 - Done: reviewed #36, which reached `main` inside #37. Then the last English messages of the API in French, Zod's own messages included (`z.config` in `app.module.ts`), and "Mes documents" shows every reason the API gives. **New messages: write them in French, without a final full stop.**

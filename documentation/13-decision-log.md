@@ -103,3 +103,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | French on every page, with one light look (Youssef) | Patients and doctors in Tunisia use it; most pages ignored dark mode, which gave a black header above a light page, and error texts that were hard to read |
 | 2026-12-19 | Every route is validated with Zod; class-validator is removed | One way to write rules, agreed by both |
 | 2026-12-19 | A night saved as two ranges (until 24:00, from 00:00 the next day) shows its real closing time | The pharmacist enters a night in two parts; the patient needs to know it stays open until the morning |
+| 2026-12-19 | The admin's history never says which patient, and names only professionals at work (Youssef) | Who sees which doctor is already health information, and the admin doesn't need it to notice unusual activity |
+| 2026-12-19 | Statistics are calculated at each visit, not stored | They can't disagree with the data, and it is fast at our size |
