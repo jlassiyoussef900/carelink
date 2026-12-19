@@ -39,6 +39,32 @@ erDiagram
     patient_profiles ||--o{ treatments : takes
     medicines |o--o{ treatments : "is linked to"
     treatments ||--o{ treatment_intakes : "has doses marked"
+
+    patient_profiles ||--o{ medical_entries : "has in their record"
+    users |o--o{ medical_entries : writes
+    appointments |o--o{ medical_entries : "summarised in"
+    medical_entries |o--o| medical_entries : corrects
+    patient_profiles ||--o{ record_shares : shares
+    doctor_profiles ||--o{ record_shares : "is shown"
+    medical_entries {
+        uuid id PK
+        uuid patient_id FK
+        medical_entry_kind kind
+        text title
+        date occurred_on
+        entry_source source
+        uuid author_id FK
+        entry_status status
+        uuid replaces_id FK
+        uuid appointment_id FK
+    }
+    record_shares {
+        uuid id PK
+        uuid patient_id FK
+        uuid doctor_id FK
+        timestamptz shared_at
+        timestamptz revoked_at
+    }
     appointments |o--o{ notifications : "is about"
 
     users {
@@ -160,6 +186,9 @@ erDiagram
 - **Pharmacies:** hours are a weekly pattern in minutes after midnight, Tunis time, like availability; a night past midnight is two rows (20:00–24:00, then 00:00–08:00 the next day). Duties are real moments (`timestamptz`), at most 24 hours, and a constraint refuses two overlapping duties of one pharmacy. `pharmacy_stock` is what one pharmacy says about one medicine; no row means it said nothing. It is separate from the national `medicines.stock`. Pharmacists are linked to pharmacies in `pharmacy_staff`, many to many, and need no profile.
 - **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
 - **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.
+- **One table for the whole medical record.** `medical_entries` holds conditions, allergies, vaccinations and consultation summaries, with a `kind` and a few columns that only some kinds use. The timeline is then one query. FHIR would split them (Condition, AllergyIntolerance, Immunization, Encounter); a mapping is easy later.
+- **Medical entries are never overwritten.** A correction adds a row whose `replaces_id` points to the old one, which becomes `replaced`. A mistake becomes `entered_in_error`. `source` says whether the patient or a doctor wrote it (brief 8.2, rules 3 and 7).
+- **Sharing is a history.** `record_shares` keeps every share; withdrawing sets `revoked_at`, sharing again adds a row.
 - **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
 
 ## Rules enforced by the database
@@ -173,6 +202,9 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `availabilities_no_overlap` | A doctor's working periods can't overlap on the same weekday |
 | `availabilities_valid_weekday`, `_period`, `_slot` | Weekday is 1 to 7, the period is within one day, and a slot fits in it |
 | `users_email_lowercase` | Emails are stored in lowercase |
+| `medical_entries_one_summary_per_appointment` | At most one current consultation summary per appointment (partial unique index) |
+| `medical_entries_appointment_only_for_consultation`, `_consultation_by_doctor` | Only a consultation points to an appointment, and only a doctor writes one |
+| `record_shares_one_open_share` | At most one open share per patient and doctor (partial unique index) |
 
 ### No double-booking
 
@@ -219,3 +251,5 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
+
+Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.

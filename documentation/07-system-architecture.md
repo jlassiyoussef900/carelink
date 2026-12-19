@@ -46,6 +46,7 @@ flowchart TD
         reminders[reminders]
         documents[documents]
         calendar[doctor-calendar]
+        record[medical-record]
     end
     documents -->|file| claude
     appointments -.->|event| reminders
@@ -81,6 +82,7 @@ flowchart TD
 | `reminders` | Appointment reminders, checked every minute from `main.ts` like the treatment reminders, and the "a time came free" notices (listens to the appointment events) |
 | `waiting-room` | A patient's place in today's waiting room and the estimated wait; tells the next patient and the patient whose turn it is (listens to the appointment events) |
 | `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
+| `medical-record` | The patient's record, the doctors it is shared with, and consultation summaries, with an audit row for each read by a doctor and each change |
 | `prisma` | The one connection to the database |
 
 ### Layers

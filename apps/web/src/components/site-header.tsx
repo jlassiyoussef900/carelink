@@ -44,6 +44,11 @@ export function SiteHeader() {
                   </Link>
                 )}
                 {user.roles.includes('patient') && (
+                  <Link href="/patient/record" className="hover:underline">
+                    Mon dossier
+                  </Link>
+                )}
+                {user.roles.includes('patient') && (
                   <Link href="/patient/treatments" className="hover:underline">
                     Mes traitements
                   </Link>

@@ -12,6 +12,7 @@ import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
 import { CalendarModule } from './doctor-calendar/calendar.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
+import { MedicalRecordModule } from './medical-record/medical-record.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
 import { PharmaciesModule } from './pharmacies/pharmacies.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -48,6 +49,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     TreatmentsModule,
     WaitingRoomModule,
     PrescriptionsModule,
+    MedicalRecordModule,
   ],
   controllers: [AppController],
   providers: [

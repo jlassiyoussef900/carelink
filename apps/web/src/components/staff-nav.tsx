@@ -9,6 +9,7 @@ const doctorLinks = [
   { href: "/doctor/dashboard", label: "Rendez-vous" },
   { href: "/doctor/calendar", label: "Calendrier" },
   { href: "/doctor/follow-ups", label: "Suivis et patients" },
+  { href: "/doctor/patients", label: "Dossiers partagés" },
   { href: "/doctor/availability", label: "Mes horaires" },
   { href: "/doctor/documents", label: "Documents partagés" },
   { href: "/doctor/secretaries", label: "Mes secrétaires" },

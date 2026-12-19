@@ -198,3 +198,14 @@ Each person documents their own features here.
 | CA-2 | A doctor adds a period off (first and last day, an optional reason of 120 characters at most), from today on and for one year at most. Two periods off can't overlap. Patients can no longer book a free time on those days; appointments already there stay, and the doctor is told how many so they can move them. |
 | CA-3 | Once the patient has arrived (checked in, in consultation, completed or absent), the doctor can write a private note on the appointment (4000 characters at most), with an optional follow-up day that is not before the consultation, and mark the follow-up done. Only that doctor reads the note: not the patient, not the secretaries, not another doctor. It is not part of the patient's record. |
 | CA-4 | `/doctor/follow-ups` lists the follow-ups not done yet, soonest first (late ones marked), and the doctor's patients with the minimum information: name, number of consultations, the last one and the next appointment. |
+
+## Medical record
+
+| # | Requirement |
+|---|---|
+| MR-1 | A patient keeps their conditions, allergies and vaccinations, with dates, on one timeline, newest first, and can show one kind at a time. |
+| MR-2 | Each entry shows who wrote it: the patient, or the doctor by name. |
+| MR-3 | Nothing is overwritten. A correction replaces an entry and keeps the old version; a removal hides it but keeps it. Only the author corrects or removes an entry. |
+| MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult (a request still waiting for an answer is enough, so the doctor can prepare), and can withdraw at any time. Secretaries and admins never see records. |
+| MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, and a follow-up date that is not before the consultation). The patient reads it in their record. |
+| MR-6 | Every read of a record by a doctor, every change and every share or withdrawal is written to the audit log, in the same transaction. |

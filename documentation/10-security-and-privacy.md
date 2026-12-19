@@ -15,6 +15,11 @@
 
 ## Privacy
 
+- **Medical records follow the brief (8.2, 9.2, 9.3).** A doctor role alone gives no access: the patient must share the record with that doctor, and can withdraw it at any time. Without an open share a doctor gets 404, the same as for a patient who doesn't exist. Secretaries and admins have no route to records at all.
+- Every read of a record by a doctor, and every change or share, writes an audit row in the same transaction: no access without its row.
+- Medical entries are never overwritten or deleted by the app: corrections and removals are traceable.
+- A share is checked and held (`FOR SHARE` on its row) during each doctor action, so a withdrawal waits until that action ends and the next one is refused.
+
 - Only fake data in the database and in git. No `.env` or `.env.local` files in git.
 - Treatments are health data: only their patient can read or change them. The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
 - The API never returns password hashes. The user shape is built in one place (`auth/auth-user.ts`).
