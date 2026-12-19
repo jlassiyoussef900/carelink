@@ -106,6 +106,7 @@ describe.skipIf(!process.env.DATABASE_URL)('doctor profiles', () => {
         'firstName',
         'id',
         'lastName',
+        'photoId',
         'specialty',
       ]);
     }));

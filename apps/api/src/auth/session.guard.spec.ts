@@ -12,6 +12,7 @@ const user = {
   phone: null,
   roles: ['doctor' as const],
   hasDoctorProfile: true,
+  photoId: null,
 };
 
 function contextFor(req: Partial<AuthRequest>) {

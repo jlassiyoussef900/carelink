@@ -21,7 +21,7 @@ const publicFields = {
   clinicAddress: true,
   specialty: true,
   city: true,
-  user: { select: { firstName: true, lastName: true } },
+  user: { select: { firstName: true, lastName: true, photoId: true } },
 } satisfies Prisma.DoctorProfileSelect;
 
 /** What doctors see of their own profile. */
@@ -32,11 +32,12 @@ const ownFields = {
 } satisfies Prisma.DoctorProfileSelect;
 
 /** Puts the name next to the other fields instead of inside `user`. */
-function flatten<T extends { user: { firstName: string; lastName: string } }>({
-  user,
-  ...profile
-}: T) {
-  return { ...profile, firstName: user.firstName, lastName: user.lastName };
+function flatten<
+  T extends {
+    user: { firstName: string; lastName: string; photoId: string | null };
+  },
+>({ user, ...profile }: T) {
+  return { ...profile, ...user };
 }
 
 /**

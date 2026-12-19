@@ -3,6 +3,7 @@ import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { AccountModule } from './account/account.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -35,6 +36,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     EventEmitterModule.forRoot(),
     PrismaModule,
     AuthModule,
+    AccountModule,
     ReferenceDataModule,
     DoctorsModule,
     CalendarModule,
