@@ -41,7 +41,7 @@ export class AuthService {
         },
         select: authUserSelect,
       });
-      return toAuthUser(row);
+      return toAuthUser({ ...row, email: normalizeEmail(dto.email) });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -63,11 +63,14 @@ export class AuthService {
       select: { ...authUserSelect, passwordHash: true },
     });
     // Checked even when the email is unknown, so the timing doesn't reveal it.
-    const passwordOk = await this.passwords.verify(password, row?.passwordHash);
-    if (!row || !passwordOk || row.status !== 'active') {
+    const passwordOk = await this.passwords.verify(
+      password,
+      row?.passwordHash ?? undefined,
+    );
+    if (!row?.email || !passwordOk || row.status !== 'active') {
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
-    return toAuthUser(row);
+    return toAuthUser({ ...row, email: row.email });
   }
 
   /** Reloaded on every request, so a suspension or role change applies at once. */
@@ -76,7 +79,8 @@ export class AuthService {
       where: { id },
       select: authUserSelect,
     });
-    return row && row.status === 'active' ? toAuthUser(row) : null;
+    if (!row?.email || row.status !== 'active') return null;
+    return toAuthUser({ ...row, email: row.email });
   }
 
   issueToken(userId: string): Promise<string> {

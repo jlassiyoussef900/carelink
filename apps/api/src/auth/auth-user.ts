@@ -27,7 +27,7 @@ export type AuthUserRow = Prisma.UserGetPayload<{
   select: typeof authUserSelect;
 }>;
 
-export function toAuthUser(row: AuthUserRow): AuthUser {
+export function toAuthUser(row: AuthUserRow & { email: string }): AuthUser {
   return {
     id: row.id,
     email: row.email,

@@ -73,6 +73,8 @@ enum NotificationType {
   queue_turn
   /// A confirmed time came free: told to the doctor's patients booked later.
   slot_freed
+  family_invitation
+  family_update
 
   @@map("notification_type")
 }
@@ -114,9 +116,9 @@ enum AllergySeverity {
 /// Login identity only. Patient and doctor details live in their profiles.
 model User {
   id           String     @id @default(uuid(7)) @db.Uuid
-  /// Always lowercase (enforced by a CHECK).
-  email        String     @unique
-  passwordHash String     @map("password_hash")
+  /// Always lowercase (enforced by a CHECK). Empty for a child: no login.
+  email        String?    @unique
+  passwordHash String?    @map("password_hash")
   firstName    String     @map("first_name")
   lastName     String     @map("last_name")
   phone        String?
@@ -135,6 +137,8 @@ model User {
   pharmacies     PharmacyStaff[]
   /// Medical entries this person wrote (as patient or doctor).
   medicalEntries MedicalEntry[]
+  /// The people this person may act for.
+  familyLinks    FamilyLink[]
 
   @@map("users")
 }
@@ -271,6 +275,8 @@ model PatientProfile {
   recordShares   RecordShare[]
   treatments     Treatment[]
   documents      Document[]
+  /// The people who may act for this patient.
+  familyLinks    FamilyLink[]
 
   @@map("patient_profiles")
 }
@@ -634,4 +640,53 @@ model RecordShare {
   @@index([doctorId, revokedAt])
   @@index([patientId, revokedAt])
   @@map("record_shares")
+}
+
+enum FamilyLinkKind {
+  guardian
+  caregiver
+
+  @@map("family_link_kind")
+}
+
+enum FamilyRelationship {
+  parent
+  child
+  spouse
+  sibling
+  other
+
+  @@map("family_relationship")
+}
+
+enum FamilyLinkStatus {
+  pending
+  active
+  ended
+
+  @@map("family_link_status")
+}
+
+/// `member` may act for `patient`. Ended links are kept as history.
+model FamilyLink {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  patientId       String             @map("patient_id") @db.Uuid
+  memberId        String             @map("member_id") @db.Uuid
+  kind            FamilyLinkKind
+  /// What the member is to the patient.
+  relationship    FamilyRelationship
+  status          FamilyLinkStatus
+  canAppointments Boolean            @default(false) @map("can_appointments")
+  canTreatments   Boolean            @default(false) @map("can_treatments")
+  canRecord       Boolean            @default(false) @map("can_record")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedAt      DateTime?          @map("accepted_at") @db.Timestamptz(3)
+  endedAt         DateTime?          @map("ended_at") @db.Timestamptz(3)
+
+  patient PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  member  User           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, status])
+  @@index([patientId, status])
+  @@map("family_links")
 }
