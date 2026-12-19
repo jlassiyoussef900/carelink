@@ -1,5 +1,11 @@
+import { JwtService } from '@nestjs/jwt';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
 import type { AuthUser } from '../src/common/current-user.js';
 import type { Prisma, Role } from '../src/generated/prisma/client.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { configureApp } from '../src/setup.js';
 import { useRolledBack } from './rolled-back.js';
 import { startApi } from './start-api.js';
 
@@ -83,6 +89,36 @@ describe.skipIf(!process.env.DATABASE_URL)('family', () => {
       await api.get(mine).set('X-Patient-Id', patient.id).expect(404);
     }),
   );
+
+  // The other tests set the user themselves. Here the session guard finds it,
+  // so this fails if the family guard runs first.
+  it('works with a real login, and needs one', () =>
+    rolledBack(async (tx) => {
+      const { helper, patient, link } = await setup(tx);
+      await link();
+      const module = await Test.createTestingModule({ imports: [AppModule] })
+        .overrideProvider(PrismaService)
+        .useValue(tx)
+        .compile();
+      const app = module.createNestApplication();
+      configureApp(app);
+      await app.init();
+      const token = await app.get(JwtService).signAsync({ sub: helper.userId });
+      const get = () =>
+        request(app.getHttpServer())
+          .get(`/api${mine}`)
+          .set('X-Patient-Id', patient.id);
+      await get().expect(401);
+      await get().set('Authorization', `Bearer ${token}`).expect(200);
+    }));
+
+  it('stores an email and a password together, or neither', () =>
+    rolledBack(async (tx) => {
+      const half = tx.user.create({
+        data: { email: 'half@test.invalid', firstName: 'A', lastName: 'B' },
+      });
+      await expect(half).rejects.toThrow();
+    }));
 
   it('refuses a suspended patient, a bad id and an unsupported route', () =>
     rolledBack(async (tx) => {

@@ -56,7 +56,9 @@ export class NotificationsService {
           },
         },
       }),
-      this.prisma.notification.count({ where: { ...readableBy(userId), readAt: null } }),
+      this.prisma.notification.count({
+        where: { ...readableBy(userId), readAt: null },
+      }),
     ]);
     const notifications = rows.map(
       ({ appointment, user, userId: owner, ...notification }) => ({

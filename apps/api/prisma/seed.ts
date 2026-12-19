@@ -581,6 +581,58 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's daughter has no account. Ines lets him help, but not see her record.
+  const linaUser = '01a27b13-0000-7000-8000-0000000000c1';
+  const linaProfile = '01a27b13-0000-7000-8000-0000000000c2';
+  await tx.user.upsert({
+    where: { id: linaUser },
+    create: {
+      id: linaUser,
+      firstName: 'Lina',
+      lastName: 'Demo-Ayari',
+      roles: { create: { role: 'patient' } },
+      patientProfile: {
+        create: { id: linaProfile, dateOfBirth: new Date('2018-05-04') },
+      },
+    },
+    update: { status: 'active' },
+  });
+  const demoLinks = [
+    {
+      patientId: linaProfile,
+      kind: 'guardian' as const,
+      relationship: 'parent' as const,
+      canRecord: true,
+    },
+    {
+      patientId: patientIds.get('ines')!.profileId,
+      kind: 'caregiver' as const,
+      relationship: 'sibling' as const,
+      canRecord: false,
+    },
+  ];
+  for (const link of demoLinks) {
+    const found = await tx.familyLink.findFirst({
+      where: {
+        patientId: link.patientId,
+        memberId: samiIds.userId,
+        status: { not: 'ended' },
+      },
+    });
+    const data = {
+      ...link,
+      status: 'active' as const,
+      canAppointments: true,
+      canTreatments: true,
+      acceptedAt: new Date(),
+    };
+    if (found) {
+      await tx.familyLink.update({ where: { id: found.id }, data });
+    } else {
+      await tx.familyLink.create({ data: { ...data, memberId: samiIds.userId } });
+    }
+  }
+
   for (const [name, molecule, dosage, form, stock] of medicines) {
     const stockNow = { stock, stockUpdatedAt: new Date() };
     await tx.medicine.upsert({
@@ -759,6 +811,7 @@ async function seed(tx: Prisma.TransactionClient) {
     timeOff: 1,
     notes: 1,
     medicalEntries: entries.length,
+    familyLinks: demoLinks.length,
   };
 }
 

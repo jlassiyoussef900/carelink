@@ -41,7 +41,9 @@ export class ActingForGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
     if (!rule) {
-      throw new BadRequestException('Cette action est seulement pour vous-même');
+      throw new BadRequestException(
+        'Cette action est seulement pour vous-même',
+      );
     }
     if (!req.user.roles.includes('patient')) {
       throw new ForbiddenException('Only a patient can do this');
