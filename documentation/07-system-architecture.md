@@ -42,7 +42,9 @@ flowchart TD
         pharmacies[pharmacies]
         treatments[treatments]
         prescriptions[prescriptions]
+        waitingroom[waiting-room]
     end
+    appointments -.->|event| waitingroom
     pharmacies -->|passwords| auth
     appointments -->|guards| auth
     notifications -->|guards| auth
@@ -69,6 +71,7 @@ flowchart TD
 | `medicines` | Medicine search, stock and other brands |
 | `pharmacies` | Pharmacy search, opening hours and duties, each pharmacy's stock, and pharmacist accounts created by the admin |
 | `treatments` | A patient's treatments, doses taken or missed, "running out" notices, and the reminders checked every minute |
+| `waiting-room` | A patient's place in today's waiting room and the estimated wait; tells the next patient and the patient whose turn it is (listens to the appointment events) |
 | `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
 | `prisma` | The one connection to the database |
 

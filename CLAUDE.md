@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
-2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**. Both have a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (built on #24). Both have a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
 3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -25,9 +25,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/treatments` (#22) and `feature/pharmacies` (#24) are finished and waiting for Youssef's review. Fix anything he asks for.
+1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24) and `feature/waiting-room` are finished and waiting for Youssef. Fix anything he asks for. Day 7, from the #22 review: give units back only when they were taken off, and don't change the quotes of existing lines.
 2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
-3. Next, in your order: `feature/waiting-room`, `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
+3. Next, in your order: `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
 4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -224,7 +224,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | in review |
-| 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | todo |
+| 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | in review |
 | 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
 | 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | todo |
 
@@ -277,6 +277,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18 (afternoon), Oumayma, `feature/waiting-room`
+- Done: row 9. `GET /patients/me/waiting-room`: for each appointment of today where the patient has arrived, their position (first arrived first, like the clinic's waiting list), the patients ahead (counted, never named), whether a consultation is running, and an estimated wait, always called an estimate: today's real consultation length once there are two, otherwise the booked length, plus what is left of the running one, rounded up to 5 minutes. Notices: `queue_next` once to the first patient waiting, `queue_turn` when the doctor starts the consultation. Migration `20261218180000_waiting_room`: `appointments.started_at` and `completed_at` (set by the lifecycle, checked), two notification types. Page `/patient/waiting-room` (reloads every 30 seconds), linked from "Mes rendez-vous". Docs 03, 06, 07, 09, 10, 11 and 13.
+- Also: reviewed and approved #23 (medical record); merged `main` (#14) into #22 and #24, and #22 into #24, so they merge one after the other with no conflicts.
+- Checked: full build, lint, 127 unit and 248 e2e tests on a local database (10 new, and the lifecycle test now expects the two notices), and the page in the browser as Sami and Ines with Dr Amira's real changes, with axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/pharmacies` (#24), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, then this one. **Oumayma** starts `feature/reminders`.
 
 ### 2026-12-18, Oumayma, `feature/pharmacies`
 - Done: row 8. Role `pharmacist`; tables `pharmacies`, `pharmacy_hours`, `pharmacy_duties` (a constraint refuses two overlapping duties), `pharmacy_stock` and `pharmacy_staff` (migration `20261218140000_pharmacies`, with checks). Public search `/pharmacies` (city, name, "Ouvertes maintenant", "De garde", a medicine) and `/pharmacies/[id]` (week's hours, duties of the next 14 days). "Où le trouver" on each medicine page. A pharmacist manages only their own pharmacy at `/pharmacy`: stock, hours, duties (404 for any other). The admin creates a pharmacy with its first pharmacist at `/admin/pharmacies`, with audit rows. A pharmacy's stock doesn't change the national status of a medicine. Demo: 6 pharmacies, one open at night, duties that follow today's date, and `pharmacie@carelink.test`. Docs 03, 06, 07, 09, 10, 11 and 13.

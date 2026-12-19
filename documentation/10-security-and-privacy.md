@@ -24,3 +24,8 @@
 - A pharmacist can only change the pharmacies listed for them in `pharmacy_staff`; the check is in the service, on every route. Another pharmacy answers 404, so nobody learns which pharmacies exist through these routes.
 - Nobody can sign up as a pharmacist: only the admin creates these accounts, and each creation is in the audit log.
 - Pharmacy data says nothing about patients: nothing records who looked for which medicine or pharmacy.
+
+## Waiting room
+
+- A patient only sees their own place. Other patients in the waiting room are counted, never named.
+- The estimate is always shown as one, with how it was calculated, because the doctor can take patients in another order.
