@@ -28,7 +28,7 @@ export class SecretariesService {
       where: { userId: doctorUserId },
       select: { id: true },
     });
-    if (!doctor) throw new NotFoundException('Complete your profile first');
+    if (!doctor) throw new NotFoundException('Remplissez d’abord votre profil');
 
     const secretary = await this.prisma.user.findFirst({
       where: {
@@ -41,7 +41,7 @@ export class SecretariesService {
     // Same answer for an unknown email and for an account that isn't a
     // secretary, so this can't be used to look up patients.
     if (!secretary) {
-      throw new NotFoundException('No secretary account has this email');
+      throw new NotFoundException('Aucun compte secrétaire avec cet e-mail');
     }
 
     const link = { doctorId: doctor.id, secretaryId: secretary.id };

@@ -40,7 +40,11 @@ export function openingLines({ openNow, onDutyNow, closesAt, duty }: State) {
     return [`De garde jusqu’à ${timeOnly.format(new Date(duty.endsAt))}`];
   }
   const lines = [];
-  if (openNow && closesAt) lines.push(`Ouverte jusqu’à ${timeText(closesAt)}`);
+  if (openNow) {
+    lines.push(
+      closesAt ? `Ouverte jusqu’à ${timeText(closesAt)}` : "Ouverte 24 h/24",
+    );
+  }
   if (duty) lines.push(`De garde : ${dutyText(duty)}`);
   return lines;
 }

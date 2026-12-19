@@ -38,6 +38,30 @@ describe('pharmacy opening hours', () => {
     );
   });
 
+  it('follows a night past midnight to its real closing time', () => {
+    // Monday 20:00 to Tuesday 08:00, saved as two ranges.
+    const night = [
+      { weekday: 1, opensAt: 1200, closesAt: 1440 },
+      { weekday: 2, opensAt: 0, closesAt: 480 },
+    ];
+    const mondayEvening = new Date('2030-01-07T21:00:00Z'); // 22:00 in Tunis
+    expect(openState(night, [], mondayEvening).closesAt).toBe('08:00');
+    // Without the next morning, it really closes at midnight.
+    expect(openState(night.slice(0, 1), [], mondayEvening).closesAt).toBe(
+      '24:00',
+    );
+    // Open all day, every day: it never closes.
+    const always = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+      weekday,
+      opensAt: 0,
+      closesAt: 1440,
+    }));
+    expect(openState(always, [], mondayEvening)).toMatchObject({
+      openNow: true,
+      closesAt: null,
+    });
+  });
+
   it('is open on duty, and shows the duty of the coming 24 hours', () => {
     const tonight = { startsAt: at(10 * hour), endsAt: at(22 * hour) };
     expect(openState([], [tonight], now)).toEqual({

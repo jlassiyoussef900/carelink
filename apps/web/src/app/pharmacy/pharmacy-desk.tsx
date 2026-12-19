@@ -119,7 +119,11 @@ function ManagePharmacy({ id }: { id: string }) {
           <DutyPlanner
             pharmacyId={pharmacy.id}
             duties={pharmacy.duties}
-            onChange={(duties, message) => update({ duties }, message)}
+            onChange={(duties, message) => {
+              update({ duties }, message);
+              // "De garde" and "Ouverte" are worked out by the server.
+              managed.reload();
+            }}
           />
         </div>
       </div>

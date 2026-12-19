@@ -162,7 +162,7 @@ export class DoctorsService {
       select: ownFields,
     });
     if (!profile) {
-      throw new NotFoundException('You have not filled in your profile yet');
+      throw new NotFoundException('Vous n’avez pas encore rempli votre profil');
     }
     return flatten(profile);
   }
@@ -192,7 +192,7 @@ export class DoctorsService {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
-          throw new ConflictException('This licence number is already used');
+          throw new ConflictException('Ce numéro d’inscription est déjà utilisé');
         }
         if (error.code === 'P2003') {
           throw new BadRequestException('Unknown specialty or city');

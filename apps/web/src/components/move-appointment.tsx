@@ -55,11 +55,10 @@ function groupByDay(slots: Slot[]): [string, Slot[]][] {
 
 function explain(error: unknown): string {
   if (error instanceof ApiError && error.status === 409) {
-    // Two of these messages come from the shared helper, in English.
-    if (/créneau|Another appointment/.test(error.message)) {
+    if (/créneau|déjà confirmé à cette heure/.test(error.message)) {
       return "Cette heure vient d’être prise. Choisissez-en une autre.";
     }
-    if (error.message.includes("just changed")) {
+    if (error.message.includes("vient de changer")) {
       return "Ce rendez-vous vient de changer.";
     }
     return `Impossible de déplacer ce rendez-vous : ${error.message}.`;

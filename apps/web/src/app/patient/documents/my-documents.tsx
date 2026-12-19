@@ -84,7 +84,8 @@ export function MyDocuments() {
 
       <section aria-labelledby="list-title" className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="list-title" className={cardTitle}>
+          {/* tabIndex -1: the focus comes here after a deletion. */}
+          <h2 id="list-title" tabIndex={-1} className={cardTitle}>
             Mes fichiers ({data.documents.length})
           </h2>
           {data.documents.length > 0 && (
