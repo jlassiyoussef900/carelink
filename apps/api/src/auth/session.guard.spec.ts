@@ -62,7 +62,9 @@ describe('SessionGuard', () => {
   it('sets no user when the account is no longer active', async () => {
     findActiveUser.mockResolvedValue(null);
     const req: Partial<AuthRequest> = {
-      headers: { authorization: `Bearer ${await jwt.signAsync({ sub: 'user-1' })}` },
+      headers: {
+        authorization: `Bearer ${await jwt.signAsync({ sub: 'user-1' })}`,
+      },
     };
     await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
     expect(req.user).toBeUndefined();

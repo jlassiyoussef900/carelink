@@ -12,10 +12,10 @@ import {
   normalizeEmail,
   toAuthUser,
 } from './auth-user.js';
-import type { RegisterDto } from './dto/register.dto.js';
+import type { Register } from './auth.schemas.js';
 import { PasswordService } from './password.service.js';
 
-const INVALID_CREDENTIALS = 'Invalid email or password';
+const INVALID_CREDENTIALS = 'E-mail ou mot de passe incorrect';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +26,7 @@ export class AuthService {
   ) {}
 
   /** Creates the account. A patient also gets an empty patient profile, in the same transaction. */
-  async register(dto: RegisterDto): Promise<AuthUser> {
+  async register(dto: Register): Promise<AuthUser> {
     const passwordHash = await this.passwords.hash(dto.password);
     try {
       const row = await this.prisma.user.create({
@@ -47,7 +47,7 @@ export class AuthService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('This email is already registered');
+        throw new ConflictException('Un compte existe déjà avec cet e-mail');
       }
       throw error;
     }

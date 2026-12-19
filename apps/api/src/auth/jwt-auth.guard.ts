@@ -31,7 +31,7 @@ export class JwtAuthGuard implements CanActivate {
     // SessionGuard already checked the token and loaded the user.
     if (req.user) return true;
     const token = extractToken(req);
-    if (!token) throw new UnauthorizedException('Not logged in');
+    if (!token) throw new UnauthorizedException('Connectez-vous d’abord');
 
     let payload: { sub: string; iat: number };
     try {

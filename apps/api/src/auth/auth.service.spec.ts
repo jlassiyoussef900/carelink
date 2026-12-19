@@ -126,7 +126,7 @@ describe('AuthService.validateCredentials', () => {
 
     const attempt = service.validateCredentials('sami@carelink.test', 'pw');
     await expect(attempt).rejects.toThrow(UnauthorizedException);
-    await expect(attempt).rejects.toThrow('Invalid email or password');
+    await expect(attempt).rejects.toThrow('E-mail ou mot de passe incorrect');
   });
 
   it('still checks a password when the email is unknown (same timing)', async () => {
@@ -156,9 +156,7 @@ describe('AuthService.findActiveUser', () => {
   it('returns the public user when active', async () => {
     const { prisma, service } = setup();
     prisma.user.findUnique.mockResolvedValue(row);
-    await expect(service.findActiveUser('user-1')).resolves.toEqual(
-      publicUser,
-    );
+    await expect(service.findActiveUser('user-1')).resolves.toEqual(publicUser);
   });
 });
 
