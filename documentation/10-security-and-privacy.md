@@ -18,3 +18,9 @@
 - Only fake data in the database and in git. No `.env` or `.env.local` files in git.
 - Treatments are health data: only their patient can read or change them. The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
 - The API never returns password hashes. The user shape is built in one place (`auth/auth-user.ts`).
+
+## Pharmacies
+
+- A pharmacist can only change the pharmacies listed for them in `pharmacy_staff`; the check is in the service, on every route. Another pharmacy answers 404, so nobody learns which pharmacies exist through these routes.
+- Nobody can sign up as a pharmacist: only the admin creates these accounts, and each creation is in the audit log.
+- Pharmacy data says nothing about patients: nothing records who looked for which medicine or pharmacy.

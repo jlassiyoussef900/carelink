@@ -125,6 +125,18 @@ Each person documents their own features here.
 | ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
 | ME-5 | Brands and stock are invented, and every medicine page says so. |
 
+## Pharmacies
+
+| ID | Requirement |
+|---|---|
+| PH-1 | Anyone can search pharmacies by city and name, without logging in, 20 per page. |
+| PH-2 | Each pharmacy shows if it is open now and until when, and its duty ("garde") now or in the next 24 hours. "Ouvertes maintenant" and "De garde" filter the list. Times are Tunis time. |
+| PH-3 | A pharmacy page shows the week's hours and the duties of the next 14 days. |
+| PH-4 | A medicine page shows "Où le trouver": the pharmacies that say they have it (available or low), and links to the search with that medicine. |
+| PH-5 | A pharmacist manages only the pharmacies they work in: stock (available, low, out of stock, or removed), the week's hours, and the duties (at most 90 days ahead, at most 24 hours each, never overlapping). Any other pharmacy answers 404. |
+| PH-6 | Nobody signs up as a pharmacist. The admin creates the pharmacy with its first pharmacist account, and can add more pharmacists. Each creation writes an audit row. |
+| PH-7 | A pharmacy's stock doesn't change the medicine's national status (ME-2). Pages say to call before going. Pharmacies, hours and stock are invented, and the pages say so. |
+
 ## Treatments
 
 | # | Requirement |

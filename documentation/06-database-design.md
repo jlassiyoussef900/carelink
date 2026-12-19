@@ -28,6 +28,14 @@ erDiagram
     users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
     appointments |o--o| appointments : "rescheduled from"
+    cities ||--o{ pharmacies : "is in"
+    pharmacies ||--o{ pharmacy_hours : "opens during"
+    pharmacies ||--o{ pharmacy_duties : "is on duty during"
+    pharmacies ||--o{ pharmacy_stock : has
+    medicines ||--o{ pharmacy_stock : "is stocked as"
+    pharmacies ||--o{ pharmacy_staff : employs
+    users ||--o{ pharmacy_staff : "works as pharmacist"
+
     patient_profiles ||--o{ treatments : takes
     medicines |o--o{ treatments : "is linked to"
     treatments ||--o{ treatment_intakes : "has doses marked"
@@ -139,12 +147,13 @@ erDiagram
 ## Design choices
 
 - **Login is separate from profiles.** `users` holds the account. Medical roles add a `patient_profiles` or `doctor_profiles` row. One person can have several roles.
-- **Roles are an enum plus `user_roles`**, not a `roles` table. The four roles are fixed in the code, so a table would only add a join.
+- **Roles are an enum plus `user_roles`**, not a `roles` table. The five roles (patient, doctor, secretary, admin, pharmacist) are fixed in the code, so a table would only add a join.
 - **Appointments point to profiles, not users.** The database then refuses an appointment whose "doctor" has no doctor profile.
 - **Availability is a weekly pattern** in Tunis local time, stored as minutes after midnight. Free slots are calculated from it and from the booked appointments; they are not stored.
 - **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
 - **Treatments belong to the patient.** `treatments.times` holds minutes after midnight in Tunis (1 to 6 of them), and `dose` is the patient's text from the prescription: nothing in the database computes a dose. A dose is stored only once the patient says something about it, in `treatment_intakes` (unique per treatment and moment). `reminded_until` is the last dose reminded, so a reminder is sent once; `refill_notice_at` does the same for the "running out" notice. Checks: 1 to 6 times between 0 and 1439, end not before start, units not negative, 1 to 20 units per dose. A linked medicine that is deleted leaves the treatment, unlinked.
 - **Medicines stand alone.** `medicines` has no link to patients or appointments, so nothing says who looked for what. Alternatives aren't stored: they are the rows with the same molecule, dosage and form. `search_text` is the brand and molecule in lower case without accents.
+- **Pharmacies:** hours are a weekly pattern in minutes after midnight, Tunis time, like availability; a night past midnight is two rows (20:00–24:00, then 00:00–08:00 the next day). Duties are real moments (`timestamptz`), at most 24 hours, and a constraint refuses two overlapping duties of one pharmacy. `pharmacy_stock` is what one pharmacy says about one medicine; no row means it said nothing. It is separate from the national `medicines.stock`. Pharmacists are linked to pharmacies in `pharmacy_staff`, many to many, and need no profile.
 - **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
 - **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.
 - **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
@@ -204,6 +213,7 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Admin | `admin@carelink.test` |
 | Secretary | `secretary@carelink.test` (works for Dr Amira and Dr Karim) |
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
+| Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
 
 ## Not modelled yet

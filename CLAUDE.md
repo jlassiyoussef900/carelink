@@ -223,7 +223,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | in review |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
-| 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | todo |
+| 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | in review |
 | 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | todo |
 | 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
 | 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | todo |
@@ -277,6 +277,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18, Oumayma, `feature/pharmacies`
+- Done: row 8. Role `pharmacist`; tables `pharmacies`, `pharmacy_hours`, `pharmacy_duties` (a constraint refuses two overlapping duties), `pharmacy_stock` and `pharmacy_staff` (migration `20261218140000_pharmacies`, with checks). Public search `/pharmacies` (city, name, "Ouvertes maintenant", "De garde", a medicine) and `/pharmacies/[id]` (week's hours, duties of the next 14 days). "Où le trouver" on each medicine page. A pharmacist manages only their own pharmacy at `/pharmacy`: stock, hours, duties (404 for any other). The admin creates a pharmacy with its first pharmacist at `/admin/pharmacies`, with audit rows. A pharmacy's stock doesn't change the national status of a medicine. Demo: 6 pharmacies, one open at night, duties that follow today's date, and `pharmacie@carelink.test`. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 99 unit and 211 e2e tests on a local database (35 new), and the pages in the browser as visitor, pharmacist and admin, with axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef's review. Built on `feature/treatments` (#22), so merge #22 first; `main` with #14 merged in. Not run on Neon yet.
+- Next: **Youssef** reviews #22, then this one. **Oumayma** starts `feature/waiting-room`.
 
 ### 2026-12-18, Oumayma, `feature/treatments`
 - Done: row 5. Tables `treatments` and `treatment_intakes` (migration `20261218100000_treatments`, with checks). API `/treatments` (patient only, 404 for anyone else): list, add, refill or stop counting, stop, mark a dose taken or missed (or take it back). A taken dose comes off the units left. When 5 days or fewer are left and the treatment goes on longer: a warning and one `treatment_refill` notification, with the stock of the linked medicine and whether another brand is in stock. Reminders: `TreatmentReminders.sendDue()`, started every minute from `main.ts`, sends one `treatment_reminder` within 30 minutes after a dose nobody marked. Page `/patient/treatments` with the #10 look, and "Mes traitements" in the header. The dose is always the patient's text: CareLink never chooses or changes one. Demo: two treatments for Sami, one out of stock and almost finished. Docs 03, 06, 07, 09, 10, 11 and 13.

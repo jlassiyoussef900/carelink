@@ -117,6 +117,18 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 The stock is shown with a text and an icon, never with a colour alone.
 
+## Pharmacies
+
+| Screen | Path | States |
+|---|---|---|
+| Search | `/pharmacies` | Loading, results, nothing found, page past the last, service down (with retry). Filters in the URL |
+| One pharmacy | `/pharmacies/[id]` | With or without hours, with or without duties, not found |
+| Where to find a medicine | `/medicines/[id]`, "Où le trouver" | Pharmacies, none (link to the open ones), service down |
+| Pharmacist | `/pharmacy` | Loading, no pharmacy yet, one or several pharmacies (a menu), service down (with retry) |
+| Admin | `/admin/pharmacies` | Form with success and error messages, list of pharmacies, add a pharmacist to one |
+
+"Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
+
 ## Treatments
 
 | Screen | Path | States |

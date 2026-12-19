@@ -16,6 +16,8 @@ enum Role {
   doctor
   secretary
   admin
+  /// Works in a pharmacy and keeps its hours, on-duty times and stock up to date.
+  pharmacist
 
   @@map("role")
 }
@@ -90,6 +92,8 @@ model User {
   auditLogs      AuditLog[]
   /// The doctors this person works for, as a secretary.
   worksFor       DoctorSecretary[]
+  /// The pharmacies this person works in, as a pharmacist.
+  pharmacies     PharmacyStaff[]
 
   @@map("users")
 }
@@ -111,8 +115,9 @@ model City {
   nameAr      String? @map("name_ar")
   governorate String
 
-  patients PatientProfile[]
-  doctors  DoctorProfile[]
+  patients   PatientProfile[]
+  doctors    DoctorProfile[]
+  pharmacies Pharmacy[]
 
   @@unique([name, governorate])
   @@map("cities")
@@ -143,7 +148,8 @@ model Medicine {
   /// Name and molecule in lower case, without accents. See toSearchText().
   searchText     String      @map("search_text")
 
-  treatments Treatment[]
+  pharmacyStock PharmacyStock[]
+  treatments    Treatment[]
 
   @@unique([name, dosage, form])
   @@index([molecule, dosage, form])
@@ -338,4 +344,84 @@ model AuditLog {
   @@index([resourceType, resourceId])
   @@index([actorId, createdAt])
   @@map("audit_logs")
+}
+
+/// A pharmacy (invented data only). Created by an admin with its first pharmacist.
+model Pharmacy {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  cityId    Int      @map("city_id")
+  address   String
+  phone     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  city   City            @relation(fields: [cityId], references: [id])
+  hours  PharmacyHours[]
+  duties PharmacyDuty[]
+  stock  PharmacyStock[]
+  staff  PharmacyStaff[]
+
+  @@index([cityId, name])
+  @@map("pharmacies")
+}
+
+/// Opening hours in minutes after midnight, Tunis time. A night that goes past
+/// midnight is two rows: 20:00-24:00 on one day, 00:00-08:00 on the next.
+model PharmacyHours {
+  id         Int    @id @default(autoincrement())
+  pharmacyId String @map("pharmacy_id") @db.Uuid
+  /// 1 = Monday ... 7 = Sunday.
+  weekday    Int
+  opensAt    Int    @map("opens_at")
+  closesAt   Int    @map("closes_at")
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, weekday])
+  @@map("pharmacy_hours")
+}
+
+/// A time when the pharmacy is on duty ("de garde"): open even outside its hours.
+/// Two duties of one pharmacy never overlap (a constraint in the migration).
+model PharmacyDuty {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  pharmacyId String   @map("pharmacy_id") @db.Uuid
+  startsAt   DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime @map("ends_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, endsAt])
+  @@map("pharmacy_duties")
+}
+
+/// What one pharmacy says about one medicine. No row: the pharmacy said nothing.
+model PharmacyStock {
+  pharmacyId String      @map("pharmacy_id") @db.Uuid
+  medicineId String      @map("medicine_id") @db.Uuid
+  status     StockStatus
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  medicine Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@id([pharmacyId, medicineId])
+  @@index([medicineId, status])
+  @@map("pharmacy_stock")
+}
+
+/// Who works in which pharmacy, as a pharmacist.
+model PharmacyStaff {
+  pharmacyId String   @map("pharmacy_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([pharmacyId, userId])
+  @@index([userId])
+  @@map("pharmacy_staff")
 }
