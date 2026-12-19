@@ -16,25 +16,23 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. Everything of group 1 that was built is merged: #22, #24 to #28 and #30 on 2026-12-19, and `feature/medical-record` (#23) last. The shared database has all their migrations.
-2. `feature/family` (row 7, #31) is merged (2026-12-19). Its migration and the demo data are on the shared database.
-3. `feature/account` (row 10) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy` and `npm run db:seed` again.
-4. `feature/search-filters` (row 11) is built on `feature/account`; its PR waits too. Merge #32 first. That was the last row of group 1 for Youssef: next are the small fixes below. Building stops on the evening of 22 December.
-5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-6. The small fixes (day 7) are built on `fix/french-and-accessibility`, on top of #33; its PR waits too. Left from them: invitations by email still say whether an account exists (only limited to 5 a minute; hiding it needs a migration).
-7. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+1. **Group 1 is complete and merged** (#32, #33 and #34 on 2026-12-19). The shared database has every migration up to `20261219220000_search_filters`, and the demo data.
+2. Try the account, the search filters and the French pages by hand.
+3. The report and the demo, with Oumayma. Docs 01 (vision), 02 (competitors) and 04 (non-functional requirements) are still empty, and 05 (use cases) is for both.
+4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
+5. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10), then `feature/mobile` or group 2.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. **Review the PR of `feature/account` (#32), then the PR of `feature/search-filters`** and the PR of `fix/french-and-accessibility`, each built on the one before. The first two have a migration: don't run `db:deploy` before the merges (rule 5). After pulling `main`: `npm install`.
+1. **Review the PR of `fix/photo-location`**: your first note of the #32 review. No migration.
 2. Small notes from the reviews, for day 7: #24 (a night pharmacy says "Ouverte jusqu'à minuit" although it stays open until 08:00; the "De garde" badge on `/pharmacy` after adding a duty that starts now) and #27 (after deleting a document, the focus goes to a title without `tabIndex={-1}`).
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
 4. Group 2 if time is left (`feature/labs`, then `feature/multi-doctor-calendar`), else the day 7 fixes. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
-6. After pulling `main`: `npm install`, and `npm run db:deploy` if a merged PR has a migration. Every migration up to #28 is on Neon (2026-12-19).
+6. After pulling `main`: `npm install`. Every migration up to #33 is on Neon (2026-12-19).
 
 *Day 7*
 7. From the #7 review: the lifecycle messages are in English, the booking ones in French. **French everywhere is decided (2026-12-19)**: change them in `appointments.service.ts` and `transitions.ts`, and the two texts that `components/move-appointment.tsx` looks for ("Another appointment", "just changed").
@@ -227,8 +225,8 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | done |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | done |
 | 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | done |
-| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | in review |
-| 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | in review |
+| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | done |
+| 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | done |
 
 ### Group 2: only if time is left
 
@@ -282,6 +280,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (late night), Youssef, `fix/photo-location`
+- Done: #32, #33 and #34 were reviewed and merged by Oumayma; their migrations and the demo data are on the shared database. From the #32 review: the API keeps no metadata of a profile photo (`account/clean-jpeg.ts`) and accepts only a JPEG, which is what the page sends. NEXT TASKS rewritten.
+- Checked: build, lint, 160 unit and 319 e2e tests on a temporary Neon branch; a real photo from Chrome keeps exactly the same pixels.
+- Stopped at: PR open, no migration.
+- Next: **Oumayma** reviews. **Youssef** drafts the outline of the report.
 
 ### 2026-12-19 (late night), Youssef, `fix/french-and-accessibility`
 - Decided by Youssef: French everywhere.

@@ -4,8 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import { photoType } from '../prescriptions/photo-type.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { cleanJpeg } from './clean-jpeg.js';
 
 // Neon can need a few seconds to wake up.
 const TX = { maxWait: 10_000, timeout: 10_000 };
@@ -15,16 +15,15 @@ export class PhotoService {
   constructor(private readonly prisma: PrismaService) {}
 
   save(userId: string, file?: { buffer: Buffer }) {
-    const mimeType = file && photoType(file.buffer);
-    if (!mimeType) {
-      throw new BadRequestException('Envoyez une photo JPEG, PNG ou WebP');
-    }
-    const data = new Uint8Array(file.buffer);
+    // Phones write the place in their photos, and a doctor's photo is public.
+    const photo = file && cleanJpeg(file.buffer);
+    if (!photo) throw new BadRequestException('Envoyez une photo JPEG');
+    const data = new Uint8Array(photo);
     return this.prisma.$transaction(async (tx) => {
       await this.drop(tx, userId);
       return tx.user.update({
         where: { id: userId },
-        data: { photo: { create: { mimeType, data } } },
+        data: { photo: { create: { mimeType: 'image/jpeg', data } } },
         select: { photoId: true },
       });
     }, TX);
