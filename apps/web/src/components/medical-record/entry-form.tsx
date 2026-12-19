@@ -72,6 +72,13 @@ export function EntryForm({
   const id = useId();
   const fixedKind: EntryKind | undefined =
     initial?.kind ?? (appointment ? "consultation" : undefined);
+  // YYYY-MM-DD in Tunis: the follow-up can't be before it.
+  const consultationDay =
+    initial?.occurredOn ??
+    (appointment &&
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(
+        new Date(appointment.startsAt),
+      ));
   const [kind, setKind] = useState<EntryKind>(fixedKind ?? "condition");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [occurredOn, setOccurredOn] = useState(initial?.occurredOn ?? "");
@@ -299,6 +306,7 @@ export function EntryForm({
             id={fieldId("follow-up")}
             type="date"
             value={followUpOn}
+            min={consultationDay}
             onChange={(event) => setFollowUpOn(event.target.value)}
             className={field}
           />

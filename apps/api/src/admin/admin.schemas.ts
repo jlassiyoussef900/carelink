@@ -40,7 +40,9 @@ export const userSearchSchema = z.strictObject({
     .transform((text) => (text ? text.split(/\s+/).slice(0, 5) : [])),
   role: z.preprocess(
     emptyToUndefined,
-    z.enum(['patient', 'doctor', 'secretary', 'admin']).optional(),
+    z
+      .enum(['patient', 'doctor', 'secretary', 'admin', 'pharmacist'])
+      .optional(),
   ),
   page: z.preprocess(
     emptyToUndefined,

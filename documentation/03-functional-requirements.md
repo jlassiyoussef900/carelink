@@ -125,6 +125,80 @@ Each person documents their own features here.
 | ME-4 | Next to the other brands, the page always says to ask the pharmacist before changing. CareLink never says to change a medicine or a dose. |
 | ME-5 | Brands and stock are invented, and every medicine page says so. |
 
+## Pharmacies
+
+| ID | Requirement |
+|---|---|
+| PH-1 | Anyone can search pharmacies by city and name, without logging in, 20 per page. |
+| PH-2 | Each pharmacy shows if it is open now and until when, and its duty ("garde") now or in the next 24 hours. "Ouvertes maintenant" and "De garde" filter the list. Times are Tunis time. |
+| PH-3 | A pharmacy page shows the week's hours and the duties of the next 14 days. |
+| PH-4 | A medicine page shows "Où le trouver": the pharmacies that say they have it (available or low), and links to the search with that medicine. |
+| PH-5 | A pharmacist manages only the pharmacies they work in: stock (available, low, out of stock, or removed), the week's hours, and the duties (at most 90 days ahead, at most 24 hours each, never overlapping). Any other pharmacy answers 404. |
+| PH-6 | Nobody signs up as a pharmacist. The admin creates the pharmacy with its first pharmacist account, and can add more pharmacists. Each creation writes an audit row. |
+| PH-7 | A pharmacy's stock doesn't change the medicine's national status (ME-2). Pages say to call before going. Pharmacies, hours and stock are invented, and the pages say so. |
+
+## Treatments
+
+| # | Requirement |
+|---|---|
+| TR-1 | A patient copies a treatment from the prescription: medicine, dose, 1 to 6 times a day, start, optional end, optional instructions. The medicine can be linked to CareLink's list, so its stock shows. |
+| TR-2 | CareLink never chooses, suggests or changes a dose. The dose is the patient's text, and the page says so. |
+| TR-3 | Only the patient sees and changes their treatments. For anyone else, a treatment doesn't exist (404). |
+| TR-4 | Each dose of today can be marked taken or missed, from an hour before it, and up to a week later. Pressing the same choice again takes it back. |
+| TR-5 | When the patient counts units, a taken dose comes off the count, and goes back on if changed. |
+| TR-6 | When 5 days of medicine or fewer are left, and the treatment goes on longer, the page warns and one notification is sent. A refill allows a new notice later. |
+| TR-7 | When the linked medicine is low or out of stock, the warning says so, and says whether the same molecule exists under another brand in stock, asking the patient to see their pharmacist. |
+| TR-8 | Within 30 minutes after a dose nobody marked, the patient gets one "time to take" notification. Nothing for stopped, finished or not yet started treatments. |
+| TR-9 | A patient can stop a treatment; it then goes to "finished", with the ones past their end date. |
+
+## Prescription scan
+
+| # | Requirement |
+|---|---|
+| PS-1 | A logged-in user takes or chooses a photo of a prescription, and an AI copies the names and dosages. |
+| PS-2 | The user always checks the list against the paper and can correct, add or remove a medicine. One that was hard to read must be ticked before going on. |
+| PS-3 | Only the exact name and dosage are matched. If there is none, the page says so and suggests nothing close. |
+| PS-4 | CareLink saves neither the photo nor the list. The page says that the photo goes to Anthropic, and asks for a made-up prescription. |
+| PS-5 | The AI never gives advice, a dose or a diagnosis. |
+
+## Waiting room
+
+| ID | Requirement |
+|---|---|
+| WR-1 | A checked-in patient sees, at `/patient/waiting-room`, their place in the doctor's waiting room today: position, how many patients are ahead, how many wait in all, and whether a consultation is running. The order is the waiting list of the doctor and the secretary: first arrived first. |
+| WR-2 | The page shows an estimated wait, always called an estimate, with how it was calculated: the average length of today's consultations once there are two, otherwise the booked length of the appointments (20 minutes if nothing is known). What is left of the running consultation counts (at least 5 minutes), then one consultation per patient ahead, rounded up to 5 minutes. |
+| WR-3 | The first patient waiting gets one notice "Vous êtes le prochain patient du Dr …" (once per appointment), and a patient gets "C’est votre tour" when the doctor starts the consultation. |
+| WR-4 | Other patients are counted, never named. The page reloads every 30 seconds, and a change of place is read out by screen readers. |
+| WR-5 | The lifecycle records when a consultation starts and ends (`started_at`, `completed_at`); the database refuses an end before the start. |
+
+## Reminders and freed times
+
+| ID | Requirement |
+|---|---|
+| RM-1 | A patient gets a reminder of each confirmed appointment the day before (within 24 hours) and one on the day (within 2 hours), each once. An appointment confirmed less than 2 hours ahead gets only the one of the day. |
+| RM-2 | The reminder of the day before asks the patient to cancel if they can't come, to free the time. |
+| RM-3 | When a confirmed time comes free more than an hour ahead (cancelled, or the appointment moved), the doctor's patients booked later within 14 days (pending or confirmed, at most 10) get one notice each, about their soonest appointment, and can move it. Nobody is told who cancelled. Nothing is sent if the time is already taken again. |
+| RM-4 | On `/notifications`, a patient's notices link to where they can act: their appointments, the waiting room or their treatments. |
+
+## Documents
+
+| ID | Requirement |
+|---|---|
+| DO-1 | A patient keeps their medical documents at `/patient/documents`: a PDF or a photo (JPEG, PNG, WebP; 5 MB at most, checked from the file's first bytes, not its name), with a name, a category (prescription, lab result, imaging, report, vaccination, other) and an optional date that is not in the future. At most 50 documents per patient. |
+| DO-2 | The patient can open, rename, recategorise and delete each document, and filter the list by category. |
+| DO-3 | The patient can share one document with a doctor they have had an appointment with (not cancelled or moved), and withdraw the share; the doctor loses access at once. |
+| DO-4 | A doctor sees the documents shared with them at `/doctor/documents` and can open them. Every opening by a doctor writes an audit row. |
+| DO-5 | On request, the AI reads the text of a document (PDF or photo). It only copies: no summary, no advice, no diagnosis. The text is shown as "Lu par l’IA : à vérifier" until the patient checks or corrects it, and the doctor sees whether it was checked; the file always comes first. |
+
+## Doctor calendar
+
+| ID | Requirement |
+|---|---|
+| CA-1 | A doctor sees their week at `/doctor/calendar`, from Monday: each day's hours, days off, and appointments (time, patient's name, status). Cancelled and moved appointments don't show. Previous, this and next week. |
+| CA-2 | A doctor adds a period off (first and last day, an optional reason of 120 characters at most), from today on and for one year at most. Two periods off can't overlap. Patients can no longer book a free time on those days; appointments already there stay, and the doctor is told how many so they can move them. |
+| CA-3 | Once the patient has arrived (checked in, in consultation, completed or absent), the doctor can write a private note on the appointment (4000 characters at most), with an optional follow-up day that is not before the consultation, and mark the follow-up done. Only that doctor reads the note: not the patient, not the secretaries, not another doctor. It is not part of the patient's record. |
+| CA-4 | `/doctor/follow-ups` lists the follow-ups not done yet, soonest first (late ones marked), and the doctor's patients with the minimum information: name, number of consultations, the last one and the next appointment. |
+
 ## Medical record
 
 | # | Requirement |
@@ -132,6 +206,6 @@ Each person documents their own features here.
 | MR-1 | A patient keeps their conditions, allergies and vaccinations, with dates, on one timeline, newest first, and can show one kind at a time. |
 | MR-2 | Each entry shows who wrote it: the patient, or the doctor by name. |
 | MR-3 | Nothing is overwritten. A correction replaces an entry and keeps the old version; a removal hides it but keeps it. Only the author corrects or removes an entry. |
-| MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult, and can withdraw at any time. Secretaries and admins never see records. |
-| MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, follow-up date). The patient reads it in their record. |
+| MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult (a request still waiting for an answer is enough, so the doctor can prepare), and can withdraw at any time. Secretaries and admins never see records. |
+| MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, and a follow-up date that is not before the consultation). The patient reads it in their record. |
 | MR-6 | Every read of a record by a doctor, every change and every share or withdrawal is written to the audit log, in the same transaction. |

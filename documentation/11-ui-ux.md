@@ -117,6 +117,70 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 The stock is shown with a text and an icon, never with a colour alone.
 
+## Pharmacies
+
+| Screen | Path | States |
+|---|---|---|
+| Search | `/pharmacies` | Loading, results, nothing found, page past the last, service down (with retry). Filters in the URL |
+| One pharmacy | `/pharmacies/[id]` | With or without hours, with or without duties, not found |
+| Where to find a medicine | `/medicines/[id]`, "Où le trouver" | Pharmacies, none (link to the open ones), service down |
+| Pharmacist | `/pharmacy` | Loading, no pharmacy yet, one or several pharmacies (a menu), service down (with retry) |
+| Admin | `/admin/pharmacies` | Form with success and error messages, list of pharmacies, add a pharmacist to one |
+
+"Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
+
+## Treatments
+
+| Screen | Path | States |
+|---|---|---|
+| My treatments | `/patient/treatments` | Loading, nothing yet, today's doses, running out, finished, service down (with retry), list out of date |
+
+- The page says at the top that CareLink never chooses or changes a dose.
+- "Pris" and "Oublié" are toggle buttons (`aria-pressed`), named with the medicine and the time. A dose later in the day says "À venir".
+- Typing a name suggests medicines from CareLink's list; choosing one links its stock. Any other name can be written as on the prescription.
+- After adding, the green message gets the focus; after a stop, the list title. Adding or removing a time moves the focus to the next time field.
+- "Arrêter" asks first, and reminds the patient to do it only on the doctor's advice.
+
+## Prescription scan
+
+| Screen | Path | States |
+|---|---|---|
+| Scan | `/medicines/scan` | Logged out, photo, reading, nothing read, file that doesn't open, AI not available, list to check, results with found and unknown medicines |
+
+The photo stays next to the list, so that the two are easy to compare. At each step the keyboard and the screen reader go to the new title.
+
+## Waiting room
+
+| Screen | Path | States |
+|---|---|---|
+| Patient | `/patient/waiting-room` | Loading, not in any waiting room (link to "Mes rendez-vous"), waiting (position, people ahead, consultation running, estimate), your turn, update failed (old data kept, with "Réessayer"), service down |
+
+The place is a big number with words ("1er", "Vous êtes le prochain"); the estimate is in its own box and says it is an estimate and how it is calculated. One hidden `role="status"` sentence sums up the place, so screen readers read it again only when it changes. The page reloads every 30 seconds. "Mes rendez-vous" links to it for an appointment where the patient has arrived. Checked with axe at 1280, 390 and 320 px.
+
+## Notifications: links
+
+On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
+
+## Documents
+
+| Screen | Path | States |
+|---|---|---|
+| Patient | `/patient/documents` | Loading, no documents, list (filter by category), adding (errors get the focus), sharing and withdrawing, AI reading (not available, to check, checked), service down |
+| Doctor | `/doctor/documents` ("Documents partagés" in the doctors' menu) | Loading, nothing shared, list with "Ouvrir" and the AI text in a closed `<details>` with its status |
+
+Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte avec l’IA") carry the document's name for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px.
+
+## Doctor calendar
+
+| Screen | Path | States |
+|---|---|---|
+| Week | `/doctor/calendar` ("Calendrier" in the doctors' menu) | Loading, service down, the 7 days (one column each on a wide screen, one under the other on a phone; today outlined and named), days off in yellow, "Écrire une note" / "Voir la note" once the patient has arrived |
+| Days off | same page, under the week | Adding (errors get the focus back), a warning with the number of appointments already on those days, list with "Supprimer" (asks first) |
+| Note | `/doctor/notes/[id]` | Loading, not found, the note with a follow-up day and "Suivi fait", saved or refused |
+| Follow-ups | `/doctor/follow-ups` ("Suivis et patients") | Loading, nothing to do, follow-ups (late ones in red with the word "En retard"), patient list |
+
+Repeated links and buttons carry the patient's name or the dates for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.
+
 ## Medical record
 
 **`/patient/record` "Mon dossier médical"** (patients), linked from the header ("Mon dossier") and `/account`. Same look as the doctor pages.
@@ -126,6 +190,6 @@ The stock is shown with a text and an icon, never with a colour alone.
 | Historique de santé | Filters (Tout, Maladies, Allergies, Vaccins, Consultations), then each entry: kind, date, title, facts ("En cours", "Réaction", "Gravité", "Dose", "À revoir le …"), details, who wrote it ("Saisi par vous", "Écrit par Dr …") and "Corrigé". "Corriger" and "Supprimer" only on what the patient wrote. "Ajouter une information" opens the form (type, then the fields of that type). Empty: "Le dossier est vide pour le moment." |
 | Partage avec mes médecins | What sharing means (secretaries never see it), then each doctor the patient consults: "Voit votre dossier" or not, with "Partager" or "Retirer le partage" (asks first). No doctor yet: a link "Trouver un médecin" |
 
-**`/doctor/patients` "Mes patients"** (doctors, in the doctor menu): the patients who shared their record, with "Ouvrir le dossier". The record opens on the same page, with "Retour à la liste" (one page, so the doctor menu stays on a static route). Above it, "Comptes rendus à rédiger": each completed consultation without a summary, with "Rédiger le compte rendu". The doctor can't change what the patient wrote.
+**`/doctor/patients` "Dossiers partagés"** (doctors, in the doctor menu): the patients who shared their record, with "Ouvrir le dossier". The record opens on the same page, with "Retour à la liste" (one page, so the doctor menu stays on a static route). Above it, "Comptes rendus à rédiger": each completed consultation without a summary, with "Rédiger le compte rendu". The doctor can't change what the patient wrote.
 
 States: loading, load failed ("Réessayer"), page out of date, saving ("Enregistrement…"), saved (green message, announced; focus on "Historique de santé"), removal asks first, errors from the API shown in the form or above the list (session expired, entry no longer there, not shared any more). The keyboard goes to a form's title when it opens and back to the timeline when it closes; dates can't be after today except "À revoir le".

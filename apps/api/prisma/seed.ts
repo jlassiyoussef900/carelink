@@ -12,6 +12,7 @@ import {
   type Prisma,
 } from '../src/generated/prisma/client.js';
 import { toSearchText } from '../src/medicines/search-text.js';
+import { simplePdf } from './demo/pdf.js';
 
 /** argon2id hash of the shared demo password: CareLink123! */
 const DEMO_PASSWORD_HASH =
@@ -178,6 +179,97 @@ function demoAppointmentId(n: number): string {
   return `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
 }
 
+/** Invented pharmacies. Hours in minutes after midnight, Tunis time. */
+const DAY_HOURS = [1, 2, 3, 4, 5]
+  .flatMap((weekday) => [
+    { weekday, opensAt: 8 * 60, closesAt: 13 * 60 },
+    { weekday, opensAt: 15 * 60, closesAt: 19 * 60 + 30 },
+  ])
+  .concat({ weekday: 6, opensAt: 8 * 60, closesAt: 13 * 60 });
+/** Open every night, 20:00 to 08:00: two rows a day. */
+const NIGHT_HOURS = [1, 2, 3, 4, 5, 6, 7].flatMap((weekday) => [
+  { weekday, opensAt: 0, closesAt: 8 * 60 },
+  { weekday, opensAt: 20 * 60, closesAt: 24 * 60 },
+]);
+type Stock = 'available' | 'low' | 'out_of_stock';
+const pharmacies: {
+  name: string;
+  city: string;
+  address: string;
+  phone: string;
+  hours: typeof DAY_HOURS;
+  /** Nights on duty, 20:00 to 08:00, counted in days from today. */
+  dutyNights: number[];
+  /** [brand, dosage, form, stock] */
+  stock: [string, string, string, Stock][];
+}[] = [
+  {
+    name: 'Pharmacie Centrale',
+    city: 'Tunis',
+    address: '12 avenue Habib Bourguiba',
+    phone: '+216 71 000 101',
+    hours: DAY_HOURS,
+    dutyNights: [0, 7],
+    stock: [
+      ['Gastrofict', '20 mg', 'gélule', 'available'],
+      ['Dolodemo', '1 g', 'comprimé', 'available'],
+      ['Amoxidemo', '1 g', 'comprimé', 'low'],
+      ['Salbudemo', '100 µg', 'spray', 'out_of_stock'],
+    ],
+  },
+  {
+    name: 'Pharmacie de Nuit Bab Saadoun',
+    city: 'Tunis',
+    address: '3 place Bab Saadoun',
+    phone: '+216 71 000 102',
+    hours: NIGHT_HOURS,
+    dutyNights: [],
+    stock: [
+      ['Dolodemo', '1 g', 'comprimé', 'available'],
+      ['Omedemo', '20 mg', 'gélule', 'available'],
+      ['Salbudemo', '100 µg', 'spray', 'low'],
+    ],
+  },
+  {
+    name: 'Pharmacie du Lac',
+    city: 'Tunis',
+    address: '5 rue du Lac Léman, Les Berges du Lac',
+    phone: '+216 71 000 103',
+    hours: DAY_HOURS,
+    dutyNights: [1],
+    stock: [
+      ['Gastrofict', '20 mg', 'gélule', 'low'],
+      ['Metfodemo', '850 mg', 'comprimé', 'available'],
+    ],
+  },
+  {
+    name: 'Pharmacie de la Plage',
+    city: 'La Marsa',
+    address: '8 avenue Taïeb Mhiri',
+    phone: '+216 71 000 104',
+    hours: DAY_HOURS,
+    dutyNights: [0],
+    stock: [['Lorademo', '10 mg', 'comprimé', 'available']],
+  },
+  {
+    name: 'Pharmacie Ennasr',
+    city: 'Ariana',
+    address: '20 avenue Hédi Nouira, Ennasr 2',
+    phone: '+216 70 000 105',
+    hours: DAY_HOURS,
+    dutyNights: [2],
+    stock: [['Amlodemo', '5 mg', 'comprimé', 'available']],
+  },
+  {
+    name: 'Pharmacie du Port',
+    city: 'Sfax',
+    address: '2 rue de la République',
+    phone: '+216 74 000 106',
+    hours: DAY_HOURS,
+    dutyNights: [0],
+    stock: [['Metfodemo', '850 mg', 'comprimé', 'low']],
+  },
+];
 /** Same idea for the medical entries. */
 function demoEntryId(n: number): string {
   return `00000000-0000-7000-8001-${String(n).padStart(12, '0')}`;
@@ -439,8 +531,8 @@ async function seed(tx: Prisma.TransactionClient) {
   }
 
   // Sami's record: two entries of his own, one by Dr Amira, shared with her.
-  const sami = patientIds.get('sami')!;
-  const amira = doctorIds.get('amira')!;
+  const samiIds = patientIds.get('sami')!;
+  const amiraIds = doctorIds.get('amira')!;
   const entries: Omit<Prisma.MedicalEntryUncheckedCreateInput, 'patientId'>[] =
     [
       {
@@ -449,7 +541,7 @@ async function seed(tx: Prisma.TransactionClient) {
         details: 'Inhalateur en cas de crise.',
         occurredOn: new Date('2012-09-01'),
         source: 'patient',
-        authorId: sami.userId,
+        authorId: samiIds.userId,
       },
       {
         kind: 'vaccination',
@@ -457,7 +549,7 @@ async function seed(tx: Prisma.TransactionClient) {
         dose: '1 dose',
         occurredOn: new Date('2026-10-15'),
         source: 'patient',
-        authorId: sami.userId,
+        authorId: samiIds.userId,
       },
       {
         kind: 'allergy',
@@ -466,7 +558,7 @@ async function seed(tx: Prisma.TransactionClient) {
         severity: 'moderate',
         occurredOn: new Date('2019-04-20'),
         source: 'doctor',
-        authorId: amira.userId,
+        authorId: amiraIds.userId,
       },
     ];
   // Corrections made in the browser point to these; they let go (SET NULL).
@@ -475,17 +567,17 @@ async function seed(tx: Prisma.TransactionClient) {
   });
   for (const [index, entry] of entries.entries()) {
     await tx.medicalEntry.create({
-      data: { ...entry, id: demoEntryId(index + 1), patientId: sami.profileId },
+      data: { ...entry, id: demoEntryId(index + 1), patientId: samiIds.profileId },
     });
   }
   const openShare = {
-    patientId: sami.profileId,
-    doctorId: amira.profileId,
+    patientId: samiIds.profileId,
+    doctorId: amiraIds.profileId,
     revokedAt: null,
   };
   if (!(await tx.recordShare.findFirst({ where: openShare }))) {
     await tx.recordShare.create({
-      data: { patientId: sami.profileId, doctorId: amira.profileId },
+      data: { patientId: samiIds.profileId, doctorId: amiraIds.profileId },
     });
   }
 
@@ -505,11 +597,167 @@ async function seed(tx: Prisma.TransactionClient) {
     });
   }
 
+  // Sami's treatments, made again on every run. One is out of stock and
+  // almost finished, so the warning shows at once.
+  const sami = patientIds.get('sami')!.profileId;
+  const started = addDays(today, -3);
+  const demoTreatments = [
+    {
+      medicine: ['Gastrofict', '20 mg', 'gélule'],
+      dose: '1 gélule',
+      times: [7 * 60 + 30],
+      instructions: 'Le matin, avant le petit-déjeuner',
+      unitsLeft: 3,
+    },
+    {
+      medicine: ['Dolodemo', '1 g', 'comprimé'],
+      dose: '1 comprimé',
+      times: [8 * 60, 14 * 60, 20 * 60],
+      instructions: 'Si la douleur revient, sans dépasser 3 par jour',
+      unitsLeft: 24,
+    },
+  ] as const;
+  const demoNames = demoTreatments.map(
+    ({ medicine: [name, dosage] }) => `${name} ${dosage}`,
+  );
+  await tx.treatment.deleteMany({
+    where: { patientId: sami, name: { in: demoNames } },
+  });
+  for (const {
+    medicine: [name, dosage, form],
+    ...treatment
+  } of demoTreatments) {
+    const medicine = await tx.medicine.findUniqueOrThrow({
+      where: { name_dosage_form: { name, dosage, form } },
+    });
+    await tx.treatment.create({
+      data: {
+        ...treatment,
+        times: [...treatment.times],
+        name: `${name} ${dosage}`,
+        patientId: sami,
+        medicineId: medicine.id,
+        startDate: started,
+      },
+    });
+  }
+
+  // Pharmacies: deleted and made again, so the duties follow today's date.
+  // Deleting a pharmacy also deletes its hours, duties, stock and staff links.
+  await tx.pharmacy.deleteMany({
+    where: {
+      OR: pharmacies.map(({ name, city }) => ({
+        name,
+        cityId: cityIds.get(city)!,
+      })),
+    },
+  });
+  const pharmacist = await tx.user.upsert({
+    where: { email: 'pharmacie@carelink.test' },
+    create: {
+      email: 'pharmacie@carelink.test',
+      passwordHash: DEMO_PASSWORD_HASH,
+      firstName: 'Demo',
+      lastName: 'Pharmacien',
+      roles: { create: { role: 'pharmacist' } },
+    },
+    update: { status: 'active' },
+  });
+  for (const [index, demo] of pharmacies.entries()) {
+    const stock = [];
+    for (const [name, dosage, form, status] of demo.stock) {
+      const medicine = await tx.medicine.findUniqueOrThrow({
+        where: { name_dosage_form: { name, dosage, form } },
+      });
+      stock.push({ medicineId: medicine.id, status });
+    }
+    await tx.pharmacy.create({
+      data: {
+        name: demo.name,
+        cityId: cityIds.get(demo.city)!,
+        address: demo.address,
+        phone: demo.phone,
+        hours: { create: demo.hours },
+        duties: {
+          create: demo.dutyNights.map((night) => {
+            // 20:00 in Tunis is 19:00 UTC.
+            const startsAt = new Date(
+              today.getTime() + night * DAY_MS + 19 * 60 * 60 * 1000,
+            );
+            return {
+              startsAt,
+              endsAt: new Date(startsAt.getTime() + 12 * 60 * 60 * 1000),
+            };
+          }),
+        },
+        stock: { create: stock },
+        // The demo pharmacist works in the first pharmacy.
+        staff: index === 0 ? { create: { userId: pharmacist.id } } : undefined,
+      },
+    });
+  }
+
+  // Sami's documents, made again on every run: an invented lab result,
+  // shared with Dr Amira.
+  const demoTitles = ['Analyse de sang (fictive)'];
+  await tx.document.deleteMany({
+    where: { patientId: sami, title: { in: demoTitles } },
+  });
+  const labResult = simplePdf([
+    'CareLink - DOCUMENT FICTIF (donnees inventees)',
+    '',
+    'Laboratoire Demo - Analyse de sang',
+    'Patient : Sami Demo',
+    'Glycemie a jeun : 0,95 g/L (valeurs usuelles 0,70 - 1,10)',
+    'Cholesterol total : 1,80 g/L',
+  ]);
+  await tx.document.create({
+    data: {
+      patientId: sami,
+      title: demoTitles[0],
+      category: 'lab_result',
+      documentDate: addDays(today, -10),
+      mimeType: 'application/pdf',
+      sizeBytes: labResult.length,
+      content: { create: { data: new Uint8Array(labResult) } },
+      shares: { create: { doctorId: doctorIds.get('amira')!.profileId } },
+    },
+  });
+
+  // Dr Amira's calendar: a congress in three weeks, and her private note on
+  // Walid's last consultation, with a follow-up next week. Invented.
+  const amira = doctorIds.get('amira')!.profileId;
+  const congress = { startsOn: addDays(today, 21), endsOn: addDays(today, 23) };
+  await tx.doctorTimeOff.deleteMany({
+    where: {
+      doctorId: amira,
+      startsOn: { lte: congress.endsOn },
+      endsOn: { gte: congress.startsOn },
+    },
+  });
+  await tx.doctorTimeOff.create({
+    data: { doctorId: amira, ...congress, reason: 'Congrès de cardiologie' },
+  });
+  // The note goes with its appointment, which is made again above.
+  await tx.consultationNote.create({
+    data: {
+      appointmentId: demoAppointmentId(5),
+      doctorId: amira,
+      text: 'Patient venu pour un contrôle (note fictive). Revoir dans une semaine.',
+      followUpOn: addDays(today, 7),
+    },
+  });
+
   return {
     doctors: doctors.length,
     patients: patients.length,
     appointments: appointments.length,
     medicines: medicines.length,
+    treatments: demoTreatments.length,
+    pharmacies: pharmacies.length,
+    documents: demoTitles.length,
+    timeOff: 1,
+    notes: 1,
     medicalEntries: entries.length,
   };
 }

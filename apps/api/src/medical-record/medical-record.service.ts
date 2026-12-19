@@ -463,9 +463,15 @@ export class MedicalRecordService {
             'Un compte rendu suit une consultation terminée avec ce patient',
           );
         }
+        const consultationDay = tunisDate(appointment.startsAt);
+        if (body.followUpOn && body.followUpOn < consultationDay) {
+          throw new BadRequestException(
+            'Le prochain rendez-vous conseillé est avant la consultation',
+          );
+        }
         return {
           ...common,
-          occurredOn: fromDay(tunisDate(appointment.startsAt)),
+          occurredOn: fromDay(consultationDay),
           appointmentId: body.appointmentId,
           followUpOn: body.followUpOn ? fromDay(body.followUpOn) : null,
         };

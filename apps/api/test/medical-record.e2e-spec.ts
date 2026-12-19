@@ -335,6 +335,11 @@ describe.skipIf(!process.env.DATABASE_URL)('medical record', () => {
         .post(doctorRecord(s.patient.id))
         .send(summary(elsewhere.id))
         .expect(409);
+      // The follow-up can't be before the consultation (1 December).
+      await doctor
+        .post(doctorRecord(s.patient.id))
+        .send({ ...summary(done.id), followUpOn: '2026-11-30' })
+        .expect(400);
       const written = await doctor
         .post(doctorRecord(s.patient.id))
         .send(summary(done.id))

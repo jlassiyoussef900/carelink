@@ -239,6 +239,97 @@ Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.rea
 
 A medicine is `{ id, name, molecule, dosage, form, stock, stockUpdatedAt }`, where `stock` is `available`, `low` or `out_of_stock`. Every word of `q` must be in the brand or the molecule. 400 for an unknown parameter or a text over 100 characters, 404 for an unknown id.
 
+## Pharmacies
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /pharmacies?cityId=1&q=lac&open=true&duty=true&medicineId=…&page=1` | Everyone | `{ items, total, page, pageSize }`, 20 a page, by name. Every filter is optional |
+| `GET /pharmacies/:id` | Everyone | One pharmacy with `hours` and the `duties` of the next 14 days |
+| `GET /pharmacies/mine` | Pharmacist | The pharmacies they work in |
+| `GET /pharmacies/:id/manage` | Pharmacist of it | Same as above with every coming duty and the `stock` |
+| `PUT /pharmacies/:id/hours` | Pharmacist of it | `{ hours: [{ weekday: 1, opensAt: "08:00", closesAt: "13:00" }] }` replaces the week. Answers like `manage` |
+| `POST /pharmacies/:id/duties` | Pharmacist of it | `{ date: "2026-12-20", from: "20:00", to: "08:00" }`: ends the next day when `to` is not after `from`. 201 with `{ id, startsAt, endsAt }` |
+| `DELETE /pharmacies/:id/duties/:dutyId` | Pharmacist of it | 204 |
+| `PUT /pharmacies/:id/stock/:medicineId` | Pharmacist of it | `{ status: "low" }`. Answers `{ status, updatedAt, medicine }` |
+| `DELETE /pharmacies/:id/stock/:medicineId` | Pharmacist of it | 204 |
+| `POST /pharmacies` | Admin | `{ name, cityId, address, phone?, pharmacist: { firstName, lastName, email, password } }`. 201 with the pharmacy and `pharmacists` |
+| `POST /pharmacies/:id/pharmacists` | Admin | `{ firstName, lastName, email, password }`. 201 with the account |
+
+A pharmacy is `{ id, name, address, phone, city, openNow, onDutyNow, closesAt, duty }`. `closesAt` is the end of the hours running now (`"24:00"` is midnight); `duty` is the duty running now or the next one within 24 hours. With `medicineId`, only pharmacies that have it (available or low) and a `stock` field. `open=true`: in its hours or on duty now. `duty=true`: on duty now or within 24 hours.
+
+Errors: 400 for a bad parameter or body (two ranges of one day that overlap, a duty already over or more than 90 days ahead, an unknown city), 401 or 403 for the wrong person, 404 for a pharmacy the pharmacist doesn't work in (the same as one that doesn't exist), an unknown medicine or duty, 409 for an overlapping duty or an email already used.
+
+## Treatments
+
+Patient only (401 without login, 403 for other roles). Another patient's treatment answers 404.
+
+| Method and path | Body | Success |
+|---|---|---|
+| `GET /treatments` | | `{ today, current, finished }`. `finished`: the latest 20 stopped or ended |
+| `POST /treatments` | `{ medicineId?, name, dose, times: ["08:00", …], startDate, endDate?, instructions?, unitsLeft?, unitsPerDose? }` | 201 and the treatment. 404 for an unknown `medicineId` |
+| `PATCH /treatments/:id` | `{ unitsLeft }` (a number, or `null` to stop counting) | The treatment. A new "running out" notice can be sent later |
+| `POST /treatments/:id/stop` | | 201 and the treatment. 409 if already stopped |
+| `PUT /treatments/:id/intakes` | `{ scheduledAt, status: "taken" \| "missed" \| null }` | The treatment. 400 if `scheduledAt` isn't one of its doses, is more than an hour ahead or more than a week ago; 409 if stopped |
+
+A treatment is `{ id, name, dose, times, startDate, endDate, instructions, unitsLeft, unitsPerDose, daysLeft, runningOut, stoppedAt, finished, doses, medicine }`. `doses` are today's: `{ scheduledAt, time, status, due }`. `medicine` is null, or `{ id, name, dosage, form, stock, alternativesAvailable }`.
+
+Reminders aren't a route: while the API runs, it checks every minute (`TreatmentReminders.sendDue()`, started in `main.ts`) and saves `treatment_reminder` notifications. `treatment_refill` notifications are saved when a dose is marked.
+
+## Prescription scan
+
+| Method and path | Who | Body | Success |
+|---|---|---|---|
+| `POST /prescriptions/scan` | Logged in | Form with one file, `photo` (JPEG, PNG or WebP, 5 MB at most) | `{ medicines: [{ name, dosage, certain }] }`, empty if nothing could be read |
+| `POST /prescriptions/check` | Logged in | `{ medicines: [{ name, dosage }] }`, 1 to 15 | `{ items: [{ name, dosage, matches }] }`, where each match is a medicine with its `alternatives` |
+
+`scan` answers 400 for a file that isn't a photo, 413 for one that is too big, 429 after 5 scans in a minute, and 503 when the AI can't be reached or `ANTHROPIC_API_KEY` is missing. `check` matches a brand or a molecule, and treats "1g" and "1000 mg" as the same dosage.
+
+## Waiting room
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /patients/me/waiting-room` | Patient | `{ items }`: one item per appointment of today that is `checked_in` or `in_progress` |
+
+An item is `{ appointmentId, startsAt, checkedInAt, doctor: { id, firstName, lastName }, yourTurn }`. With `yourTurn: false` it also has `position` (1 = next), `ahead`, `waitingTotal`, `consultationRunning` and `estimate: { minutes, perConsultation, basis }`, where `basis` is `today` (average of today's consultations) or `appointments` (booked length). Other patients are never named. 401 without login, 403 for any other role.
+
+## Reminders
+
+No new route: the reminders and "a time came free" notices are notifications (`GET /notifications`), with types `appointment_reminder` and `slot_freed`. `AppointmentReminders.sendDue()` runs every minute from `main.ts`, never in tests. The appointment event now also carries `from`, the status before the change.
+
+## Documents
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /documents` | Patient | `{ documents, doctors }`: their documents, newest first, each with its open `shares`; `doctors` they can share with |
+| `POST /documents` | Patient | Multipart: `file` (PDF, JPEG, PNG or WebP, 5 MB), `title`, `category`, `documentDate` (optional). 201 with the document |
+| `GET /documents/:id/file` | Patient (owner) | The file, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` |
+| `PATCH /documents/:id` | Patient (owner) | `{ title?, category?, documentDate?, checkedText? }`; `checkedText` marks the AI text as checked |
+| `DELETE /documents/:id` | Patient (owner) | 204 |
+| `POST /documents/:id/read-text` | Patient (owner) | The AI reads the text; the document with `aiText`, `aiReadAt` and `textCheckedAt: null`. 5 a minute; 503 when the AI is not available |
+| `PUT /documents/:id/shares/:doctorId` | Patient (owner) | Shares it; 403 for a doctor they have not seen |
+| `DELETE /documents/:id/shares/:doctorId` | Patient (owner) | Withdraws it |
+| `GET /doctors/me/documents` | Doctor | The documents shared with them now, with the patient's name |
+| `GET /doctors/me/documents/:id/file` | Doctor | The file, if shared now; writes `document.opened` in the audit log |
+
+Someone else's document, or one not shared, is always 404. A file that is not a PDF or a photo is 400, a file over 5 MB 413.
+
+## Doctor calendar
+
+All for the doctor only (401 without login, 403 for other roles), on their own data.
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /doctors/me/calendar?week=YYYY-MM-DD` | Doctor | `{ weekStart, previousWeek, nextWeek, days }`: the Monday-to-Sunday week that holds `week` (today when absent). Each day: `date`, `weekday`, `dayOff` (`{ id, reason }` or null), `hours`, `appointments` (`id`, `startsAt`, `endsAt`, `status`, `patient` name, `hasNote`, `canWriteNote`) |
+| `GET /doctors/me/time-off` | Doctor | Periods off from today on |
+| `POST /doctors/me/time-off` | Doctor | `{ startsOn, endsOn, reason? }`. 201 with the period and `appointmentsDuring` (pending or confirmed appointments in it). 400 in the past or over a year, 409 when it overlaps another one |
+| `DELETE /doctors/me/time-off/:id` | Doctor | 204; 404 for another doctor's |
+| `GET /doctors/me/notes/:appointmentId` | Doctor | `{ appointment, note }` (`note` is null before the first save) |
+| `PUT /doctors/me/notes/:appointmentId` | Doctor | `{ text, followUpOn?, followUpDone? }`. 409 before the patient has arrived, 400 for a follow-up before the consultation |
+| `GET /doctors/me/follow-ups` | Doctor | Follow-ups not done yet, soonest first, with the note and the patient's name |
+| `GET /doctors/me/patient-list` | Doctor | Their patients: `id`, name, `consultations`, `lastConsultation`, `nextAppointment`. Nothing else |
+
+Another doctor's appointment is always 404. The free slots (`GET /doctors/:id/slots`) leave out the days off.
+
 ## Medical record
 
 Messages are in French. Dates are `YYYY-MM-DD`.
@@ -270,7 +361,7 @@ Messages are in French. Dates are `YYYY-MM-DD`.
 - `{ kind: "vaccination", title, occurredOn, dose?, details? }`
 - `{ kind: "consultation", appointmentId, title, details, followUpOn? }`: its date is the appointment's day.
 
-Event dates can't be in the future; `endedOn` can't be before `occurredOn`. A correction keeps the kind (and, for a summary, the appointment): else 400.
+Event dates can't be in the future; `endedOn` can't be before `occurredOn`, nor `followUpOn` before the appointment's day. A correction keeps the kind (and, for a summary, the appointment): else 400.
 
 **Entry:** `{ id, kind, title, details, occurredOn, endedOn, reaction, severity, dose, appointmentId, followUpOn, source, author: { firstName, lastName } | null, corrected, createdAt, canChange }`. `canChange`: the person asking wrote it.
 

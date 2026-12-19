@@ -21,4 +21,28 @@
 - A share is checked and held (`FOR SHARE` on its row) during each doctor action, so a withdrawal waits until that action ends and the next one is refused.
 
 - Only fake data in the database and in git. No `.env` or `.env.local` files in git.
+- Treatments are health data: only their patient can read or change them. The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
 - The API never returns password hashes. The user shape is built in one place (`auth/auth-user.ts`).
+
+## Pharmacies
+
+- A pharmacist can only change the pharmacies listed for them in `pharmacy_staff`; the check is in the service, on every route. Another pharmacy answers 404, so nobody learns which pharmacies exist through these routes.
+- Nobody can sign up as a pharmacist: only the admin creates these accounts, and each creation is in the audit log.
+- Pharmacy data says nothing about patients: nothing records who looked for which medicine or pharmacy.
+
+## Waiting room
+
+- A patient only sees their own place. Other patients in the waiting room are counted, never named.
+- The estimate is always shown as one, with how it was calculated, because the doctor can take patients in another order.
+
+## Reminders and freed times
+
+- A "time came free" notice never says who cancelled or moved; it only gives the doctor and the time.
+- Only patients who already have an appointment with that doctor are told, at most 10 for one time.
+
+## Documents
+
+- A document is seen only by its patient and the doctors they share it with, while the share lasts. Ownership is checked in the service on every route; anyone else gets 404.
+- Every opening by a doctor is written in the audit log.
+- The type comes from the file's first bytes; files are sent with `nosniff` and are never cached.
+- The AI reads a document only when the patient asks, and the page says the file is sent to an AI service. Its text is marked as AI text until the patient checks it. Nothing is logged about the content when the reading fails.

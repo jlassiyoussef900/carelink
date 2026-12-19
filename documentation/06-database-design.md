@@ -28,6 +28,18 @@ erDiagram
     users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
     appointments |o--o| appointments : "rescheduled from"
+    cities ||--o{ pharmacies : "is in"
+    pharmacies ||--o{ pharmacy_hours : "opens during"
+    pharmacies ||--o{ pharmacy_duties : "is on duty during"
+    pharmacies ||--o{ pharmacy_stock : has
+    medicines ||--o{ pharmacy_stock : "is stocked as"
+    pharmacies ||--o{ pharmacy_staff : employs
+    users ||--o{ pharmacy_staff : "works as pharmacist"
+
+    patient_profiles ||--o{ treatments : takes
+    medicines |o--o{ treatments : "is linked to"
+    treatments ||--o{ treatment_intakes : "has doses marked"
+
     patient_profiles ||--o{ medical_entries : "has in their record"
     users |o--o{ medical_entries : writes
     appointments |o--o{ medical_entries : "summarised in"
@@ -133,6 +145,27 @@ erDiagram
         text resource_id
         text purpose
     }
+    treatments {
+        uuid id PK
+        uuid patient_id FK
+        uuid medicine_id FK "optional"
+        text name
+        text dose "the patient's text"
+        int_array times "minutes in Tunis"
+        date start_date
+        date end_date
+        int units_left
+        int units_per_dose
+        timestamptz reminded_until
+        timestamptz refill_notice_at
+        timestamptz stopped_at
+    }
+    treatment_intakes {
+        uuid id PK
+        uuid treatment_id FK
+        timestamptz scheduled_at
+        intake_status status "taken or missed"
+    }
 ```
 
 `created_at` and `updated_at` are left out of the diagram.
@@ -140,11 +173,17 @@ erDiagram
 ## Design choices
 
 - **Login is separate from profiles.** `users` holds the account. Medical roles add a `patient_profiles` or `doctor_profiles` row. One person can have several roles.
-- **Roles are an enum plus `user_roles`**, not a `roles` table. The four roles are fixed in the code, so a table would only add a join.
+- **Roles are an enum plus `user_roles`**, not a `roles` table. The five roles (patient, doctor, secretary, admin, pharmacist) are fixed in the code, so a table would only add a join.
 - **Appointments point to profiles, not users.** The database then refuses an appointment whose "doctor" has no doctor profile.
 - **Availability is a weekly pattern** in Tunis local time, stored as minutes after midnight. Free slots are calculated from it and from the booked appointments; they are not stored.
 - **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
+- **Treatments belong to the patient.** `treatments.times` holds minutes after midnight in Tunis (1 to 6 of them), and `dose` is the patient's text from the prescription: nothing in the database computes a dose. A dose is stored only once the patient says something about it, in `treatment_intakes` (unique per treatment and moment). `reminded_until` is the last dose reminded, so a reminder is sent once; `refill_notice_at` does the same for the "running out" notice. Checks: 1 to 6 times between 0 and 1439, end not before start, units not negative, 1 to 20 units per dose. A linked medicine that is deleted leaves the treatment, unlinked.
 - **Medicines stand alone.** `medicines` has no link to patients or appointments, so nothing says who looked for what. Alternatives aren't stored: they are the rows with the same molecule, dosage and form. `search_text` is the brand and molecule in lower case without accents.
+- **Doctor calendar:** `doctor_time_off` (first and last day, an optional reason; a constraint refuses two overlapping periods of one doctor), `consultation_notes` (one per appointment, the doctor's private text, an optional follow-up day and when it was done). Checks: last day not before the first, at most a year, note length, a done follow-up needs a day.
+- **Documents:** `documents` (name, category, date, type, size, the AI text and when it was read and checked), `document_contents` (the bytes, apart, so lists never load them; kept in the database so both of us see the same files on Neon), `document_shares` (one row per document and doctor, withdrawn with `revoked_at`). Checks: name length, 1 byte to 5 MB, only PDF, JPEG, PNG and WebP, a checked text needs a text.
+- **Reminders:** `appointments.reminded_day_at` and `reminded_soon_at` record the reminders already sent, so each goes out once even with two APIs running (a guarded `updateMany`). Notification type `slot_freed`.
+- **Waiting room:** no new table. `appointments.started_at` and `completed_at` are set by the lifecycle and give today's real consultation lengths for the estimate; a check refuses an end before the start. Notification types `queue_next` and `queue_turn`.
+- **Pharmacies:** hours are a weekly pattern in minutes after midnight, Tunis time, like availability; a night past midnight is two rows (20:00–24:00, then 00:00–08:00 the next day). Duties are real moments (`timestamptz`), at most 24 hours, and a constraint refuses two overlapping duties of one pharmacy. `pharmacy_stock` is what one pharmacy says about one medicine; no row means it said nothing. It is separate from the national `medicines.stock`. Pharmacists are linked to pharmacies in `pharmacy_staff`, many to many, and need no profile.
 - **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
 - **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.
 - **One table for the whole medical record.** `medical_entries` holds conditions, allergies, vaccinations and consultation summaries, with a `kind` and a few columns that only some kinds use. The timeline is then one query. FHIR would split them (Condition, AllergyIntolerance, Immunization, Encounter); a mapping is easy later.
@@ -197,7 +236,7 @@ Run from the repo root, after `neon init` has created `.env.local`.
 | `npm run db:deploy` | Apply the migrations that your database is missing. Never deletes data |
 | `npm run db:seed` | Add the fake data. Safe to repeat: it only rebuilds its own demo appointments |
 | `npm run db:migrate` | Create a migration after changing `schema.prisma` |
-| `npm run test:e2e -w api` | Test the rules above. Every test is rolled back |
+| `npm run test:e2e -w api` | Test the rules above, 4 test files at a time. Tests are rolled back, except the few that need two real transactions at once: they delete what they create |
 
 **`db:migrate` can offer to reset the database, which deletes everything in it. We share one database, so answer no** and find out what differs first. To experiment, use a throwaway Neon branch (`neon checkout <name> --create`).
 
@@ -210,10 +249,7 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Admin | `admin@carelink.test` |
 | Secretary | `secretary@carelink.test` (works for Dr Amira and Dr Karim) |
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
+| Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
-
-## Not modelled yet
-
-- **Days off and holidays.** Doctors can only describe a usual week.

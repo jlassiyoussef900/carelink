@@ -24,5 +24,5 @@ export function useApi<T>(path: string) {
     setError(undefined);
     setAttempt(attempt + 1);
   }
-  return { data, setData, failed: error !== undefined, reload };
+  return { data, setData, error, failed: error !== undefined, reload };
 }

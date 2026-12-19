@@ -1,4 +1,4 @@
-export type Role = 'patient' | 'doctor' | 'secretary' | 'admin';
+export type Role = 'patient' | 'doctor' | 'secretary' | 'admin' | 'pharmacist';
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -218,6 +218,240 @@ export type MedicineWithAlternatives = Medicine & { alternatives: Medicine[] };
 
 /** At most 20 items; `total` counts every match. */
 export type MedicineSearchResult = { items: Medicine[]; total: number };
+
+/** What the AI read. `certain` is false when the patient has to look again. */
+export type ReadMedicine = { name: string; dosage: string; certain: boolean };
+
+export type CheckedMedicine = {
+  name: string;
+  dosage: string;
+  /** Exactly this brand or molecule and this dosage. In stock first. */
+  matches: MedicineWithAlternatives[];
+};
+
+export type IntakeStatus = 'taken' | 'missed';
+
+/** One dose of today. `due`: it can be marked now (from an hour before). */
+export type Dose = {
+  scheduledAt: string;
+  time: string;
+  status: IntakeStatus | null;
+  due: boolean;
+};
+
+/** A medicine the patient takes, copied from the doctor's instructions. */
+export type Treatment = {
+  id: string;
+  name: string;
+  dose: string;
+  times: string[];
+  startDate: string;
+  endDate: string | null;
+  instructions: string | null;
+  unitsLeft: number | null;
+  unitsPerDose: number;
+  daysLeft: number | null;
+  runningOut: boolean;
+  stoppedAt: string | null;
+  finished: boolean;
+  doses: Dose[];
+  medicine: {
+    id: string;
+    name: string;
+    dosage: string;
+    form: string;
+    stock: StockStatus;
+    alternativesAvailable: number;
+  } | null;
+};
+
+export type Treatments = {
+  today: string;
+  current: Treatment[];
+  finished: Treatment[];
+};
+
+/** A duty ("garde"): open even outside the opening hours. */
+export type PharmacyDuty = { id?: string; startsAt: string; endsAt: string };
+
+/** Times as 'HH:MM', Tunis time; '24:00' is midnight at the end of the day. */
+export type PharmacyHours = {
+  weekday: number;
+  opensAt: string;
+  closesAt: string;
+};
+
+/** A pharmacy in the search results. */
+export type Pharmacy = {
+  id: string;
+  name: string;
+  address: string;
+  phone: string | null;
+  city: { id: number; name: string; governorate: string };
+  openNow: boolean;
+  onDutyNow: boolean;
+  /** When the hours running now end, or null. */
+  closesAt: string | null;
+  /** The duty running now, or the next one within 24 hours. */
+  duty: PharmacyDuty | null;
+  /** Only when searching for a medicine. */
+  stock?: { status: StockStatus; updatedAt: string } | null;
+};
+
+export type PharmacySearchResult = {
+  items: Pharmacy[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type PharmacyDetail = Omit<Pharmacy, 'stock'> & {
+  hours: PharmacyHours[];
+  duties: Required<PharmacyDuty>[];
+};
+
+export type PharmacyStockRow = {
+  status: StockStatus;
+  updatedAt: string;
+  medicine: Pick<Medicine, 'id' | 'name' | 'molecule' | 'dosage' | 'form'>;
+};
+
+/** What a pharmacist of the pharmacy sees. */
+export type ManagedPharmacy = PharmacyDetail & { stock: PharmacyStockRow[] };
+
+/** A pharmacy a pharmacist works in. */
+export type OwnPharmacy = Pick<
+  Pharmacy,
+  'id' | 'name' | 'address' | 'phone' | 'city'
+>;
+
+/** The patient's place in one doctor's waiting room today. */
+export type WaitingRoomPlace = {
+  appointmentId: string;
+  startsAt: string;
+  checkedInAt: string | null;
+  doctor: { id: string; firstName: string; lastName: string };
+} & (
+  | { yourTurn: true }
+  | {
+      yourTurn: false;
+      position: number;
+      ahead: number;
+      waitingTotal: number;
+      consultationRunning: boolean;
+      /** An estimate, always shown as one. */
+      estimate: {
+        minutes: number;
+        perConsultation: number;
+        basis: 'today' | 'appointments';
+      };
+    }
+);
+
+export type WaitingRooms = { items: WaitingRoomPlace[] };
+
+export type DocumentCategory =
+  | 'prescription'
+  | 'lab_result'
+  | 'imaging'
+  | 'report'
+  | 'vaccination'
+  | 'other';
+
+/** A patient's document. `aiText` is read by AI: shown as such until checked. */
+export type PatientDocument = {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  documentDate: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  aiText: string | null;
+  aiReadAt: string | null;
+  textCheckedAt: string | null;
+  createdAt: string;
+  shares: { sharedAt: string; doctor: { id: string; firstName: string; lastName: string } }[];
+};
+
+export type MyDocuments = {
+  documents: PatientDocument[];
+  /** The doctors the patient can share with. */
+  doctors: { id: string; firstName: string; lastName: string }[];
+};
+
+/** A document shared with the doctor. */
+export type SharedDocument = Omit<PatientDocument, 'shares'> & {
+  sharedAt: string;
+  patient: { firstName: string; lastName: string };
+};
+
+/** A day of the doctor's week calendar. */
+export type CalendarDay = {
+  date: string;
+  weekday: number;
+  dayOff: { id: string; reason: string | null } | null;
+  hours: { start: string; end: string }[];
+  appointments: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+    hasNote: boolean;
+    canWriteNote: boolean;
+  }[];
+};
+
+export type CalendarWeek = {
+  weekStart: string;
+  previousWeek: string;
+  nextWeek: string;
+  days: CalendarDay[];
+};
+
+/** A period the doctor doesn't work, first and last day included. */
+export type TimeOff = {
+  id: string;
+  startsOn: string;
+  endsOn: string;
+  reason: string | null;
+};
+
+/** The doctor's private note on one appointment. */
+export type ConsultationNote = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string | null;
+  followUpDoneAt: string | null;
+};
+
+export type NoteView = {
+  appointment: {
+    id: string;
+    startsAt: string;
+    endsAt: string;
+    status: AppointmentStatus;
+    patient: { firstName: string; lastName: string };
+  };
+  note: ConsultationNote | null;
+};
+
+export type FollowUp = {
+  appointmentId: string;
+  text: string;
+  followUpOn: string;
+  consultationOn: string;
+  patient: { firstName: string; lastName: string };
+};
+
+export type DoctorPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  consultations: number;
+  lastConsultation: string | null;
+  nextAppointment: string | null;
+};
 
 export type EntryKind = "condition" | "allergy" | "vaccination" | "consultation";
 export type AllergySeverity = "mild" | "moderate" | "severe";

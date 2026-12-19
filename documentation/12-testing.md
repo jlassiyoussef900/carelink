@@ -1,3 +1,18 @@
 # Testing
 
-_To be written. See documentation/README.md for the owner._
+| Command (repo root) | What it runs |
+|---|---|
+| `npm test` | Unit tests of the API rules. No database needed |
+| `npm run test:e2e -w api` | API requests against a real PostgreSQL database |
+
+## How the e2e tests use the database
+
+- Almost every test runs in a transaction that is rolled back (`apps/api/test/rolled-back.ts`), so it leaves nothing behind.
+- A few tests need two real transactions at the same moment (`booking`, `rescheduling`, `same-moment`). They commit their rows with a unique tag and delete them at the end. Another test file can see these rows for a short time.
+- Four test files run at a time (`maxWorkers` in `apps/api/vitest.config.e2e.ts`). With every file at once, Neon refused some transactions; with one file at a time, the suite took more than 8 minutes. With four, it takes about 85 seconds (212 tests, 2026-12-19).
+
+## A bug the tests found
+
+The doctor search sometimes answered 500. Prisma reads a doctor's profile first, then the account, specialty and city in separate queries, so a doctor deleted in between had a profile and no account. The search now leaves that doctor out, and the public profile answers 404 (`doctors.service.spec.ts`).
+
+_To add: the browser and accessibility checks._
