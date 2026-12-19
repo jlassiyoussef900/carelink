@@ -18,15 +18,15 @@ interface Transition {
 
 const beforeStart = {
   check: (startsAt: Date, now: Date) => now < startsAt,
-  otherwise: 'This appointment has already started',
+  otherwise: 'Ce rendez-vous a déjà commencé',
 };
 const afterStart = {
   check: (startsAt: Date, now: Date) => now >= startsAt,
-  otherwise: 'This appointment has not started yet',
+  otherwise: 'Ce rendez-vous n’a pas encore commencé',
 };
 const sameDay = {
   check: (startsAt: Date, now: Date) => tunisDate(startsAt) === tunisDate(now),
-  otherwise: 'Check-in is only possible on the day of the appointment',
+  otherwise: 'L’arrivée s’enregistre seulement le jour du rendez-vous',
 };
 
 /**
@@ -49,6 +49,23 @@ const transitions: Transition[] = [
   { from: 'in_progress', to: 'completed', by: ['doctor'] },
 ];
 
+/** The words the pages use for each status. */
+const statusText: Record<AppointmentStatus, string> = {
+  pending: 'en attente',
+  confirmed: 'confirmé',
+  checked_in: 'arrivé',
+  in_progress: 'en consultation',
+  completed: 'terminé',
+  cancelled: 'annulé',
+  no_show: 'absent',
+  rescheduled: 'déplacé',
+};
+const actorText: Record<Actor, string> = {
+  patient: 'Un patient',
+  doctor: 'Un médecin',
+  secretary: 'Un secrétaire',
+};
+
 export type TransitionResult =
   | { allowed: true }
   | { allowed: false; reason: 'role' | 'state'; message: string };
@@ -62,11 +79,11 @@ export function checkTransition(
   const { status: from, startsAt } = appointment;
   const transition = transitions.find((t) => t.from === from && t.to === to);
   if (!transition) {
-    const message = `An appointment can't go from ${from} to ${to}`;
+    const message = `Un rendez-vous « ${statusText[from]} » ne peut pas passer à « ${statusText[to]} »`;
     return { allowed: false, reason: 'state', message };
   }
   if (!transition.by.includes(actor)) {
-    const message = `A ${actor} can't do this`;
+    const message = `${actorText[actor]} ne peut pas faire cela`;
     return { allowed: false, reason: 'role', message };
   }
   if (transition.when && !transition.when.check(startsAt, now)) {

@@ -188,7 +188,8 @@ export function DutyPlanner({
         </p>
         <button
           type="submit"
-          disabled={busy}
+          // Not `disabled`: that would drop the keyboard focus while saving.
+          aria-disabled={busy}
           className={`${primaryButton} mt-3`}
         >
           Ajouter la garde

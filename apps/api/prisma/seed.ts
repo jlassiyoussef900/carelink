@@ -1,8 +1,9 @@
 /**
  * Fake demo data. Every person here is invented.
  *
- * Safe to run again: accounts that already exist are left alone, and only the
- * demo appointments are rebuilt, so that their dates stay close to today.
+ * Safe to run again: accounts that already exist are left alone. The demo
+ * appointments are rebuilt, so that their dates stay close to today, and what a
+ * rehearsal of the demo left behind is removed.
  */
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
@@ -296,6 +297,9 @@ function demoEntryId(n: number): string {
   return `00000000-0000-7000-8001-${String(n).padStart(12, '0')}`;
 }
 
+/** Sami's daughter, who has no account. */
+const LINA_PROFILE_ID = '01a27b13-0000-7000-8000-0000000000c2';
+
 async function seed(tx: Prisma.TransactionClient) {
   const cityIds = new Map<string, number>();
   for (const city of cities) {
@@ -517,9 +521,27 @@ async function seed(tx: Prisma.TransactionClient) {
     appointment_rescheduled: 'Votre rendez-vous a été déplacé.',
   };
 
-  // Their notifications are removed with them (ON DELETE CASCADE).
+  // What a rehearsal left behind goes too: the appointments of the demo
+  // patients with the demo doctors, and the summaries written for them.
+  const demoDoctors = [...doctorIds.values()];
+  const demoPatientIds = [
+    ...[...patientIds.values()].map(({ profileId }) => profileId),
+    LINA_PROFILE_ID,
+  ];
+  await tx.medicalEntry.deleteMany({
+    where: {
+      kind: 'consultation',
+      patientId: { in: demoPatientIds },
+      authorId: { in: demoDoctors.map(({ userId }) => userId) },
+    },
+  });
+  // Their notifications and private notes are removed with them (ON DELETE
+  // CASCADE).
   await tx.appointment.deleteMany({
-    where: { id: { in: appointments.map((_, i) => demoAppointmentId(i + 1)) } },
+    where: {
+      doctorId: { in: demoDoctors.map(({ profileId }) => profileId) },
+      patientId: { in: demoPatientIds },
+    },
   });
 
   for (const [index, demo] of appointments.entries()) {
@@ -535,10 +557,11 @@ async function seed(tx: Prisma.TransactionClient) {
         startsAt,
         endsAt: new Date(startsAt.getTime() + 30 * 60_000),
         status: demo.status,
-        // Ten minutes early.
+        // Ten minutes early, but never later than now: in the waiting list, the
+        // next patient to arrive must come after.
         checkedInAt:
           demo.status === 'checked_in'
-            ? new Date(startsAt.getTime() - 10 * 60_000)
+            ? new Date(Math.min(startsAt.getTime() - 10 * 60_000, Date.now()))
             : null,
         rescheduledFromId: demo.replaces
           ? demoAppointmentId(demo.replaces)
@@ -612,7 +635,6 @@ async function seed(tx: Prisma.TransactionClient) {
 
   // Sami's daughter has no account. Ines lets him help, but not see her record.
   const linaUser = '01a27b13-0000-7000-8000-0000000000c1';
-  const linaProfile = '01a27b13-0000-7000-8000-0000000000c2';
   await tx.user.upsert({
     where: { id: linaUser },
     create: {
@@ -621,14 +643,14 @@ async function seed(tx: Prisma.TransactionClient) {
       lastName: 'Demo-Ayari',
       roles: { create: { role: 'patient' } },
       patientProfile: {
-        create: { id: linaProfile, dateOfBirth: new Date('2018-05-04') },
+        create: { id: LINA_PROFILE_ID, dateOfBirth: new Date('2018-05-04') },
       },
     },
     update: { status: 'active' },
   });
   const demoLinks = [
     {
-      patientId: linaProfile,
+      patientId: LINA_PROFILE_ID,
       kind: 'guardian' as const,
       relationship: 'parent' as const,
       canRecord: true,

@@ -232,7 +232,8 @@ export function HoursEditor({
         </div>
         <button
           type="submit"
-          disabled={sending}
+          // Not `disabled`: that would drop the keyboard focus while saving.
+          aria-disabled={sending}
           className={`${primaryButton} mt-4`}
         >
           {sending ? "Enregistrement…" : "Enregistrer les horaires"}
