@@ -494,14 +494,14 @@ export class AppointmentsService {
     } catch (error) {
       if (isOverlapError(error)) {
         throw new ConflictException(
-          'Another appointment is already confirmed at this time',
+          'Un autre rendez-vous est déjà confirmé à cette heure',
         );
       }
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2025'
       ) {
-        throw new ConflictException('This appointment was just changed');
+        throw new ConflictException('Ce rendez-vous vient de changer');
       }
       throw error;
     }
@@ -596,7 +596,7 @@ export class AppointmentsService {
       select: appointmentFields,
     });
     const actor = row && (await this.actorFor(user, row));
-    if (!row || !actor) throw new NotFoundException('Appointment not found');
+    if (!row || !actor) throw new NotFoundException('Rendez-vous introuvable');
     return { row, actor };
   }
 

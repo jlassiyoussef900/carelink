@@ -122,7 +122,7 @@ export class AvailabilityService {
       },
       select: slotFields(from, query.days),
     });
-    if (!doctor) throw new NotFoundException('Doctor not found');
+    if (!doctor) throw new NotFoundException('Médecin introuvable');
     return slotsOf(doctor, from, query.days, now);
   }
 
@@ -152,7 +152,7 @@ export class AvailabilityService {
       where: { userId },
       select: { id: true },
     });
-    if (!doctor) throw new NotFoundException('Fill in your profile first');
+    if (!doctor) throw new NotFoundException('Remplissez d’abord votre profil');
     return doctor.id;
   }
 }

@@ -232,7 +232,7 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
         'confirmed',
         409,
       );
-      expect(message).toMatch(/already confirmed/);
+      expect(message).toMatch(/déjà confirmé/);
       expect(
         await tx.appointment.count({
           where: { id: { in: [request.id, other.id] }, status: 'pending' },
@@ -269,7 +269,7 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       );
       await expect(
         service.changeStatus(doctorUser, id, { status: 'confirmed' }),
-      ).rejects.toThrow('just changed');
+      ).rejects.toThrow('vient de changer');
     }));
 
   it("shows a doctor one day and all open requests, but nobody else's", () =>
