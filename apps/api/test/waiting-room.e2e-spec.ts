@@ -189,6 +189,26 @@ describe.skipIf(!process.env.DATABASE_URL)('waiting room', () => {
       expect((await waitingRoom(a.userId)).items).toHaveLength(1);
     }));
 
+  it('ignores a consultation left open on an earlier day', () =>
+    rolledBack(async (tx) => {
+      const { newPatient, book, waitingRoom } = await setup(tx);
+      const a = await newPatient('Amel');
+      const b = await newPatient('Badr');
+      const yesterday = new Date(Date.now() - 24 * 60 * MINUTE);
+      await book(b.id, 'in_progress', {
+        startsAt: yesterday,
+        endsAt: new Date(yesterday.getTime() + 30 * MINUTE),
+        checkedInAt: yesterday,
+        startedAt: yesterday,
+      });
+      await book(a.id, 'checked_in', { checkedInAt: ago(20) });
+      expect((await waitingRoom(a.userId)).items[0]).toMatchObject({
+        position: 1,
+        consultationRunning: false,
+        estimate: { minutes: 0 },
+      });
+    }));
+
   it('tells the patient who is next and whose turn it is', () =>
     rolledBack(async (tx) => {
       const { doctor, newPatient, book, as } = await setup(tx);
