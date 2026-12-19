@@ -98,3 +98,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | Password links show on a development page, kept in memory | We have no email service, and the links must not be readable in the database we share |
 | 2026-12-19 | The browser crops the photo to a small square before sending it | Small files in the database, no image library in the API, and the place written by a phone is left out |
 | 2026-12-19 | Real medicines, pharmacies and doctors wait until after the project (Youssef) | No public file with clear terms of reuse was found, and real doctors with invented bookings would mislead people |
+| 2026-12-19 | "Au cabinet" and "À domicile" are information and a search filter, not a choice when booking (Youssef) | Choosing it when booking changes booking, moving and the calendar, and needs an address and travel time; building stops on 22 December |
+| 2026-12-19 | The next free time is calculated at each search, not stored | It can never disagree with the booking page. With thousands of doctors it should be stored |

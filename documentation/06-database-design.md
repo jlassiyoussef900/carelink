@@ -99,6 +99,8 @@ erDiagram
         verification_status verification_status
         text bio
         text clinic_address
+        language[] languages
+        consultation_type[] consultation_types
     }
     cities {
         int id PK
@@ -235,6 +237,7 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `medical_entries_one_summary_per_appointment` | At most one current consultation summary per appointment (partial unique index) |
 | `medical_entries_appointment_only_for_consultation`, `_consultation_by_doctor` | Only a consultation points to an appointment, and only a doctor writes one |
 | `record_shares_one_open_share` | At most one open share per patient and doctor (partial unique index) |
+| `doctor_profiles_consultation_types_check` | A doctor has at least one consultation type |
 | `photos_type_check`, `photos_size_check` | A photo is a JPEG, PNG or WebP, of 2 MB at most |
 | `users_login_check` | An email and a password are stored together, or neither |
 | `family_links_open_key`, `family_links_guardian_key` | One open link per patient and helper, one guardian per patient (partial unique indexes) |

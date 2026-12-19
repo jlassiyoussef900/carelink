@@ -72,21 +72,27 @@ It replaces the whole profile, so an optional field that is left out is cleared.
 
 ## Doctor search
 
-`GET /doctors?q=&specialtyId=&cityId=&page=`. Anyone, no login.
+`GET /doctors?q=&specialtyId=&cityId=&language=&consultationType=&within=&sort=&page=`. Anyone, no login.
 
 | Parameter | Rule |
 |---|---|
 | `q` | Optional, at most 100 characters and 5 words. Each word must be in the first or last name (case ignored) |
 | `specialtyId`, `cityId` | Optional whole numbers (digits only, up to 2147483647). An id that doesn't exist gives no results |
+| `language` | Optional: `ar`, `fr`, `en`, `it` or `de` |
+| `consultationType` | Optional: `clinic` or `home` |
+| `within` | Optional: `1`, `3` or `7`. Only doctors with a free slot within these days, today included |
+| `sort` | Optional: `name` (default) or `nextSlot`, the earliest free slot first and doctors without one last |
 | `page` | Optional, from 1 to 1000 (default 1). 20 results per page |
 
 An empty value (`?cityId=`) means "no filter". Unknown parameters are refused.
 
-**Answer:** `{ items, total, page, pageSize }`. Each item has the public profile fields: `id`, `firstName`, `lastName`, `bio`, `clinicAddress`, `specialty`, `city`. Sorted by last name, then first name.
+**Answer:** `{ items, total, page, pageSize }`. Each item has the public profile fields: `id`, `firstName`, `lastName`, `bio`, `clinicAddress`, `languages`, `consultationTypes`, `specialty`, `city`, `photoId`, and `nextSlot` (the start of the next free slot within 14 days, or null).
+
+`PUT /doctors/me` also takes `languages` (default none) and `consultationTypes` (at least one, default `["clinic"]`).
 
 | Error | When |
 |---|---|
-| 400 | `page` or an id is not a whole number in range, more than 5 words, more than 100 characters, a NUL character in `q`, or an unknown parameter |
+| 400 | Another value for `language`, `consultationType`, `within` or `sort`, `page` or an id is not a whole number in range, more than 5 words, more than 100 characters, a NUL character in `q`, or an unknown parameter |
 
 ## Availability
 

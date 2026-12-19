@@ -9,7 +9,7 @@
 
 - Almost every test runs in a transaction that is rolled back (`apps/api/test/rolled-back.ts`), so it leaves nothing behind.
 - A few tests need two real transactions at the same moment (`booking`, `rescheduling`, `same-moment`). They commit their rows with a unique tag and delete them at the end. Another test file can see these rows for a short time.
-- Four test files run at a time (`maxWorkers` in `apps/api/vitest.config.e2e.ts`). With every file at once, Neon refused some transactions; with one file at a time, the suite took more than 8 minutes. With four, it takes about 105 seconds (310 tests, 2026-12-19).
+- Four test files run at a time (`maxWorkers` in `apps/api/vitest.config.e2e.ts`). With every file at once, Neon refused some transactions; with one file at a time, the suite took more than 8 minutes. With four, it takes about 110 seconds (317 tests, 2026-12-19).
 
 - Sometimes a test process stops by itself while it starts ("Worker exited unexpectedly"), before any of its tests run. Seen twice on 2026-12-19, on Windows; the next run always passed. The cause isn't known. Run the suite again, and look at the file that is missing.
 
