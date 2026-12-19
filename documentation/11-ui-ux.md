@@ -207,3 +207,17 @@ States: loading, load failed ("Réessayer"), page out of date, saving ("Enregist
 **"Pour qui ?"** on the appointments, waiting room, treatments and record pages, and in the booking box. It shows only to someone who can act for another person in that area. The choice is in the address (`?pour=`), so a reload keeps it, and a green line says "Vous agissez pour …". Changing the person starts the page from zero, so one person's data never stays under another's name. An address without permission shows a refusal, never the user's own data. What a caregiver can't do isn't shown.
 
 States: loading, empty, service down ("Réessayer"), saved (green message, gets the focus), refused (red message, gets the focus). Repeated buttons carry the person's name for screen readers. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.
+
+## Account
+
+All in French with the look of the doctor pages. `/login` has a link "Forgot your password?".
+
+| Screen | Path | States |
+|---|---|---|
+| Forgotten password | `/forgot-password` | Form, sending, sent (the same sentence for every email), wrong address, too many calls, service down |
+| New password | `/reset-password#token=…` | Form, too short, two different passwords, link that no longer works (with a link to ask again), saved |
+| Demonstration messages | `/dev/outbox` | Loading, none, list with "Ouvrir le lien", not available |
+| My account | `/account` | Photo (initials without one; saved, removed, not a photo, refused), my pages, log out, deletion |
+| Deletion | same page | What goes and what stays, then the password; wrong password, refused with the reason, then `/account/deleted`. A professional account sees why it can't |
+
+Doctors' photos show in the search and on their page, next to the name, so screen readers skip them. Messages get the focus or are announced. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.

@@ -48,6 +48,7 @@ flowchart TD
         calendar[doctor-calendar]
         record[medical-record]
         family[family]
+        account[account]
     end
     documents -->|file| claude
     appointments -.->|event| reminders
@@ -85,6 +86,7 @@ flowchart TD
 | `waiting-room` | A patient's place in today's waiting room and the estimated wait; tells the next patient and the patient whose turn it is (listens to the appointment events) |
 | `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
 | `medical-record` | The patient's record, the doctors it is shared with, and consultation summaries, with an audit row for each read by a doctor and each change |
+| `account` | Forgotten password, photos, deleting an account, and the development page that shows messages instead of sending emails |
 | `family` | Children without an account, invitations and accesses, and the guard that lets a family member act for a patient |
 | `prisma` | The one connection to the database |
 

@@ -18,6 +18,8 @@ erDiagram
     users ||--o| patient_profiles : "may be"
     users ||--o| doctor_profiles : "may be"
     users ||--o{ notifications : receives
+    users |o--o| photos : shows
+    users ||--o{ password_resets : asks
     users |o--o{ audit_logs : performs
     cities |o--o{ patient_profiles : "lives in"
     cities ||--o{ doctor_profiles : "works in"
@@ -168,6 +170,16 @@ erDiagram
         timestamptz scheduled_at
         intake_status status "taken or missed"
     }
+    photos {
+        uuid id PK
+        text mime_type
+        bytea data
+    }
+    password_resets {
+        text token_hash PK
+        uuid user_id FK
+        timestamptz expires_at
+    }
     family_links {
         uuid id PK
         uuid patient_id FK "who is helped"
@@ -205,7 +217,9 @@ erDiagram
 - **Medical entries are never overwritten.** A correction adds a row whose `replaces_id` points to the old one, which becomes `replaced`. A mistake becomes `entered_in_error`. `source` says whether the patient or a doctor wrote it (brief 8.2, rules 3 and 7).
 - **Sharing is a history.** `record_shares` keeps every share; withdrawing sets `revoked_at`, sharing again adds a row.
 - **Family:** a child is a `users` row without email and password, with the `patient` role and a patient profile, so every page that shows a patient works unchanged. `family_links` says who helps whom. Ended links stay as history. Notification types `family_invitation` and `family_update`.
-- **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
+- **Deleting an account keeps the row.** The appointments point to it, so `users` stays with status `deleted`, the name "Compte supprimé" and no email, phone, password or photo. The email can then be used again. Audit logs survive.
+- **Photos:** `photos` holds the bytes, and `users.photo_id` points to it. A new photo gets a new id, which is enough to know whether there is one, without reading it.
+- **Password links:** `password_resets` keeps only the SHA-256 of the token, and a link is deleted when it is used. `users.sessions_valid_from` refuses login tokens issued before a password reset.
 
 ## Rules enforced by the database
 
@@ -221,6 +235,7 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `medical_entries_one_summary_per_appointment` | At most one current consultation summary per appointment (partial unique index) |
 | `medical_entries_appointment_only_for_consultation`, `_consultation_by_doctor` | Only a consultation points to an appointment, and only a doctor writes one |
 | `record_shares_one_open_share` | At most one open share per patient and doctor (partial unique index) |
+| `photos_type_check`, `photos_size_check` | A photo is a JPEG, PNG or WebP, of 2 MB at most |
 | `users_login_check` | An email and a password are stored together, or neither |
 | `family_links_open_key`, `family_links_guardian_key` | One open link per patient and helper, one guardian per patient (partial unique indexes) |
 | `family_links_some_access_check`, `_guardian_check`, `_ended_check` | A link opens at least one area; a guardian has all three and is never pending; an ended link has a date |

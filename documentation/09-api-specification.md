@@ -411,3 +411,20 @@ Send the header `X-Patient-Id: <patientId>` (on the web: the `patientId` option 
 A new patient route that should work for family members needs `@ActsFor('appointments' | 'treatments' | 'record')`, with `'guardian'` as second argument if a caregiver can't use it.
 
 **Audit actions:** `family_child.created`, `family_child.deleted`, `family_link.invited`, `family_link.accepted`, `family_link.changed`, `family_link.ended`, and `medical_record.read` when a family member opens a record.
+
+## Account
+
+| Method and path | Who | Body | Answer |
+|---|---|---|---|
+| `POST /auth/forgot-password` | Anyone | `{ email }` | Always 204 for a valid email. 429 after 5 calls a minute |
+| `POST /auth/reset-password` | Anyone | `{ token, password }` (8 to 72 characters) | 204. 400 for a link that is used, unknown or too old. 429 after 5 calls a minute |
+| `GET /dev/outbox` | The same computer, not in production | none | The last 20 messages: `[{ to, subject, text, link, sentAt }]`. Otherwise 404 |
+| `POST /account/photo` | Logged in | a form with `file` | 201, `{ photoId }`. 400 for another type, 413 above 2 MB |
+| `GET /account/photo` | Logged in | none | The photo, or 404 |
+| `DELETE /account/photo` | Logged in | none | 204 |
+| `GET /doctors/:id/photo` | Anyone | none | The photo of a verified, active doctor, or 404 |
+| `POST /account/delete` | A patient | `{ password }` | 204, cookie cleared. 403 for a wrong password or a professional account, 409 with a child's profile or on the day at the clinic |
+
+`photoId` is also in the user (`GET /auth/me`) and in each doctor (`GET /doctors`, `GET /doctors/:id`): null without a photo, and different for each new one, so it goes in the address of the picture.
+
+**Audit actions:** `account.password_reset`, `account.deleted`.
