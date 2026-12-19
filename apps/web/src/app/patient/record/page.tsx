@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RecordView } from "@/components/medical-record/record-view";
+import { ForPerson } from "@/components/for-person";
 import { RequireAuth } from "@/components/require-auth";
 import { muted, narrowContainer, page, pageTitle } from "@/lib/doctor-theme";
 import { SharesPanel } from "./shares-panel";
@@ -16,8 +17,10 @@ export default function PatientRecordPage() {
             Vos maladies, allergies, vaccins et comptes rendus de consultation,
             au même endroit. Vous seul décidez quels médecins le voient.
           </p>
-          <RecordView path="/patients/me/record" viewer="patient" />
-          <SharesPanel />
+          <ForPerson area="record">
+            <RecordView path="/patients/me/record" viewer="patient" />
+            <SharesPanel />
+          </ForPerson>
         </div>
       </main>
     </RequireAuth>

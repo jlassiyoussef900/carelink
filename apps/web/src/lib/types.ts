@@ -148,6 +148,8 @@ export type Notifications = {
     content: string;
     readAt: string | null;
     createdAt: string;
+    /** The child it is about; null for the reader's own. */
+    person: (PersonName & { patientId: string }) | null;
     appointment: {
       id: string;
       startsAt: string;
@@ -535,4 +537,36 @@ export type DoctorPatientRecord = {
   entries: MedicalEntry[];
   /** Completed appointments of this doctor that have no summary yet. */
   toSummarize: { id: string; startsAt: string }[];
+};
+
+/** What a family member may do for a patient. */
+export type Can = {
+  appointments: boolean;
+  treatments: boolean;
+  record: boolean;
+};
+
+/** What the helper is to the person helped. */
+export type Relationship = "parent" | "child" | "spouse" | "sibling" | "other";
+
+/** The name is the other person's: the patient, or the helper. */
+export type FamilyLink = {
+  id: string;
+  patientId: string;
+  /** A guardian created the profile of a child, who has no account. */
+  kind: "guardian" | "caregiver";
+  relationship: Relationship;
+  status: "pending" | "active";
+  firstName: string;
+  lastName: string;
+  can: Can;
+};
+
+export type Family = {
+  /** Those I can act for. */
+  people: FamilyLink[];
+  /** Those who ask for my help. */
+  invitations: FamilyLink[];
+  /** Those who can act for me, also the ones who haven't answered. */
+  caregivers: FamilyLink[];
 };

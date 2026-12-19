@@ -209,3 +209,16 @@ Each person documents their own features here.
 | MR-4 | A doctor sees a record only after the patient shares it with them. The patient shares only with a doctor they consult (a request still waiting for an answer is enough, so the doctor can prepare), and can withdraw at any time. Secretaries and admins never see records. |
 | MR-5 | A doctor with a share adds entries, and writes one consultation summary per completed appointment with that patient (diagnosis, advice, and a follow-up date that is not before the consultation). The patient reads it in their record. |
 | MR-6 | Every read of a record by a doctor, every change and every share or withdrawal is written to the audit log, in the same transaction. |
+
+## Family
+
+| ID | Requirement |
+|---|---|
+| FA-1 | At `/patient/family`, a patient creates the profile of a child under 18, who has no account and can't log in. The parent confirms being the legal guardian, and can then do everything the child could do as a patient. |
+| FA-2 | A child's profile can be deleted only while it has no appointment, treatment or medical record entry. |
+| FA-3 | A patient invites an adult who has a patient account, and opens one or more of three areas: appointments, treatments, medical record. All are closed at first. Nothing opens before the person accepts. |
+| FA-4 | With the area open, that person (the caregiver) can: see, book, move and cancel appointments and follow the waiting room; see treatments and mark doses; read the record. Only a guardian adds, refills or stops a treatment, writes in the record, or shares it. |
+| FA-5 | The patient changes or removes an access at any time, and the caregiver can leave. It applies from the next request. |
+| FA-6 | On the patient pages and in the booking box, "Pour qui ?" chooses the person. The page always says who it is for. |
+| FA-7 | A child's notifications appear in the guardian's list, with the child's name. An adult's stay their own. |
+| FA-8 | Creating or deleting a child, every change of an access, and each time a family member opens a record are written to the audit log, under the name of the person who did it. |

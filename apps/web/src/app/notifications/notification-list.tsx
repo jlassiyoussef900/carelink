@@ -44,6 +44,8 @@ const patientLinks: Record<string, { href: string; text: string }> = {
   },
   treatment_reminder: { href: "/patient/treatments", text: "Mes traitements" },
   treatment_refill: { href: "/patient/treatments", text: "Mes traitements" },
+  family_invitation: { href: "/patient/family", text: "Répondre à l’invitation" },
+  family_update: { href: "/patient/family", text: "Voir ma famille" },
 };
 
 export function NotificationList() {
@@ -119,7 +121,15 @@ export function NotificationList() {
       ) : (
         <ul className={`${card} mt-6 divide-y divide-[#DCEBE8] py-0 sm:py-0`}>
           {notifications.map(
-            ({ id, type, content, readAt, createdAt, appointment }) => (
+            ({
+              id,
+              type,
+              content,
+              readAt,
+              createdAt,
+              person,
+              appointment,
+            }) => (
               <li key={id} className="flex items-start gap-3 py-4">
                 <span
                   aria-hidden="true"
@@ -128,6 +138,11 @@ export function NotificationList() {
                 <div className="min-w-0">
                   <p className={readAt ? "" : "font-semibold"}>
                     {!readAt && <span className="sr-only">Non lue : </span>}
+                    {person && (
+                      <strong>
+                        Pour {person.firstName} {person.lastName} :{" "}
+                      </strong>
+                    )}
                     {content}
                   </p>
                   {appointment && (
@@ -144,7 +159,10 @@ export function NotificationList() {
                   </p>
                   {user?.roles.includes("patient") && patientLinks[type] && (
                     <p className="mt-1">
-                      <Link href={patientLinks[type].href} className={link}>
+                      <Link
+                        href={`${patientLinks[type].href}${person ? `?pour=${person.patientId}` : ""}`}
+                        className={link}
+                      >
                         {patientLinks[type].text}
                       </Link>
                     </p>

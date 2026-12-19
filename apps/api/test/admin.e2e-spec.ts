@@ -190,7 +190,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin', () => {
       expect(doctors.body.items[0]).not.toHaveProperty('passwordHash');
 
       const byEmail = await api
-        .get(`/admin/users?q=${admin.email.slice(0, 20)}`)
+        .get(`/admin/users?q=${admin.email!.slice(0, 20)}`)
         .expect(200);
       expect(byEmail.body.items.map((u: { id: string }) => u.id)).toEqual([
         admin.id,

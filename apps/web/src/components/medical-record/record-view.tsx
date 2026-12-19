@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { usePatientApi, usePerson } from "@/lib/acting-for";
 import {
   badNotice,
   card,
@@ -42,6 +42,9 @@ export function RecordView<T extends RecordData>({
   /** Shown above the record once it is loaded (the doctor sees who it is). */
   header?: (data: T) => React.ReactNode;
 }) {
+  const api = usePatientApi();
+  // A caregiver only reads.
+  const canAdd = usePerson()?.kind !== "caregiver";
   const [kind, setKind] = useState<EntryKind>();
   const [data, setData] = useState<{ kind?: EntryKind; record: T }>();
   const [loadFailed, setLoadFailed] = useState(false);
@@ -64,7 +67,7 @@ export function RecordView<T extends RecordData>({
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
     }
-  }, [path, kind]);
+  }, [api, path, kind]);
 
   useEffect(() => {
     const first = setTimeout(load);
@@ -210,7 +213,7 @@ export function RecordView<T extends RecordData>({
           >
             Historique de santé
           </h2>
-          {mode?.type !== "add" && (
+          {canAdd && mode?.type !== "add" && (
             <button
               ref={addButton}
               onClick={() => open({ type: "add" })}
@@ -221,6 +224,11 @@ export function RecordView<T extends RecordData>({
           )}
         </div>
 
+        {!canAdd && (
+          <p className={`mt-3 ${muted}`}>
+            Vous pouvez lire ce dossier, pas le modifier.
+          </p>
+        )}
         {mode?.type === "add" && (
           <EntryForm
             heading="Nouvelle information"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ForPerson } from "@/components/for-person";
 import { RequireAuth } from "@/components/require-auth";
 import { narrowContainer, page, pageTitle } from "@/lib/doctor-theme";
 import { PatientAppointments } from "./patient-appointments";
@@ -11,7 +12,9 @@ export default function PatientAppointmentsPage() {
       <main lang="fr" className={page}>
         <div className={narrowContainer}>
           <h1 className={pageTitle}>Mes rendez-vous</h1>
-          <PatientAppointments />
+          <ForPerson area="appointments">
+            <PatientAppointments />
+          </ForPerson>
         </div>
       </main>
     </RequireAuth>

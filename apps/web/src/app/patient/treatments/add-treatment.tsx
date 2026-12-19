@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePatientApi } from "@/lib/acting-for";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -25,6 +26,7 @@ export function AddTreatment({
   onAdded: (treatment: Treatment) => void;
   onCancel: () => void;
 }) {
+  const patientApi = usePatientApi();
   const [name, setName] = useState("");
   const [medicine, setMedicine] = useState<Medicine>();
   const [matches, setMatches] = useState<Medicine[]>([]);
@@ -116,7 +118,7 @@ export function AddTreatment({
     setSending(true);
     setError(undefined);
     try {
-      const treatment = await api<Treatment>("/treatments", {
+      const treatment = await patientApi<Treatment>("/treatments", {
         method: "POST",
         body: {
           medicineId: medicine?.id,

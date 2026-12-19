@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { explain } from "@/components/medical-record/entry-text";
 import { LoadProblem } from "@/components/load-problem";
-import { api } from "@/lib/api";
+import { usePatientApi, usePerson } from "@/lib/acting-for";
 import {
   badNotice,
   card,
@@ -18,8 +18,14 @@ import {
 import type { RecordShares } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
-/** Who can see the record. Only doctors the patient consults are listed. */
+/** Only the patient, or the guardian of a child, decides who sees a record. */
 export function SharesPanel() {
+  return usePerson()?.kind === "caregiver" ? null : <Shares />;
+}
+
+/** Who can see the record. Only doctors the patient consults are listed. */
+function Shares() {
+  const api = usePatientApi();
   const { data, failed, reload, setData } = useApi<RecordShares>(
     "/patients/me/record/shares",
   );

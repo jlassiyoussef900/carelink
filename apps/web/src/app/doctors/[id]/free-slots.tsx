@@ -13,7 +13,7 @@ import {
   muted,
   secondaryButton,
 } from "@/lib/doctor-theme";
-import type { Slot } from "@/lib/types";
+import type { FamilyLink, Slot } from "@/lib/types";
 import { BookSlot } from "./book-slot";
 
 const timeZone = "Africa/Tunis";
@@ -73,6 +73,8 @@ export function FreeSlots({
   const router = useRouter();
   const [selected, setSelected] = useState<Slot>();
   const [notice, setNotice] = useState<string>();
+  /** Who the last request was for, if it wasn't the user. */
+  const [bookedFor, setBookedFor] = useState<FamilyLink>();
   const heading = useRef<HTMLHeadingElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const chosenButton = useRef<HTMLButtonElement>(null);
@@ -106,10 +108,13 @@ export function FreeSlots({
     setSelected(undefined);
   }
 
-  function booked() {
+  function booked(person?: FamilyLink) {
     status.current?.focus();
     setSelected(undefined);
-    setNotice(`Demande envoyée. Le Dr ${doctorName} doit la confirmer.`);
+    setBookedFor(person);
+    setNotice(
+      `Demande envoyée${person ? ` pour ${person.firstName} ${person.lastName}` : ""}. Le Dr ${doctorName} doit la confirmer.`,
+    );
     reload();
   }
 
@@ -171,8 +176,11 @@ export function FreeSlots({
         {notice && (
           <>
             {" "}
-            <Link href="/patient/appointments" className={link}>
-              Voir mes rendez-vous
+            <Link
+              href={`/patient/appointments${bookedFor ? `?pour=${bookedFor.patientId}` : ""}`}
+              className={link}
+            >
+              {bookedFor ? "Voir ses rendez-vous" : "Voir mes rendez-vous"}
             </Link>
           </>
         )}

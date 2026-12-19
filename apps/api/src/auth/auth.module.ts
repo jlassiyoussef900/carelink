@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { ActingForGuard } from '../family/acting-for.guard.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -41,6 +42,8 @@ import { SessionGuard } from './session.guard.js';
     JwtAuthGuard,
     RolesGuard,
     { provide: APP_GUARD, useClass: SessionGuard },
+    // Second, because it needs the user.
+    { provide: APP_GUARD, useClass: ActingForGuard },
   ],
   exports: [AuthService, PasswordService, JwtModule, JwtAuthGuard, RolesGuard],
 })

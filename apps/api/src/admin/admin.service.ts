@@ -114,6 +114,8 @@ export class AdminService {
 
   async searchUsers(query: UserSearchQuery) {
     const where: Prisma.UserWhereInput = {
+      // A child has no account: nothing to manage here.
+      email: { not: null },
       ...(query.role && { roles: { some: { role: query.role } } }),
       // Every word must be in the first name, the last name or the email.
       AND: query.q.map((word) => {
@@ -164,11 +166,11 @@ export class AdminService {
     }
     return this.prisma.$transaction(async (db) => {
       const changed = await db.user.updateMany({
-        where: { id, status: { not: status } },
+        where: { id, email: { not: null }, status: { not: status } },
         data: { status },
       });
-      const user = await db.user.findUnique({
-        where: { id },
+      const user = await db.user.findFirst({
+        where: { id, email: { not: null } },
         select: userFields,
       });
       if (!user) throw new NotFoundException('User not found');

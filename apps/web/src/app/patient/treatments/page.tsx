@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ForPerson } from "@/components/for-person";
 import { RequireAuth } from "@/components/require-auth";
 import { muted, narrowContainer, page, pageTitle } from "@/lib/doctor-theme";
 import { PatientTreatments } from "./patient-treatments";
@@ -15,7 +16,9 @@ export default function PatientTreatmentsPage() {
             Recopiez les instructions de votre médecin. CareLink vous les
             rappelle, mais ne choisit ni ne change jamais une dose.
           </p>
-          <PatientTreatments />
+          <ForPerson area="treatments">
+            <PatientTreatments />
+          </ForPerson>
         </div>
       </main>
     </RequireAuth>
