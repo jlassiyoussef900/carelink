@@ -17,7 +17,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
-2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (built on #24). Both have a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**, then **`feature/waiting-room`** (#25, built on #24), then **`feature/reminders`** (built on #25). Each has a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
 3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -25,9 +25,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24) and `feature/waiting-room` are finished and waiting for Youssef. Fix anything he asks for. Day 7, from the #22 review: give units back only when they were taken off, and don't change the quotes of existing lines.
+1. `feature/treatments` (#22, approved), `feature/pharmacies` (#24), `feature/waiting-room` (#25) and `feature/reminders` are finished and waiting for Youssef. Fix anything he asks for. The notes of the #22 review are done (2026-12-18).
 2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
-3. Next, in your order: `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
+3. Group 1 is done on your side once these are merged. Next, if time is left: `feature/documents`, then `feature/doctor-calendar`.
 4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -217,7 +217,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
 | 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | done |
-| 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | todo |
+| 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | in review |
 | 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | in review |
@@ -277,6 +277,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18 (late afternoon), Oumayma, `feature/reminders`
+- Done: row 2. `AppointmentReminders.sendDue()`, every minute from `main.ts`: a reminder of each confirmed appointment the day before (within 24 hours) and on the day (within 2 hours), each once (columns `reminded_day_at`, `reminded_soon_at`); only the second when it is already that close. `SlotFreedNotifications`: when a confirmed time comes free more than an hour ahead (cancelled, or moved), the doctor's patients booked later within 14 days get one `slot_freed` notice each (10 at most), never told who cancelled, and nothing if the time is taken again. The appointment event now carries `from`. On `/notifications`, a patient's notices link to where they can act. Migration `20261218200000_reminders`. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 127 unit and 254 e2e tests on a local database (6 new), and in the browser: a reminder sent by the running API's timer, then Sami cancels and Walid (booked later) gets the notice with "Déplacer mon rendez-vous"; axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/waiting-room` (#25), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, then this one. **Oumayma**: `feature/documents` if time is left.
+- Later (evening): the notes of the #22 review, on `feature/treatments` and merged down the stack. (1) Each dose records the units it took off (`treatment_intakes.units_taken`, added to the treatments migration, which is not on Neon yet), and an undo gives back exactly that: with 1 unit left and 2 per dose, taken gives 0 and undo gives 1, with a test. (2) `types.ts` and `site-header.tsx` keep `main`'s single quotes on existing lines, and the new lines use them too. 127 unit and 255 e2e tests and the full build pass on the top of the stack.
 
 ### 2026-12-18 (afternoon), Oumayma, `feature/waiting-room`
 - Done: row 9. `GET /patients/me/waiting-room`: for each appointment of today where the patient has arrived, their position (first arrived first, like the clinic's waiting list), the patients ahead (counted, never named), whether a consultation is running, and an estimated wait, always called an estimate: today's real consultation length once there are two, otherwise the booked length, plus what is left of the running one, rounded up to 5 minutes. Notices: `queue_next` once to the first patient waiting, `queue_turn` when the doctor starts the consultation. Migration `20261218180000_waiting_room`: `appointments.started_at` and `completed_at` (set by the lifecycle, checked), two notification types. Page `/patient/waiting-room` (reloads every 30 seconds), linked from "Mes rendez-vous". Docs 03, 06, 07, 09, 10, 11 and 13.

@@ -24,6 +24,8 @@ export interface AppointmentStatusChanged {
   slotTaken?: boolean;
   /** Set when this is about moving an appointment. */
   move?: AppointmentMove;
+  /** The status it had before this change, when it changed status. */
+  from?: AppointmentStatus;
   doctorUserId: string;
   patientUserId: string;
 }

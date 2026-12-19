@@ -338,6 +338,7 @@ export class AppointmentsService {
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
+      from: row.status,
       actor,
       ...(move && { move }),
       doctorUserId: row.doctor.user.id,

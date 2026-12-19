@@ -291,3 +291,7 @@ Reminders aren't a route: while the API runs, it checks every minute (`Treatment
 | `GET /patients/me/waiting-room` | Patient | `{ items }`: one item per appointment of today that is `checked_in` or `in_progress` |
 
 An item is `{ appointmentId, startsAt, checkedInAt, doctor: { id, firstName, lastName }, yourTurn }`. With `yourTurn: false` it also has `position` (1 = next), `ahead`, `waitingTotal`, `consultationRunning` and `estimate: { minutes, perConsultation, basis }`, where `basis` is `today` (average of today's consultations) or `appointments` (booked length). Other patients are never named. 401 without login, 403 for any other role.
+
+## Reminders
+
+No new route: the reminders and "a time came free" notices are notifications (`GET /notifications`), with types `appointment_reminder` and `slot_freed`. `AppointmentReminders.sendDue()` runs every minute from `main.ts`, never in tests. The appointment event now also carries `from`, the status before the change.

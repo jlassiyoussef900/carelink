@@ -29,3 +29,8 @@
 
 - A patient only sees their own place. Other patients in the waiting room are counted, never named.
 - The estimate is always shown as one, with how it was calculated, because the doctor can take patients in another order.
+
+## Reminders and freed times
+
+- A "time came free" notice never says who cancelled or moved; it only gives the doctor and the time.
+- Only patients who already have an appointment with that doctor are told, at most 10 for one time.

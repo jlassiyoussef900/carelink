@@ -170,3 +170,12 @@ Each person documents their own features here.
 | WR-3 | The first patient waiting gets one notice "Vous êtes le prochain patient du Dr …" (once per appointment), and a patient gets "C’est votre tour" when the doctor starts the consultation. |
 | WR-4 | Other patients are counted, never named. The page reloads every 30 seconds, and a change of place is read out by screen readers. |
 | WR-5 | The lifecycle records when a consultation starts and ends (`started_at`, `completed_at`); the database refuses an end before the start. |
+
+## Reminders and freed times
+
+| ID | Requirement |
+|---|---|
+| RM-1 | A patient gets a reminder of each confirmed appointment the day before (within 24 hours) and one on the day (within 2 hours), each once. An appointment confirmed less than 2 hours ahead gets only the one of the day. |
+| RM-2 | The reminder of the day before asks the patient to cancel if they can't come, to free the time. |
+| RM-3 | When a confirmed time comes free more than an hour ahead (cancelled, or the appointment moved), the doctor's patients booked later within 14 days (pending or confirmed, at most 10) get one notice each, about their soonest appointment, and can move it. Nobody is told who cancelled. Nothing is sent if the time is already taken again. |
+| RM-4 | On `/notifications`, a patient's notices link to where they can act: their appointments, the waiting room or their treatments. |
