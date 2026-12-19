@@ -9,6 +9,8 @@ export interface AuthUser {
   phone: string | null;
   roles: Role[];
   hasDoctorProfile: boolean;
+  /** Changes with each new photo; null without one. */
+  photoId: string | null;
 }
 
 export interface RegisterInput {
@@ -34,6 +36,7 @@ export type Doctor = {
   id: string;
   firstName: string;
   lastName: string;
+  photoId: string | null;
   bio: string | null;
   clinicAddress: string | null;
   specialty: Specialty;

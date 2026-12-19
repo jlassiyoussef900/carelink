@@ -49,6 +49,14 @@ export function LoginForm() {
       <SubmitButton busy={busy} busyText="Signing in...">
         Log in
       </SubmitButton>
+      <p className="mt-4 text-center text-sm">
+        <Link
+          href="/forgot-password"
+          className="font-medium text-teal-700 hover:underline dark:text-teal-400"
+        >
+          Forgot your password?
+        </Link>
+      </p>
       <p className="mt-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
         No account yet?{' '}
         <Link
