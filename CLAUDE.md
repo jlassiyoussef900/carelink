@@ -292,7 +292,8 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-19 (evening), Oumayma, `fix/oumayma-day7`
 - Done: reviewed, approved and merged #31 (family), #32 (account), #33 (search filters), #34 (French and accessibility) and #35 (photo metadata): group 1 is complete. Then the day 7 fixes of her own parts: (1) the lifecycle messages in French (`transitions.ts`, `appointments.service.ts`), and the doctor profile, availability and secretary messages; `move-appointment.tsx` looks for the French texts; (2) a night pharmacy (until 24:00, then from 00:00 the next day) now says "Ouverte jusqu'à 08:00", and "Ouverte 24 h/24" when it never closes (`pharmacies/opening.ts`, with a test); (3) `/pharmacy` reloads after a duty change, so "De garde" shows at once; (4) after deleting a document the focus lands on the list title (`tabIndex={-1}`); (5) "Enregistrer les horaires" keeps the focus while saving (`aria-disabled` instead of `disabled`). No migration. Docs 10 and 13.
 - Checked: build, lint, 152 unit and 319 e2e tests on a local database, and in the browser: a duty that starts now shows "De garde", the focus after saving hours and after a deletion, the French messages from the API.
-- Stopped at: PR open, waiting for Youssef's review.
+- After Youssef's review: the pharmacy **search** still said "minuit", because it loaded only today's hours; it now loads the week, with an e2e test that compares the search and the page (an older test expected the wrong answer). "Ajouter la garde" keeps the focus too. 161 unit and 320 e2e tests pass on a local database; not tried in the browser.
+- Stopped at: PR open, waiting for Youssef's second review.
 - Next: **Youssef** reviews. **Oumayma** starts `feature/labs`.
 
 ### 2026-12-19 (late night), Youssef, `fix/photo-location`

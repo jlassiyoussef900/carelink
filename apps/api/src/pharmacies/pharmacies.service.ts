@@ -98,7 +98,8 @@ export class PharmaciesService {
         where,
         select: {
           ...baseFields,
-          hours: { where: { weekday } },
+          // Every day: a night goes on into the next day's hours.
+          hours: true,
           duties: {
             where: { startsAt: { lt: soon }, endsAt: { gt: now } },
             select: { startsAt: true, endsAt: true },

@@ -2,6 +2,7 @@ import { tunisDate } from '../src/availability/tunis-time.js';
 import type { AuthUser } from '../src/common/current-user.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { toSearchText } from '../src/medicines/search-text.js';
+import { tunisClock } from '../src/pharmacies/opening.js';
 import { useRolledBack } from './rolled-back.js';
 import { startApi } from './start-api.js';
 
@@ -202,6 +203,28 @@ describe.skipIf(!process.env.DATABASE_URL)('pharmacies', () => {
       }
     }));
 
+  it('says the same closing time in the search and on the page', () =>
+    rolledBack(async (tx) => {
+      const { city, pharmacy } = await setup(tx);
+      const night = await pharmacy('Pharmacie de nuit');
+      // Open since midnight, and on into tomorrow until 08:00.
+      const { weekday } = tunisClock(new Date());
+      await tx.pharmacyHours.createMany({
+        data: [
+          { weekday, opensAt: 0, closesAt: 1440 },
+          { weekday: (weekday % 7) + 1, opensAt: 0, closesAt: 480 },
+        ].map((hours) => ({ pharmacyId: night.id, ...hours })),
+      });
+      const api = await startApi(tx);
+      const search = await api
+        .get('/pharmacies')
+        .query({ cityId: city.id })
+        .expect(200);
+      const page = await api.get(`/pharmacies/${night.id}`).expect(200);
+      expect(search.body.items[0].closesAt).toBe('08:00');
+      expect(page.body.closesAt).toBe('08:00');
+    }));
+
   it('filters open and on-duty pharmacies', () =>
     rolledBack(async (tx) => {
       const { city, pharmacy, allWeek } = await setup(tx);
@@ -253,7 +276,8 @@ describe.skipIf(!process.env.DATABASE_URL)('pharmacies', () => {
       expect(openNow.items[0]).toMatchObject({
         openNow: true,
         onDutyNow: false,
-        closesAt: '24:00',
+        // Open all day, every day: it never closes.
+        closesAt: null,
       });
       expect(openNow.items[1]).toMatchObject({
         openNow: true,
