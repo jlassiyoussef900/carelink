@@ -182,6 +182,17 @@ On `/notifications`, a patient's notices have a link to act on them: "Mes rendez
 
 Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte avec l’IA") carry the document's name for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px.
 
+## Laboratories
+
+| Screen | Path | States |
+|---|---|---|
+| Anyone | `/labs` ("Laboratoires" in the header) | Loading, no match, list with analyses, pages, service down |
+| Patient | "Laboratoires autorisés" on `/patient/documents` | Loading, none, list with "Retirer" (asks first; the focus goes to the title), search by name, nothing found, "Autoriser"; a result sent by a lab says "Envoyé par …" |
+| Lab | `/lab` ("Mon laboratoire") | No lab, nobody allows it yet, sending (errors and success said out loud), sent list, analyses editor (bad price or delay named) |
+| Admin | `/admin/labs` | Creating a lab and its account, list |
+
+Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
+
 ## Doctor calendar
 
 | Screen | Path | States |

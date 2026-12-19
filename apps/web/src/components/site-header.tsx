@@ -12,12 +12,14 @@ const links: { href: string; text: string; role?: Role }[] = [
   { href: "/doctors", text: "Trouver un médecin" },
   { href: "/medicines", text: "Médicaments" },
   { href: "/pharmacies", text: "Pharmacies" },
+  { href: "/labs", text: "Laboratoires" },
   { href: "/patient/appointments", text: "Mes rendez-vous", role: "patient" },
   { href: "/patient/record", text: "Mon dossier", role: "patient" },
   { href: "/patient/treatments", text: "Mes traitements", role: "patient" },
   { href: "/patient/documents", text: "Mes documents", role: "patient" },
   { href: "/patient/family", text: "Ma famille", role: "patient" },
   { href: "/pharmacy", text: "Ma pharmacie", role: "pharmacist" },
+  { href: "/lab", text: "Mon laboratoire", role: "lab" },
   { href: "/admin", text: "Administration", role: "admin" },
 ];
 const linkStyle = "inline-flex min-h-8 items-center hover:underline";

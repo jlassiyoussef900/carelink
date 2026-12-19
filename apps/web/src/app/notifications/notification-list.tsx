@@ -31,6 +31,10 @@ const patientLinks: Record<string, { href: string; text: string }> = {
     href: "/patient/appointments",
     text: "Mes rendez-vous",
   },
+  lab_result: {
+    href: "/patient/documents",
+    text: "Voir mes documents",
+  },
   slot_freed: {
     href: "/patient/appointments",
     text: "Déplacer mon rendez-vous",

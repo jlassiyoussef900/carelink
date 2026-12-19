@@ -25,8 +25,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Group 1 is merged, with #32 to #34 and #35 (reviewed by Oumayma on 2026-12-19). `fix/oumayma-day7` is waiting for Youssef: the French lifecycle messages, the #24 and #27 notes and one focus fix.
-2. Next: group 2, `feature/labs` (row 14), then `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
+1. Group 1 is merged, and so are #36 (day 7 fixes), #40 (French messages) and #41 (admin statistics), the last two reviewed by Oumayma on 2026-12-19.
+2. `feature/labs` (row 14) is in review (PR open, waiting for Youssef; migration `20261219240000_labs` not on the shared database). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -231,9 +231,9 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | in review |
+| 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
-| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | todo |
+| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | in review |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
@@ -276,6 +276,14 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (night), Oumayma, `feature/labs`
+- Done: row 14. Role `lab`; tables `labs`, `lab_staff`, `lab_services`, `lab_patient_links` and `documents.lab_id` (migration `20261219240000_labs`, with checks). Public `/labs` (city, name, analyses with price and delay). The admin creates a lab and its first account at `/admin/labs`. A patient allows a lab, and withdraws it, under "Laboratoires autorisés" on `/patient/documents`; the lab then sees only their name and date of birth. At `/lab` the lab keeps its analyses and sends a result (PDF or photo, 5 MB) to a patient who allows it: it lands in the patient's documents as a lab result, "Envoyé par …", with a `lab_result` notification; the lab can't open it again. Every allow, withdraw and sent result writes an audit row. Demo: Laboratoire Démo Pasteur (`labo@carelink.test`), allowed by Sami, which sent his invented blood test. Spec in `documentation/specs`; docs 03, 06, 09, 11 and 13.
+- Checked: build, lint, 161 unit and 329 e2e tests (9 new) on a local database, the demo data twice, and in a headless browser as visitor, Sami, the lab and the admin (withdraw, allow, send, analyses, new lab); axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
+- Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/multi-doctor-calendar` (row 17).
+- Later: reviewed and merged #40 and #41, then merged `main` in. The admin history has the lab sentences, and the statistics count the laboratories.
+- After Youssef's review: (1) a send locks the patient **before** checking the link, so an account deleted or a withdrawal at the same moment is seen (new test with two real connections; it fails with the old order); (2) changing the category of a lab's result is a 400 with a French message, not a 500. Also from the review: the `lab_result` notification links to "Mes documents", and the patient can search labs by name (only 20 are listed at once). 161 unit and 330 e2e tests pass on a local database; the search checked in a browser with axe.
 
 ### 2026-12-19 (night), Youssef, `feature/admin-insights`
 - Done: row 12, without abuse reports. `GET /admin/insights` and `GET /admin/history` (`admin/insights.*`), page `/admin/insights`. The history never says which patient (Youssef's choice); patients who act are not named either. No migration. Spec in `documentation/specs`; docs 03, 09, 10, 11 and 13.

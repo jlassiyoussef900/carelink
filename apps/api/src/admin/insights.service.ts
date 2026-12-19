@@ -36,7 +36,7 @@ export class InsightsService {
     const start = startOfTunisDay(today, 1 - days);
     const end = startOfTunisDay(today, 1);
 
-    const [roles, doctorsToVerify, pharmacies, rows, specialties] =
+    const [roles, doctorsToVerify, pharmacies, labs, rows, specialties] =
       await Promise.all([
         this.prisma.userRole.groupBy({
           by: ['role'],
@@ -47,6 +47,7 @@ export class InsightsService {
           where: { verificationStatus: 'pending' },
         }),
         this.prisma.pharmacy.count(),
+        this.prisma.lab.count(),
         this.prisma.$queryRaw<
           { day: string; status: AppointmentStatus; count: number }[]
         >`
@@ -81,6 +82,7 @@ export class InsightsService {
         ) as Partial<Record<Role, number>>,
         doctorsToVerify,
         pharmacies,
+        labs,
       },
       appointments: {
         total,

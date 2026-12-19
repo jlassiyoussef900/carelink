@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RequireAuth } from "@/components/require-auth";
 import { muted, narrowContainer, page, pageTitle } from "@/lib/doctor-theme";
+import { LabAccess } from "./lab-access";
 import { MyDocuments } from "./my-documents";
 
 export const metadata: Metadata = { title: "Mes documents | CareLink" };
@@ -17,6 +18,7 @@ export default function PatientDocumentsPage() {
             voient. Données fictives uniquement.
           </p>
           <MyDocuments />
+          <LabAccess />
         </div>
       </main>
     </RequireAuth>

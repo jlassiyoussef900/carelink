@@ -13,6 +13,7 @@ type Insights = {
     accounts: Partial<Record<Role, number>>;
     doctorsToVerify: number;
     pharmacies: number;
+    labs: number;
   };
   appointments: {
     total: number;
@@ -87,6 +88,7 @@ function NumbersOf({ days }: { days: string }) {
         <Figure label="Secrétaires" value={accounts("secretary")} />
         <Figure label="Pharmaciens" value={accounts("pharmacist")} />
         <Figure label="Pharmacies" value={now.pharmacies} />
+        <Figure label="Laboratoires" value={now.labs} />
         <Figure label="Médecins à vérifier" value={now.doctorsToVerify} />
       </dl>
       {now.doctorsToVerify > 0 && (
