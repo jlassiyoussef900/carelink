@@ -193,3 +193,17 @@ Repeated links and buttons carry the patient's name or the dates for screen read
 **`/doctor/patients` "Dossiers partagés"** (doctors, in the doctor menu): the patients who shared their record, with "Ouvrir le dossier". The record opens on the same page, with "Retour à la liste" (one page, so the doctor menu stays on a static route). Above it, "Comptes rendus à rédiger": each completed consultation without a summary, with "Rédiger le compte rendu". The doctor can't change what the patient wrote.
 
 States: loading, load failed ("Réessayer"), page out of date, saving ("Enregistrement…"), saved (green message, announced; focus on "Historique de santé"), removal asks first, errors from the API shown in the form or above the list (session expired, entry no longer there, not shared any more). The keyboard goes to a form's title when it opens and back to the timeline when it closes; dates can't be after today except "À revoir le".
+
+## Family
+
+**`/patient/family` "Ma famille"** (patients), linked from the header and `/account`. Same look as the doctor pages.
+
+| Part | Content |
+|---|---|
+| Invitations à répondre | Only if there are some: who asks, what will be open, "Accepter" and "Refuser" |
+| Les personnes que j'aide | Links to the open areas of each person; "Ajouter un enfant" opens the form; "Supprimer le profil" or "Ne plus aider" (asks first) |
+| Qui peut m'aider | Each person with three checkboxes; "Enregistrer" appears when one changes; "Retirer" (asks first); "Inviter un proche" opens the form |
+
+**"Pour qui ?"** on the appointments, waiting room, treatments and record pages, and in the booking box. It shows only to someone who can act for another person in that area. The choice is in the address (`?pour=`), so a reload keeps it, and a green line says "Vous agissez pour …". Changing the person starts the page from zero, so one person's data never stays under another's name. An address without permission shows a refusal, never the user's own data. What a caregiver can't do isn't shown.
+
+States: loading, empty, service down ("Réessayer"), saved (green message, gets the focus), refused (red message, gets the focus). Repeated buttons carry the person's name for screen readers. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.

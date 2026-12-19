@@ -27,6 +27,8 @@ erDiagram
     doctor_profiles ||--o{ doctor_secretaries : "is helped by"
     users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
+    patient_profiles ||--o{ family_links : "is helped through"
+    users ||--o{ family_links : "helps through"
     appointments |o--o| appointments : "rescheduled from"
     cities ||--o{ pharmacies : "is in"
     pharmacies ||--o{ pharmacy_hours : "opens during"
@@ -166,6 +168,19 @@ erDiagram
         timestamptz scheduled_at
         intake_status status "taken or missed"
     }
+    family_links {
+        uuid id PK
+        uuid patient_id FK "who is helped"
+        uuid member_id FK "the user who helps"
+        family_link_kind kind "guardian or caregiver"
+        family_relationship relationship
+        family_link_status status "pending, active or ended"
+        boolean can_appointments
+        boolean can_treatments
+        boolean can_record
+        timestamptz accepted_at
+        timestamptz ended_at
+    }
 ```
 
 `created_at` and `updated_at` are left out of the diagram.
@@ -189,6 +204,7 @@ erDiagram
 - **One table for the whole medical record.** `medical_entries` holds conditions, allergies, vaccinations and consultation summaries, with a `kind` and a few columns that only some kinds use. The timeline is then one query. FHIR would split them (Condition, AllergyIntolerance, Immunization, Encounter); a mapping is easy later.
 - **Medical entries are never overwritten.** A correction adds a row whose `replaces_id` points to the old one, which becomes `replaced`. A mistake becomes `entered_in_error`. `source` says whether the patient or a doctor wrote it (brief 8.2, rules 3 and 7).
 - **Sharing is a history.** `record_shares` keeps every share; withdrawing sets `revoked_at`, sharing again adds a row.
+- **Family:** a child is a `users` row without email and password, with the `patient` role and a patient profile, so every page that shows a patient works unchanged. `family_links` says who helps whom. Ended links stay as history. Notification types `family_invitation` and `family_update`.
 - **Deleting:** an account with appointments can't be deleted (suspend it instead). Audit logs survive the deletion of their author.
 
 ## Rules enforced by the database
@@ -205,6 +221,9 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `medical_entries_one_summary_per_appointment` | At most one current consultation summary per appointment (partial unique index) |
 | `medical_entries_appointment_only_for_consultation`, `_consultation_by_doctor` | Only a consultation points to an appointment, and only a doctor writes one |
 | `record_shares_one_open_share` | At most one open share per patient and doctor (partial unique index) |
+| `users_login_check` | An email and a password are stored together, or neither |
+| `family_links_open_key`, `family_links_guardian_key` | One open link per patient and helper, one guardian per patient (partial unique indexes) |
+| `family_links_some_access_check`, `_guardian_check`, `_ended_check` | A link opens at least one area; a guardian has all three and is never pending; an ended link has a date |
 
 ### No double-booking
 
@@ -253,3 +272,5 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
+
+Sami is the guardian of Lina, an invented child of 8 who can't log in, and helps Ines with her appointments and treatments, but not her record.

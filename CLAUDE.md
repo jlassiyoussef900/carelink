@@ -17,8 +17,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 **Youssef (`jlassiyoussef900`):**
 1. Everything of group 1 that was built is merged: #22, #24 to #28 and #30 on 2026-12-19, and `feature/medical-record` (#23) last. The shared database has all their migrations.
-2. **Build `feature/family`** (row 7): spec and plan are on the branch (`documentation/specs/2026-12-19-family-design.md`, `documentation/plans/2026-12-19-family.md`). Merge `main` into it, then start at task 1.
-3. Then `feature/account` (row 10) and `feature/search-filters` (row 11) if time is left. Building stops on the evening of 22 December.
+2. `feature/family` (row 7) is built and its PR waits for Oumayma's review. After the merge: `npm run db:deploy`, then `npm run db:seed` on the shared database.
+3. Next: `feature/account` (row 10) and `feature/search-filters` (row 11) if time is left. Building stops on the evening of 22 December.
 4. Give your opinion on #29 (Oumayma's ideas for medicines; real names and prices would change the decision of 2026-12-17).
 5. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 6. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
@@ -26,7 +26,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. All your group 1 rows are merged and on the shared database (2026-12-19). After pulling `main`: `npm install`. No `db:deploy` is needed.
+1. **Review the PR of `feature/family`.** It has a migration: don't run `db:deploy` before the merge (rule 5). Your group 1 rows are all merged and on the shared database. After pulling `main`: `npm install`.
 2. Small notes from the reviews, for day 7: #24 (a night pharmacy says "Ouverte jusqu'à minuit" although it stays open until 08:00; the "De garde" badge on `/pharmacy` after adding a duty that starts now) and #27 (after deleting a document, the focus goes to a title without `tabIndex={-1}`).
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
 4. Group 2 if time is left (`feature/labs`, then `feature/multi-doctor-calendar`), else the day 7 fixes. Test `main` in the browser on your own computer.
@@ -223,7 +223,7 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | done |
 | 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | done |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | done |
-| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | in progress |
+| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | in review |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | done |
 | 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | done |
 | 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
@@ -255,6 +255,8 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Blockers / requests between us
 
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
+- **For every new patient route (both), from `feature/family`:** a family member can use it only with `@ActsFor('appointments' | 'treatments' | 'record')`; without it, the header `X-Patient-Id` gets 400. In the service, `user` is the patient; use `@Actor()` for who is really logged in (audit, author). On the web, use `usePatientApi()` or `useApi()` inside `<ForPerson>`. See "Acting for a family member" in doc 09. Documents aren't open to family members yet.
+- **`users.email` can be null** since `feature/family`: a child has no login.
 - **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
 - **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
@@ -279,6 +281,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (evening), Youssef, `feature/family`
+- Done: row 7. Children without an account (a user without email and password, with a patient profile) and adults who open chosen areas (appointments, treatments, record) to a family member who accepts. Table `family_links`, migration `20261219120000_family`. One global guard (`family/acting-for.guard.ts`): with the header `X-Patient-Id` the request runs as that patient, with the patient role only; routes say which access they need with `@ActsFor`. Routes `/family`; a child's notifications reach the guardian; audit rows name who acted. Page `/patient/family` ("Ma famille"), "Pour qui ?" on appointments, waiting room, treatments, record and the booking box. Demo: Lina (8), Sami's daughter; Ines lets Sami help with appointments and treatments. Docs 03, 06 to 13.
+- Checked: build, lint, 146 unit and 301 e2e tests (17 new) and the demo data twice, on a temporary Neon branch (`test-family`, expires 24 December). In a headless browser, with real logins as Sami, Ines, Walid and Dr Amira: the whole path, then axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Oumayma's review. **The migration is not on the shared database.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews. After the merge, `npm run db:deploy` and `npm run db:seed`. **Youssef** starts `feature/account`.
 
 ### 2026-12-19, Youssef, `feature/medical-record` and reviews
 - Done: reviewed and merged #22, #24, #25, #26, #27 and #28 (Oumayma fixed the one bug found, in the #25 migration), and #30 (`fix/e2e-flaky`, reviewed by Oumayma). Migrations and demo data are on the shared database. Then merged `main` into #23 and fixed the conflicts, with the notes of Oumayma's review: a follow-up can't be before the consultation, and doc 03 says that a request still waiting is enough to share. `/doctor/patients` is now called "Dossiers partagés", because "Mes patients" is the list on `/doctor/follow-ups`.

@@ -211,7 +211,7 @@ Adding answers 404 when no active secretary account has this email, or when the 
 
 | Method and path | Who | Body | Success |
 |---|---|---|---|
-| `GET /notifications` | Logged in | none | `{ unread, notifications }`, the latest 50, newest first |
+| `GET /notifications` | Logged in | none | `{ unread, notifications }`, the latest 50, newest first. `person` is the child it is about (`{ patientId, firstName, lastName }`), or null |
 | `POST /notifications/read` | Logged in | `{ ids }`, 1 to 100 | 204. Ids of other people's notifications are ignored |
 
 ## Admin
@@ -374,3 +374,40 @@ Event dates can't be in the future; `endedOn` can't be before `occurredOn`, nor 
 | 409 | Already shared; a summary for an appointment that isn't completed, isn't with this doctor and patient, or already has one |
 
 **Audit actions:** `medical_record.read`, `medical_entry.created`, `medical_entry.corrected`, `medical_entry.entered_in_error`, `record_share.granted`, `record_share.revoked`. Each is written in the same transaction as what it records.
+
+## Family
+
+All routes need the `patient` role.
+
+| Method and path | Answer |
+|---|---|
+| `GET /family` | `{ people, invitations, caregivers }`: those I can act for, those who ask for my help, those who can act for me (also the ones who haven't answered) |
+| `POST /family/children` | Body `{ firstName, lastName, dateOfBirth, relationship, guardianConfirmed: true }`. 201, the link. 400 from 18 years |
+| `DELETE /family/children/:patientId` | 204. 409 if the profile has an appointment, a treatment or a record entry |
+| `POST /family/caregivers` | Body `{ email, relationship, can: { appointments, treatments, record } }`, at least one open. 201. 404 if no active patient account has this email, 409 if already invited, 403 for yourself |
+| `PATCH /family/links/:id` | Body `{ can }`. The patient only |
+| `POST /family/links/:id/accept` | The person invited only |
+| `DELETE /family/links/:id` | 204. Either side: withdraw, decline, remove or leave. Not for a guardian (404) |
+
+**Link:** `{ id, patientId, kind: "guardian" | "caregiver", relationship, status: "pending" | "active", firstName, lastName, can }`. The name is the other person's. `relationship` is what the helper is to the person helped: `parent`, `child`, `spouse`, `sibling`, `other`. Someone else's link answers 404.
+
+### Acting for a family member
+
+Send the header `X-Patient-Id: <patientId>` (on the web: the `patientId` option of `api()`, or `usePatientApi()`). The route then works as if this patient had called it.
+
+| Access | Routes |
+|---|---|
+| Appointments | `/appointments` (book, read, change, move), `GET /patients/me/appointments`, `GET /patients/me/waiting-room` |
+| Treatments | `GET /treatments`, `PUT /treatments/:id/intakes`; guardian only: add, change, stop |
+| Record | `GET /patients/me/record`; guardian only: add, correct, remove, see and change the shares |
+
+| Error | When |
+|---|---|
+| 400 | Any other route, so it never acts on the wrong person |
+| 401 | Not logged in |
+| 403 | A caregiver with this access tries something only a guardian can do |
+| 404 | No active link, this access is closed, unknown id, or the patient is suspended |
+
+A new patient route that should work for family members needs `@ActsFor('appointments' | 'treatments' | 'record')`, with `'guardian'` as second argument if a caregiver can't use it.
+
+**Audit actions:** `family_child.created`, `family_child.deleted`, `family_link.invited`, `family_link.accepted`, `family_link.changed`, `family_link.ended`, and `medical_record.read` when a family member opens a record.

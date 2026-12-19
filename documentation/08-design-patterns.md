@@ -126,12 +126,22 @@ export class AppointmentsController {}
 | Step | Job |
 |---|---|
 | `SessionGuard` | Runs on every route. Finds the user of the token, and never refuses |
+| `ActingForGuard` | Runs on every route. With the header `X-Patient-Id`, checks the family link, then replaces the user by that patient |
 | `JwtAuthGuard` | Refuses visitors who aren't logged in (401) |
 | `RolesGuard` | Refuses the wrong role (403) |
 
 The short form `@CurrentUser('doctor')` does the last two steps for routes with one role.
 
-**Where.** `apps/api/src/auth/` and `apps/api/src/common/current-user.ts`
+**Acting for a family member.** The services only know "the patient of this request". So one guard decides who that is, and no service needs a family rule. A route says which access it needs, and a route that says nothing refuses the header:
+
+```ts
+@Post()
+@ActsFor('treatments', 'guardian')
+```
+
+`@Actor()` gives the person who is really logged in, for the audit log and the author of a record entry.
+
+**Where.** `apps/api/src/family/acting-for.guard.ts`, `apps/api/src/auth/` and `apps/api/src/common/current-user.ts`
 
 **Limit.** A guard knows the role, not the owner. "Is this appointment mine?" is checked in each service, which answers 404 for someone else's data.
 

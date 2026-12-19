@@ -21,7 +21,7 @@
 - A share is checked and held (`FOR SHARE` on its row) during each doctor action, so a withdrawal waits until that action ends and the next one is refused.
 
 - Only fake data in the database and in git. No `.env` or `.env.local` files in git.
-- Treatments are health data: only their patient can read or change them. The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
+- Treatments are health data: only their patient, and the family members they allow, can read or change them (see Family). The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
 - The API never returns password hashes. The user shape is built in one place (`auth/auth-user.ts`).
 
 ## Pharmacies
@@ -46,3 +46,13 @@
 - Every opening by a doctor is written in the audit log.
 - The type comes from the file's first bytes; files are sent with `nosniff` and are never cached.
 - The AI reads a document only when the patient asks, and the page says the file is sent to an AI service. Its text is marked as AI text until the patient checks it. Nothing is logged about the content when the reading fails.
+
+## Family
+
+- Being family opens nothing by itself. An adult chooses each area (appointments, treatments, record), all closed at first, and the other person must accept. Closing an area or removing someone applies from the next request, because the link is read from the database each time.
+- One guard checks it for every route. It answers 404 without permission, as for a person who doesn't exist. A route that isn't marked for family members refuses the header (400).
+- While acting for someone, the request has the patient role only. A helper who is also a doctor or an admin gets none of those rights.
+- A child's account has no email and no password, and the database refuses one without the other, so nobody can log in as a child.
+- The audit log names the person who acted, not the patient. A family member opening a record is written like a doctor opening it.
+- Inviting says whether an active patient account has that email. The answer is the same for an unknown email and for another kind of account.
+- **Known limits:** the confirmation of being the legal guardian isn't checked against a document. The guardian keeps access after the child turns 18. One guardian per child.

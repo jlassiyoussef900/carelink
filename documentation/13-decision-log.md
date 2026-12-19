@@ -88,3 +88,8 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | The doctor's records are one page (`/doctor/patients`), not `/doctor/patients/[patientId]` | The doctor menu reads the path outside `<Suspense>`, which breaks the build on a dynamic route (as in #14) |
 | 2026-12-18 | The medical record migration was tested on a temporary Neon branch (`test-medical-record`, expires 25 December) | The shared database gets a migration only after its PR is merged |
 | 2026-12-19 | The page of records shared with a doctor is called "Dossiers partagés", not "Mes patients" | `/doctor/follow-ups` already has a "Mes patients" list with other people in it: every patient, not only those who share |
+| 2026-12-19 | A child is a user without email and password, not a separate table (Youssef) | Booking, the doctor and secretary pages, treatments and the record work for a child unchanged |
+| 2026-12-19 | One access per area for adult family members, all closed at first (Youssef) | Brief 5.1: limited and revocable access. Helping with appointments is no reason to read the record |
+| 2026-12-19 | One global guard replaces the user of the request; routes must say they accept it | The rule is in one place, and a route nobody thought about refuses instead of acting on the wrong person |
+| 2026-12-19 | A child's profile with appointments, treatments or a record can't be deleted | Health data is never deleted by accident |
+| 2026-12-19 | Not built: documents for a family member, two parents for one child, handing the profile over at 18 | Time. They are listed in the spec and go to the report as future work |
