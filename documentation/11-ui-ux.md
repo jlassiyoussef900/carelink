@@ -2,6 +2,15 @@
 
 The interface is in French. Each person documents their own screens here.
 
+## Shared pages
+
+Since 2026-12-19 every page is in French and has the same light look (`apps/web/src/lib/doctor-theme.ts`), also on a computer in dark mode: home, login, sign-up and the header included.
+
+- **Header:** the pages of the user's role, and "Notifications" with the number of unread ones, read again on each page.
+- **Keyboard and screen readers:** the first Tab shows "Aller au contenu", which jumps over the menus. On sign-up the focus goes to the first wrong field, whose error is read. To move the focus to a message, draw it first with `flushSync`.
+- **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
+- Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
+
 ## Doctor profiles
 
 | Screen | Path | States |
@@ -17,7 +26,7 @@ The form tells the doctor, before they save, that changing the licence number or
 |---|---|---|
 | Find a doctor | `/doctors` | Loading, results (with paging when more than 20), no results (with "Effacer les filtres"), page after the last one, service down (with retry) |
 
-A GET form with the filters in the address: name, specialty, city grouped by governorate, free time, consultation type, language and order. Each result card shows the next free time ("Prochain créneau : lundi 21 décembre à 09:00") and opens the public profile, which shows the languages and consultation types, and how a home visit is arranged. It works without JavaScript.
+A GET form with the filters in the address: name, specialty, city grouped by governorate, free time, consultation type, language and order. Each result card shows the next free time ("Prochain créneau : lundi 21 décembre à 09:00") and opens the public profile, which shows the languages and consultation types, and how a home visit is arranged. It needs JavaScript: the results arrive after the page and are hidden without it (checked on 2026-12-19).
 
 The page cleans the address before calling the API: bad ids or page numbers are dropped, and a name search longer than 5 words or 100 characters is shortened, so a hand-edited link never shows an error.
 
@@ -65,8 +74,6 @@ The public doctor profile and the three doctor pages share one file, `apps/web/s
 | Small screens | No sideways scrolling from 320 px wide |
 
 Checked with axe-core at 1280, 390 and 320 px, in light and dark mode, and with the keyboard. Not checked with a real screen reader.
-
-Still to do on the shared pages: page language set to French, a "skip to content" link, errors announced on sign-up, and darker borders on login and sign-up fields.
 
 ## Patient dashboard
 
@@ -210,7 +217,7 @@ States: loading, empty, service down ("Réessayer"), saved (green message, gets 
 
 ## Account
 
-All in French with the look of the doctor pages. `/login` has a link "Forgot your password?".
+All in French with the look of the doctor pages. `/login` has a link "Mot de passe oublié ?".
 
 | Screen | Path | States |
 |---|---|---|

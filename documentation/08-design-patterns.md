@@ -172,4 +172,4 @@ export const changeStatusSchema = z.strictObject({
 export type ChangeStatus = z.infer<typeof changeStatusSchema>;
 ```
 
-**Where.** The `*.schemas.ts` files use Zod, where the type comes from the rules and can't differ from them. The login routes still use classes (`auth/dto/`), and we agreed to move them to Zod.
+**Where.** The `*.schemas.ts` files use Zod, where the type comes from the rules and can't differ from them. The login routes use them too since 2026-12-19 (`auth/auth.schemas.ts`).
