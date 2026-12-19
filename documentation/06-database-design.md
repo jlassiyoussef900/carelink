@@ -271,7 +271,7 @@ Run from the repo root, after `neon init` has created `.env.local`.
 | Command | Use |
 |---|---|
 | `npm run db:deploy` | Apply the migrations that your database is missing. Never deletes data |
-| `npm run db:seed` | Add the fake data. Safe to repeat: it only rebuilds its own demo appointments |
+| `npm run db:seed` | Add the fake data. Safe to repeat: it rebuilds the demo appointments, and removes every other appointment between a demo patient and a demo doctor, with its consultation summary, so a rehearsal leaves nothing behind |
 | `npm run db:migrate` | Create a migration after changing `schema.prisma` |
 | `npm run test:e2e -w api` | Test the rules above, 4 test files at a time. Tests are rolled back, except the few that need two real transactions at once: they delete what they create |
 

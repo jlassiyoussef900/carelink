@@ -113,7 +113,7 @@ Three stories, each with its steps and screenshots:
 - Passwords, sessions, limits on tries, forgotten password.
 - Role **and** ownership are checked on every private route.
 - A doctor reads a record only after the patient shares it, and each reading is recorded.
-- Family access: chosen areas, accepted by both, withdrawn at any time, and the history says who really acted.
+- Family access: an adult chooses the areas and the family member accepts; it can be withdrawn at any time. A child has no account, so the parent confirms being the guardian. The history says who really acted.
 - What leaves CareLink: the photo of a prescription or the document to read goes to an AI service, only when the user asks, and the pages say so.
 - Don't write that CareLink complies with the law or is approved: nobody checked that.
 
@@ -172,11 +172,13 @@ Three stories, each with its steps and screenshots:
 | 6 | Dr Amira | Confirm one of the two requests for 10:00 | The other is closed and that patient is told |
 | 7 | Sami | Record with the new summary, then "Ma famille" and Lina | The patient decides who sees what |
 | 8 | Sami | Treatment out of stock, other brand, pharmacy | What makes CareLink different |
-| 9 | Admin | Verify Dr Rania, then find them in the search | Doctors are checked before patients see them |
+| 9 | Sami | *If it was tried with the real AI:* photo of a made-up prescription, check what was read, see the stock | The AI only reads; the patient checks |
+| 10 | Admin | Verify Dr Rania, then find them in the search | Doctors are checked before patients see them |
 
 **Prepare it:**
 
 - On the morning of the demo, run `npm run db:seed`: the appointments are rebuilt around that day. **Tell each other first**, the database is shared.
+- Rehearse as often as you like, then run `npm run db:seed` again: it removes every appointment between a demo patient and a demo doctor, with its summary. Use only the demo accounts. Another account with a confirmed appointment at a demo time (9:00 or 9:30 with Dr Amira, for example) would make the command fail, and one at 10:00 would block step 6.
 - The demo data puts Sami in the waiting room only on a weekday. The 24th is a Thursday.
 - **Step 6 only works before 10:00.** Later, the app rightly refuses to confirm a time that has passed. If the demo is after 10:00, prepare two requests for the same time on the next day, from Walid and Nour.
 - Use two browsers (or a private window), so that two people stay logged in.
