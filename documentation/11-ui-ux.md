@@ -169,3 +169,14 @@ On `/notifications`, a patient's notices have a link to act on them: "Mes rendez
 | Doctor | `/doctor/documents` ("Documents partagés" in the doctors' menu) | Loading, nothing shared, list with "Ouvrir" and the AI text in a closed `<details>` with its status |
 
 Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte avec l’IA") carry the document's name for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px.
+
+## Doctor calendar
+
+| Screen | Path | States |
+|---|---|---|
+| Week | `/doctor/calendar` ("Calendrier" in the doctors' menu) | Loading, service down, the 7 days (one column each on a wide screen, one under the other on a phone; today outlined and named), days off in yellow, "Écrire une note" / "Voir la note" once the patient has arrived |
+| Days off | same page, under the week | Adding (errors get the focus back), a warning with the number of appointments already on those days, list with "Supprimer" (asks first) |
+| Note | `/doctor/notes/[id]` | Loading, not found, the note with a follow-up day and "Suivi fait", saved or refused |
+| Follow-ups | `/doctor/follow-ups` ("Suivis et patients") | Loading, nothing to do, follow-ups (late ones in red with the word "En retard"), patient list |
+
+Repeated links and buttons carry the patient's name or the dates for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.

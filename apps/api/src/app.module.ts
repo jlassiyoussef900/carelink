@@ -10,6 +10,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
+import { CalendarModule } from './doctor-calendar/calendar.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
 import { PharmaciesModule } from './pharmacies/pharmacies.module.js';
@@ -34,6 +35,7 @@ import { ReferenceDataModule } from './reference-data/reference-data.module.js';
     AuthModule,
     ReferenceDataModule,
     DoctorsModule,
+    CalendarModule,
     DocumentsModule,
     AvailabilityModule,
     AppointmentsModule,
