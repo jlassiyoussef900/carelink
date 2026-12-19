@@ -9,7 +9,7 @@ import { AuthService } from './auth.service.js';
 import type { AuthRequest } from './auth-request.js';
 import { AUTH_COOKIE } from './constants.js';
 
-const SESSION_EXPIRED = 'Your session has expired. Please log in again';
+const SESSION_EXPIRED = 'Votre session a expiré. Reconnectez-vous';
 
 /** Web pages send the cookie; the mobile app would send a Bearer header. */
 export function extractToken(req: AuthRequest): string | undefined {

@@ -77,7 +77,7 @@ export class DoctorsService {
       select: publicFields,
     });
     if (!profile || !isComplete(profile)) {
-      throw new NotFoundException('Doctor not found');
+      throw new NotFoundException('Médecin introuvable');
     }
     return flatten(profile);
   }
@@ -192,10 +192,12 @@ export class DoctorsService {
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === 'P2002') {
-          throw new ConflictException('Ce numéro d’inscription est déjà utilisé');
+          throw new ConflictException(
+            'Ce numéro d’inscription est déjà utilisé',
+          );
         }
         if (error.code === 'P2003') {
-          throw new BadRequestException('Unknown specialty or city');
+          throw new BadRequestException('Spécialité ou ville inconnue');
         }
       }
       throw error;

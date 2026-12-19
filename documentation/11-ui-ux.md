@@ -115,6 +115,11 @@ The front desk and the doctor dashboard are the same component (`appointments-bo
 
 States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun utilisateur ne correspond."), load failed (with "Réessayer"), success (`role="status"`, always on the page so it's announced) and error (`role="alert"`, the API's French message for 403 and 409). Each list is a new component for each tab, search or page, so an old list is never shown with the new buttons.
 
+**`/admin/insights` "Statistiques"**, linked from `/admin`. Two parts, loaded separately, so one can fail without the other:
+
+- **Chiffres**: figures, one bar per day (a label appears over a bar; the same numbers are in a table under it, for the keyboard and screen readers), and the most requested specialties. States: loading, no appointment in the period, load failed.
+- **Historique**: sentences in French ("Dr … a ouvert un dossier médical"), filters and pages; the focus goes to the result. A new action needs its sentence in `history.tsx`; without one, its code is shown. States: loading, nothing found, end before the start, load failed.
+
 ## Medicines
 
 | Screen | Path | States |

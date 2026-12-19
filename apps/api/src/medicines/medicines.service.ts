@@ -66,7 +66,7 @@ export class MedicinesService {
       where: { id },
       select: fields,
     });
-    if (!medicine) throw new NotFoundException('Medicine not found');
+    if (!medicine) throw new NotFoundException('Médicament introuvable');
 
     const { molecule, dosage, form } = medicine;
     const alternatives = await this.prisma.medicine.findMany({

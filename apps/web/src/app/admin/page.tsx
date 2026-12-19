@@ -19,6 +19,11 @@ export default function AdminPage() {
             Chaque action est enregistrée dans le journal d’audit.
           </p>
           <p className="mt-2">
+            <Link href="/admin/insights" className={link}>
+              Statistiques et historique des actions
+            </Link>
+          </p>
+          <p className="mt-2">
             <Link href="/admin/pharmacies" className={link}>
               Pharmacies et comptes pharmaciens
             </Link>

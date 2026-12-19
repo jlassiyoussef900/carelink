@@ -5,7 +5,7 @@ Base URL: `http://localhost:4000/api`. Bodies are JSON. Each person documents th
 Errors look like this; `message` is a list of strings when the request is invalid:
 
 ```json
-{ "statusCode": 404, "message": "Doctor not found", "error": "Not Found" }
+{ "statusCode": 404, "message": "Médecin introuvable", "error": "Not Found" }
 ```
 
 ## Authentication
@@ -233,6 +233,8 @@ Every route is for admins only: 401 without login, 403 for any other role. Every
 | `POST /admin/secretaries` | `{ firstName, lastName, email, password }` (password 8 to 72) | 201 + the user. 409 if the email is taken |
 | `POST /admin/specialties` | `{ name, nameAr? }` | 201 + the specialty. 409 for a duplicate name |
 | `POST /admin/cities` | `{ name, governorate, nameAr? }` | 201 + the city. 409 for a duplicate name in the same governorate |
+| `GET /admin/insights` | `?days=7`, `30` (default) or `90` | `{ now: { accounts, doctorsToVerify, pharmacies, labs }, appointments: { total, completed, cancelled, missed, other, byDay: [{ day, count }] }, specialties: [{ name, count }] }`. Totals only, by the day of the appointment in Tunis, without those that were moved |
+| `GET /admin/history` | `?type=&from=&to=&page=`, `type`: `health`, `accounts`, `family` or `lists`; days in Tunis, both included | `{ items: [{ id, createdAt, action, actor }], total, page, pageSize }`, 20 per page, newest first. `actor`: `{ role, name }`, or null for the system or a deleted account. `name` is null unless it is a professional at work |
 
 Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.reactivated`, `secretary.created`, `specialty.created`, `city.created`.
 

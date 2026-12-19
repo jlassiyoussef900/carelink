@@ -107,7 +107,7 @@ export class AdminService {
         where: { id },
         select: doctorFields,
       });
-      if (!doctor) throw new NotFoundException('Doctor not found');
+      if (!doctor) throw new NotFoundException('Médecin introuvable');
       if (changed.count > 0) {
         await db.notification.create({
           data: { userId: doctor.user.id, ...verificationMessages[status] },
@@ -179,7 +179,7 @@ export class AdminService {
         where: { id, email: { not: null } },
         select: userFields,
       });
-      if (!user) throw new NotFoundException('User not found');
+      if (!user) throw new NotFoundException('Compte introuvable');
       if (changed.count > 0) {
         const action =
           status === 'suspended' ? 'user.suspended' : 'user.reactivated';

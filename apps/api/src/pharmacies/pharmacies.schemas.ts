@@ -15,11 +15,11 @@ const text = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .refine((value) => !value.includes('\0'), 'Invalid character');
+    .refine((value) => !value.includes('\0'), 'Caractère non accepté');
 const wholeNumber = (max: number) =>
   z
     .string()
-    .regex(/^\d+$/, 'Must be a whole number')
+    .regex(/^\d+$/, 'Écrivez un nombre entier')
     .transform(Number)
     .pipe(z.number().int().positive().max(max));
 /** A checkbox of a GET form: "true" when ticked, absent otherwise. */
@@ -37,10 +37,10 @@ export const searchPharmaciesSchema = z.strictObject({
     .string()
     .trim()
     .max(100)
-    .regex(/^[^\0]*$/, 'Invalid character')
+    .regex(/^[^\0]*$/, 'Caractère non accepté')
     .optional()
     .transform((value) => (value ? value.split(/\s+/) : []))
-    .refine((words) => words.length <= 5, 'Use at most 5 words'),
+    .refine((words) => words.length <= 5, '5 mots au maximum'),
   cityId: z.preprocess(emptyToUndefined, wholeNumber(2_147_483_647).optional()),
   /** Open now: in its hours, or on duty. */
   open: flag,
@@ -56,8 +56,8 @@ export type SearchPharmacies = z.infer<typeof searchPharmaciesSchema>;
 const time = (end = false) =>
   z
     .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Use HH:MM')
-    .refine((value) => end || value !== '24:00', 'Use HH:MM')
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Écrivez l’heure comme 08:30')
+    .refine((value) => end || value !== '24:00', 'Écrivez l’heure comme 08:30')
     .transform(toMinutes);
 
 export const hoursSchema = z
@@ -71,7 +71,7 @@ export const hoursSchema = z
             closesAt: time(true),
           })
           .refine((row) => row.opensAt < row.closesAt, {
-            message: 'A range must close after it opens',
+            message: 'Une plage doit fermer après son ouverture',
           }),
       )
       .max(28),
@@ -87,7 +87,7 @@ export const hoursSchema = z
             b.closesAt <= a.opensAt,
         ),
       ),
-    { message: 'Two ranges of one day overlap' },
+    { message: 'Deux plages du même jour se chevauchent' },
   );
 export type HoursInput = z.infer<typeof hoursSchema>;
 
@@ -122,7 +122,7 @@ export const createPharmacySchema = z.strictObject({
       z
         .string()
         .trim()
-        .regex(/^\+?[0-9 ]{8,20}$/, 'Invalid phone number')
+        .regex(/^\+?[0-9 ]{8,20}$/, 'Numéro de téléphone incorrect')
         .nullish(),
     )
     .transform((value) => value ?? null),

@@ -55,6 +55,7 @@
 - While acting for someone, the request has the patient role only. A helper who is also a doctor or an admin gets none of those rights.
 - A child's account has no email and no password, and the database refuses one without the other, so nobody can log in as a child.
 - The audit log names the person who acted, not the patient. A family member opening a record is written like a doctor opening it.
+- **Admins read the audit log without patients.** `GET /admin/history` sends no id of a record, document or account, and names only professionals at work: a patient's name next to a doctor's would say who consults whom. The full rows stay in the database.
 - Inviting says whether an active patient account has that email. The answer is the same for an unknown email and for another kind of account.
 - **Known limits:** the confirmation of being the legal guardian isn't checked against a document. The guardian keeps access after the child turns 18. One guardian per child.
 

@@ -13,6 +13,8 @@ const routes: [method: 'get' | 'patch' | 'post', path: string][] = [
   ['post', '/admin/secretaries'],
   ['post', '/admin/specialties'],
   ['post', '/admin/cities'],
+  ['get', '/admin/insights'],
+  ['get', '/admin/history'],
 ];
 
 describe('admin access', () => {

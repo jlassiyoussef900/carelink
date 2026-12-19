@@ -20,7 +20,7 @@ export const MAX_PAGE = 1000;
 const wholeNumber = (max: number) =>
   z
     .string()
-    .regex(/^\d+$/, 'Must be a whole number')
+    .regex(/^\d+$/, 'Écrivez un nombre entier')
     .transform(Number)
     .pipe(z.number().int().positive().max(max));
 
@@ -36,11 +36,11 @@ export const searchDoctorsSchema = z.strictObject({
     .string()
     .trim()
     .max(100)
-    .regex(/^[^\0]*$/, 'Invalid character')
+    .regex(/^[^\0]*$/, 'Caractère non accepté')
     .optional()
     .transform((text) => (text ? text.split(/\s+/) : []))
     .refine((words) => words.length <= MAX_WORDS, {
-      message: `Use at most ${MAX_WORDS} words`,
+      message: `${MAX_WORDS} mots au maximum`,
     }),
   specialtyId: optionalId,
   cityId: optionalId,

@@ -20,12 +20,12 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 2. Try the account, the search filters and the French pages by hand.
 3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10), then `feature/mobile` or group 2.
+5. `feature/admin-insights` (row 12) is built; its PR waits for Oumayma, after #40. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Group 1 is merged, with #32 to #34 and #35 (reviewed by Oumayma on 2026-12-19). `fix/oumayma-day7` is waiting for Youssef: the French lifecycle messages, the #24 and #27 notes and one focus fix.
+1. Group 1 is merged, and so are #36 (day 7 fixes), #40 (French messages) and #41 (admin statistics), the last two reviewed by Oumayma on 2026-12-19.
 2. `feature/labs` (row 14) is in review (PR open, waiting for Youssef; migration `20261219240000_labs` not on the shared database). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
@@ -231,7 +231,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 12 | `feature/admin-insights` | Admin statistics, the audit log on a page, abuse reports (5.7) | Youssef | todo |
+| 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | in review |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
@@ -282,7 +282,21 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Checked: build, lint, 161 unit and 329 e2e tests (9 new) on a local database, the demo data twice, and in a headless browser as visitor, Sami, the lab and the admin (withdraw, allow, send, analyses, new lab); axe at 1280, 390 and 320 px.
 - Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
 - Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/multi-doctor-calendar` (row 17).
+- Later: reviewed and merged #40 and #41, then merged `main` in. The admin history has the lab sentences, and the statistics count the laboratories.
 - After Youssef's review: (1) a send locks the patient **before** checking the link, so an account deleted or a withdrawal at the same moment is seen (new test with two real connections; it fails with the old order); (2) changing the category of a lab's result is a 400 with a French message, not a 500. Also from the review: the `lab_result` notification links to "Mes documents", and the patient can search labs by name (only 20 are listed at once). 161 unit and 330 e2e tests pass on a local database; the search checked in a browser with axe.
+
+### 2026-12-19 (night), Youssef, `feature/admin-insights`
+- Done: row 12, without abuse reports. `GET /admin/insights` and `GET /admin/history` (`admin/insights.*`), page `/admin/insights`. The history never says which patient (Youssef's choice); patients who act are not named either. No migration. Spec in `documentation/specs`; docs 03, 09, 10, 11 and 13.
+- For `feature/labs` (Oumayma): the filters already know the `lab` actions, but the page needs their sentences in `apps/web/src/app/admin/insights/history.tsx`.
+- Checked: build, lint, 161 unit and 335 e2e tests (12 new) on a temporary Neon branch, and in a headless browser (numbers against the database, filters, pages, focus, axe at 1280, 390 and 320 px).
+- Stopped at: PR open, built on `fix/last-english-messages` (#40). Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #40, then this one. **Youssef** tries the app by hand, then the report.
+
+### 2026-12-19 (night), Youssef, `fix/last-english-messages`
+- Done: reviewed #36, which reached `main` inside #37. Then the last English messages of the API in French, Zod's own messages included (`z.config` in `app.module.ts`), and "Mes documents" shows every reason the API gives. **New messages: write them in French, without a final full stop.**
+- Checked: build, lint, 161 unit and 323 e2e tests (3 new) on a temporary Neon branch.
+- Stopped at: PR open, no migration.
+- Next: **Oumayma** reviews. **Youssef** agrees on the design of the admin statistics (row 12).
 
 ### 2026-12-19 (night), Oumayma, `docs/report`
 - Done: the points of the #37 review, on Youssef's branch. (1) `npm run db:seed` also removes the appointments between demo patients and demo doctors that a rehearsal left, and their consultation summaries; before, a confirmed one at a demo time made the whole command fail. (2) Sami's check-in is never later than the moment of the seed, so Sami stays first in the waiting list before 08:50 too. (3) The demo plan says how to rehearse, and has the prescription scan as an optional step. Merged `fix/oumayma-day7` (#36) in, with the conflict in this file solved. Docs 06 and the report. No migration.

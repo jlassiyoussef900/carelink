@@ -26,6 +26,10 @@ import { RemindersModule } from './reminders/reminders.module.js';
 import { TreatmentsModule } from './treatments/treatments.module.js';
 import { WaitingRoomModule } from './waiting-room/waiting-room.module.js';
 import { ReferenceDataModule } from './reference-data/reference-data.module.js';
+import { z } from 'zod';
+
+// Some pages show these messages as they are.
+z.config(z.locales.fr());
 
 @Module({
   imports: [
