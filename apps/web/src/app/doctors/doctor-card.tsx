@@ -1,8 +1,21 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import type { Doctor } from "@/lib/types";
+import type { DoctorSearchResult } from "@/lib/types";
 
-export function DoctorCard({ doctor }: { doctor: Doctor }) {
+const slotFormat = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Africa/Tunis",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function DoctorCard({
+  doctor,
+}: {
+  doctor: DoctorSearchResult["items"][number];
+}) {
   return (
     <li>
       <Link
@@ -29,6 +42,18 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
           <p className="mt-1 text-sm text-slate-600">
             {doctor.city.name}
             {doctor.clinicAddress && ` · ${doctor.clinicAddress}`}
+          </p>
+          <p className="mt-2 text-sm">
+            {doctor.nextSlot ? (
+              <>
+                Prochain créneau :{" "}
+                <time dateTime={doctor.nextSlot} className="font-semibold">
+                  {slotFormat.format(new Date(doctor.nextSlot))}
+                </time>
+              </>
+            ) : (
+              "Aucun créneau dans les 14 jours"
+            )}
           </p>
         </div>
       </Link>

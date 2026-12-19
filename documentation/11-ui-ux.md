@@ -17,7 +17,7 @@ The form tells the doctor, before they save, that changing the licence number or
 |---|---|---|
 | Find a doctor | `/doctors` | Loading, results (with paging when more than 20), no results (with "Effacer les filtres"), page after the last one, service down (with retry) |
 
-A GET form with the filters in the address: name, specialty, and city grouped by governorate. Each result card opens the public profile. It works without JavaScript.
+A GET form with the filters in the address: name, specialty, city grouped by governorate, free time, consultation type, language and order. Each result card shows the next free time ("Prochain créneau : lundi 21 décembre à 09:00") and opens the public profile, which shows the languages and consultation types, and how a home visit is arranged. It works without JavaScript.
 
 The page cleans the address before calling the API: bad ids or page numbers are dropped, and a name search longer than 5 words or 100 characters is shortened, so a hand-edited link never shows an error.
 

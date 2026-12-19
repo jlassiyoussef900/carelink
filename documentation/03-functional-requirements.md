@@ -22,9 +22,12 @@ Each person documents their own features here.
 | DS-1 | Anyone can search doctors without logging in, by name, specialty and city, alone or combined. |
 | DS-2 | Only verified doctors with an active account appear, the same rule as the public profile (DP-2, DP-7). |
 | DS-3 | Every word typed must appear in the doctor's first or last name. Upper and lower case count as the same; `%` and `_` are ordinary characters. |
-| DS-4 | Results are sorted by last name, 20 per page, and show the public profile fields only (DP-6). |
+| DS-4 | Results are sorted by last name, or by the earliest free time, 20 per page, and show the public profile fields only (DP-6). |
 | DS-5 | The filters are in the page address, so a search can be shared, bookmarked and reached with the back button. |
 | DS-6 | A wrong value in the address (for example `page=abc`) is ignored instead of showing an error. A name search that is too long is shortened to 5 words and 100 characters. |
+| DS-7 | Each result shows the doctor's next free time within 14 days, or that there is none. It is the same time as on the booking page. |
+| DS-8 | The search filters by free time (today, within 3 or 7 days), language and consultation type (at the clinic, at home). |
+| DS-9 | A doctor sets their languages and at least one consultation type in their profile, without a new verification. The type is information only: booking is the same for both, and a home visit is arranged with the clinic. |
 
 ## Availability
 

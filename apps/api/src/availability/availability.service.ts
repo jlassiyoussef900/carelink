@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { AppointmentStatus } from '../generated/prisma/client.js';
+import type { AppointmentStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { SaveSchedule, SlotsQuery } from './availability.schemas.js';
 import { withoutDaysOff } from './days-off.js';
@@ -7,6 +7,8 @@ import { freeSlots, type Slot } from './free-slots.js';
 import { startOfTunisDay, tunisDate } from './tunis-time.js';
 
 const DEFAULT_SLOT_MINUTES = 30;
+/** How far the search looks for the next free slot. */
+const NEXT_SLOT_DAYS = 14;
 
 /**
  * An appointment in one of these statuses takes the doctor's time. They are the
@@ -18,6 +20,45 @@ export const TAKEN_STATUSES = [
   'in_progress',
   'completed',
 ] as const satisfies readonly AppointmentStatus[];
+
+/** What decides which slots of these days are free. */
+const slotFields = (from: string, days: number) =>
+  ({
+    availabilities: true,
+    timeOff: {
+      where: {
+        endsOn: { gte: new Date(from) },
+        startsOn: { lt: new Date(Date.parse(from) + days * 86_400_000) },
+      },
+      select: { startsOn: true, endsOn: true },
+    },
+    appointments: {
+      where: {
+        status: { in: [...TAKEN_STATUSES] },
+        startsAt: { lt: startOfTunisDay(from, days) },
+        endsAt: { gt: startOfTunisDay(from) },
+      },
+      select: { startsAt: true, endsAt: true },
+    },
+  }) satisfies Prisma.DoctorProfileSelect;
+
+type SlotSource = Prisma.DoctorProfileGetPayload<{
+  select: ReturnType<typeof slotFields>;
+}>;
+
+/** In order. No free time on the doctor's days off. */
+function slotsOf(doctor: SlotSource, from: string, days: number, now: Date) {
+  return withoutDaysOff(
+    freeSlots({
+      periods: doctor.availabilities,
+      booked: doctor.appointments,
+      from,
+      days,
+      now,
+    }),
+    doctor.timeOff,
+  );
+}
 
 @Injectable()
 export class AvailabilityService {
@@ -79,39 +120,31 @@ export class AvailabilityService {
         verificationStatus: 'verified',
         user: { status: 'active' },
       },
-      select: {
-        availabilities: true,
-        timeOff: {
-          where: {
-            endsOn: { gte: new Date(from) },
-            startsOn: {
-              lt: new Date(Date.parse(from) + query.days * 86_400_000),
-            },
-          },
-          select: { startsOn: true, endsOn: true },
-        },
-        appointments: {
-          where: {
-            status: { in: [...TAKEN_STATUSES] },
-            startsAt: { lt: startOfTunisDay(from, query.days) },
-            endsAt: { gt: startOfTunisDay(from) },
-          },
-          select: { startsAt: true, endsAt: true },
-        },
-      },
+      select: slotFields(from, query.days),
     });
     if (!doctor) throw new NotFoundException('Doctor not found');
-    // No free time on the doctor's days off.
-    return withoutDaysOff(
-      freeSlots({
-        periods: doctor.availabilities,
-        booked: doctor.appointments,
-        from,
-        days: query.days,
-        now,
-      }),
-      doctor.timeOff,
-    );
+    return slotsOf(doctor, from, query.days, now);
+  }
+
+  /**
+   * When each doctor is next free, today and the 13 days after. A doctor with
+   * no free slot isn't in the answer. The same slots as `getFreeSlots`.
+   */
+  async nextFreeSlots(
+    doctorIds: string[],
+    now = new Date(),
+  ): Promise<Map<string, Date>> {
+    const from = tunisDate(now);
+    const doctors = await this.prisma.doctorProfile.findMany({
+      where: { id: { in: doctorIds } },
+      select: { id: true, ...slotFields(from, NEXT_SLOT_DAYS) },
+    });
+    const next = new Map<string, Date>();
+    for (const doctor of doctors) {
+      const [slot] = slotsOf(doctor, from, NEXT_SLOT_DAYS, now);
+      if (slot) next.set(doctor.id, slot.startsAt);
+    }
+    return next;
   }
 
   private async ownDoctorId(userId: string): Promise<string> {

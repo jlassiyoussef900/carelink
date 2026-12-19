@@ -13,9 +13,9 @@ describe('searchDoctorsSchema', () => {
   });
 
   it('treats empty form fields as "no filter"', () => {
-    expect(parse({ q: '', specialtyId: '', cityId: '', page: '' }).data).toEqual(
-      { q: [], page: 1 },
-    );
+    expect(
+      parse({ q: '', specialtyId: '', cityId: '', page: '' }).data,
+    ).toEqual({ q: [], page: 1 });
   });
 
   it('splits the name into words and converts the numbers', () => {
@@ -23,6 +23,22 @@ describe('searchDoctorsSchema', () => {
       parse({ q: '  Amira   Trab ', specialtyId: '2', cityId: '7', page: '3' })
         .data,
     ).toEqual({ q: ['Amira', 'Trab'], specialtyId: 2, cityId: 7, page: 3 });
+  });
+
+  it('reads the language, the type, the days and the order', () => {
+    const filters = {
+      language: 'it',
+      consultationType: 'home',
+      sort: 'nextSlot',
+    };
+    expect(parse({ ...filters, within: '3' }).data).toEqual({
+      q: [],
+      page: 1,
+      ...filters,
+      within: 3,
+    });
+    const empty = { language: '', consultationType: '', within: '', sort: '' };
+    expect(parse(empty).data).toEqual({ q: [], page: 1 });
   });
 
   it('accepts the limits', () => {
@@ -43,7 +59,11 @@ describe('searchDoctorsSchema', () => {
     ['a decimal specialty', { specialtyId: '1.5' }],
     ['more than 5 words', { q: 'a b c d e f' }],
     ['more than 100 characters', { q: 'a'.repeat(101) }],
-    ['an unknown parameter', { sort: 'name' }],
+    ['an unknown parameter', { order: 'name' }],
+    ['an unknown order', { sort: 'price' }],
+    ['an unknown language', { language: 'xx' }],
+    ['an unknown consultation type', { consultationType: 'video' }],
+    ['another number of days', { within: '2' }],
     ['1e2 as a specialty', { specialtyId: '1e2' }],
     ['0x10 as a city', { cityId: '0x10' }],
     ['spaces around the page', { page: ' 5 ' }],
@@ -85,10 +105,12 @@ describe('buildSearchWhere', () => {
   });
 
   it('adds the specialty and the city only when given', () => {
-    expect(buildSearchWhere({ q: [], specialtyId: 2, cityId: 7 })).toMatchObject(
-      { specialtyId: 2, cityId: 7 },
-    );
+    expect(
+      buildSearchWhere({ q: [], specialtyId: 2, cityId: 7 }),
+    ).toMatchObject({ specialtyId: 2, cityId: 7 });
     const where = buildSearchWhere({ q: [] });
+    expect(where).not.toHaveProperty('languages');
+    expect(where).not.toHaveProperty('consultationTypes');
     expect(where).not.toHaveProperty('specialtyId');
     expect(where).not.toHaveProperty('cityId');
   });

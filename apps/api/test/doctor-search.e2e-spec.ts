@@ -109,7 +109,12 @@ describe.skipIf(!process.env.DATABASE_URL)('GET /doctors (search)', () => {
 
   it('treats empty form fields as no filter', async () => {
     const all = await search({});
-    const empty = await search({ q: '', specialtyId: '', cityId: '', page: '' });
+    const empty = await search({
+      q: '',
+      specialtyId: '',
+      cityId: '',
+      page: '',
+    });
     expect(empty.total).toBe(all.total);
   });
 
@@ -122,7 +127,10 @@ describe.skipIf(!process.env.DATABASE_URL)('GET /doctors (search)', () => {
   it.each([
     { page: '0' },
     { cityId: 'abc' },
-    { sort: 'name' },
+    { order: 'name' },
+    { sort: 'price' },
+    { language: 'xx' },
+    { within: '2' },
     { q: 'a b c d e f' },
     { cityId: '99999999999' },
     { page: '1001' },
