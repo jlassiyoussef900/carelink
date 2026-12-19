@@ -277,6 +277,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-19 (night), Youssef, `fix/last-english-messages`
+- Done: reviewed #36, which reached `main` inside #37. Then the last English messages of the API in French, Zod's own messages included (`z.config` in `app.module.ts`), and "Mes documents" shows every reason the API gives. **New messages: write them in French, without a final full stop.**
+- Checked: build, lint, 161 unit and 323 e2e tests (3 new) on a temporary Neon branch.
+- Stopped at: PR open, no migration.
+- Next: **Oumayma** reviews. **Youssef** agrees on the design of the admin statistics (row 12).
+
 ### 2026-12-19 (night), Oumayma, `docs/report`
 - Done: the points of the #37 review, on Youssef's branch. (1) `npm run db:seed` also removes the appointments between demo patients and demo doctors that a rehearsal left, and their consultation summaries; before, a confirmed one at a demo time made the whole command fail. (2) Sami's check-in is never later than the moment of the seed, so Sami stays first in the waiting list before 08:50 too. (3) The demo plan says how to rehearse, and has the prescription scan as an optional step. Merged `fix/oumayma-day7` (#36) in, with the conflict in this file solved. Docs 06 and the report. No migration.
 - Checked: build, lint, 161 unit and 319 e2e tests on a local database. A rehearsal was imitated there: the old command failed with `appointments_no_doctor_overlap`, the new one passed twice and left only the 9 demo appointments. The demo steps were not clicked through in the browser.

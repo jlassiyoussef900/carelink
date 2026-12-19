@@ -43,7 +43,9 @@ export class PrescriptionReader {
     const apiKey = this.config.get<string>('ANTHROPIC_API_KEY');
     if (!apiKey) {
       this.logger.error('ANTHROPIC_API_KEY is missing in .env.local');
-      throw new ServiceUnavailableException('The scan is not available');
+      throw new ServiceUnavailableException(
+        'La lecture de l’ordonnance n’est pas disponible',
+      );
     }
     const client = new Anthropic({ apiKey, timeout: 40_000, maxRetries: 1 });
     try {
@@ -77,7 +79,9 @@ export class PrescriptionReader {
       // Never the photo or what was read: that is health data.
       const status = error instanceof Anthropic.APIError ? error.status : '';
       this.logger.error(`Scan failed: ${(error as Error).name} ${status}`);
-      throw new ServiceUnavailableException('The scan is not available');
+      throw new ServiceUnavailableException(
+        'La lecture de l’ordonnance n’est pas disponible',
+      );
     }
   }
 }

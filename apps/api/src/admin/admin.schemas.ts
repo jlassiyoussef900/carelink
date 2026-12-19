@@ -35,7 +35,7 @@ export const userSearchSchema = z.strictObject({
     .string()
     .trim()
     .max(100)
-    .regex(/^[^\0]*$/, 'Invalid character')
+    .regex(/^[^\0]*$/, 'Caractère non accepté')
     .optional()
     .transform((text) => (text ? text.split(/\s+/).slice(0, 5) : [])),
   role: z.preprocess(
@@ -48,7 +48,7 @@ export const userSearchSchema = z.strictObject({
     emptyToUndefined,
     z
       .string()
-      .regex(/^\d+$/, 'Must be a whole number')
+      .regex(/^\d+$/, 'Écrivez un nombre entier')
       .transform(Number)
       .pipe(z.number().int().positive().max(MAX_PAGE))
       .default(1),

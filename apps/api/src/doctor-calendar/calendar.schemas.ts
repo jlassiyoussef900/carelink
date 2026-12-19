@@ -22,12 +22,12 @@ export const timeOffSchema = z
       .string()
       .trim()
       .max(120)
-      .refine((value) => !value.includes('\0'), 'Invalid character')
+      .refine((value) => !value.includes('\0'), 'Caractère non accepté')
       .optional()
       .transform((value) => value || null),
   })
   .refine((body) => body.endsOn >= body.startsOn, {
-    message: 'The last day is before the first one',
+    message: 'Le dernier jour est avant le premier',
   });
 export type TimeOffInput = z.infer<typeof timeOffSchema>;
 
@@ -37,7 +37,7 @@ export const noteSchema = z.strictObject({
     .trim()
     .min(1)
     .max(4000)
-    .refine((value) => !value.includes('\0'), 'Invalid character'),
+    .refine((value) => !value.includes('\0'), 'Caractère non accepté'),
   /** A day to see or call the patient again; null for none. */
   followUpOn: date.nullable().optional(),
   followUpDone: z.boolean().optional(),

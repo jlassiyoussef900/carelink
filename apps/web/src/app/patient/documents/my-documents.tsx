@@ -37,10 +37,7 @@ function explain(caught: unknown, what: string) {
       return "Votre session a expiré. Reconnectez-vous.";
     if (caught.status === 413) return "Ce fichier fait plus de 5 Mo.";
     if (caught.status === 429) return "Trop d’essais : attendez une minute.";
-    if (caught.status === 503) return caught.message;
-    if ([400, 403].includes(caught.status) && /[éèàç’]/.test(caught.message)) {
-      return caught.message;
-    }
+    if ([400, 403, 503].includes(caught.status)) return caught.message;
   }
   return `${what} : le service ne répond pas. Réessayez.`;
 }

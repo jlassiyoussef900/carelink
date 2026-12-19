@@ -152,7 +152,7 @@ export class AppointmentsService {
     query: DashboardQuery,
   ) {
     if (!(await this.worksFor(user, doctorId))) {
-      throw new NotFoundException('Doctor not found');
+      throw new NotFoundException('Médecin introuvable');
     }
     return this.getDashboard({ id: doctorId }, user, 'secretary', query);
   }

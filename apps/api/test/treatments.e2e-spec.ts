@@ -40,6 +40,16 @@ describe('treatment requests', () => {
       .expect(400);
   });
 
+  it.each([
+    ['our own rule', { ...valid, times: ['08:00', '08:00'] }, /une seule fois/],
+    ['a rule of Zod', { ...valid, doctor: 'x' }, /Clé non reconnue/],
+    ['a missing field', { ...valid, name: undefined }, /attendu/],
+  ])('explains in French: %s', async (_, body, message) => {
+    const api = await startApi({}, someone);
+    const refused = await api.post('/treatments').send(body).expect(400);
+    expect(refused.body.message.join()).toMatch(message);
+  });
+
   it('is only for logged-in patients', async () => {
     await (await startApi({})).get('/treatments').expect(401);
     const doctor = { id: someone.id, roles: ['doctor' as const] };

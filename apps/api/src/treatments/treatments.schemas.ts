@@ -8,11 +8,11 @@ const text = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .regex(/^[^\0]*$/, 'Invalid character');
+    .regex(/^[^\0]*$/, 'Caractère non accepté');
 
 const time = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM')
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Écrivez l’heure comme 08:30')
   .transform(toMinutes);
 
 const units = z.int().min(0).max(1000);
@@ -29,7 +29,7 @@ export const createTreatmentSchema = z
       .min(1)
       .max(6)
       .refine((times) => new Set(times).size === times.length, {
-        message: 'Each time only once',
+        message: 'Chaque heure une seule fois',
       })
       .transform((times) => times.toSorted((a, b) => a - b)),
     startDate: z.iso.date(),
@@ -39,7 +39,7 @@ export const createTreatmentSchema = z
     unitsPerDose: z.int().min(1).max(20).default(1),
   })
   .refine(({ startDate, endDate }) => !endDate || endDate >= startDate, {
-    message: 'The end date is before the start date',
+    message: 'La fin est avant le début',
     path: ['endDate'],
   });
 export type CreateTreatment = z.infer<typeof createTreatmentSchema>;

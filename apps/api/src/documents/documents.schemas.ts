@@ -19,12 +19,12 @@ const text = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .refine((value) => !value.includes('\0'), 'Invalid character');
+    .refine((value) => !value.includes('\0'), 'Caractère non accepté');
 /** A day that has already come: a document is about the past. */
 const day = z.iso
   .date()
   .refine((value) => value <= new Date().toISOString().slice(0, 10), {
-    message: 'The date is in the future',
+    message: 'Cette date est dans le futur',
   });
 
 /** The form fields sent with the file. Empty date: none. */
@@ -46,8 +46,8 @@ export const updateSchema = z
     checkedText: z
       .string()
       .max(8000)
-      .refine((value) => !value.includes('\0'), 'Invalid character')
+      .refine((value) => !value.includes('\0'), 'Caractère non accepté')
       .optional(),
   })
-  .refine((body) => Object.keys(body).length > 0, 'Nothing to change');
+  .refine((body) => Object.keys(body).length > 0, 'Rien à modifier');
 export type Update = z.infer<typeof updateSchema>;
