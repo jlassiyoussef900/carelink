@@ -82,7 +82,7 @@ function NumbersOf({ days }: { days: string }) {
         {appointments.total} rendez-vous sur les {days} derniers jours.
       </p>
       <h3 className={`${title} mt-6 text-lg`}>Aujourd’hui sur CareLink</h3>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
         <Figure label="Patients" value={accounts("patient")} />
         <Figure label="Médecins" value={accounts("doctor")} />
         <Figure label="Secrétaires" value={accounts("secretary")} />
@@ -126,7 +126,7 @@ function NumbersOf({ days }: { days: string }) {
               note={part(appointments.missed)}
             />
             <Figure
-              label="En attente ou en cours"
+              label="Autres"
               value={appointments.other}
               note={part(appointments.other)}
             />

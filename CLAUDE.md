@@ -16,22 +16,22 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Group 1 is complete and merged** (#32, #33 and #34 on 2026-12-19). The shared database has every migration up to `20261219220000_search_filters`, and the demo data.
+1. **Group 1 is complete and merged** (#32, #33 and #34 on 2026-12-19). So are #40, #41 and #39 (labs). The shared database has every migration up to `20261219240000_labs`, and the demo data.
 2. Try the account, the search filters and the French pages by hand.
 3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. `feature/admin-insights` (row 12) is built; its PR waits for Oumayma, after #40. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
+5. `fix/review-notes` waits for Oumayma's review. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
 1. Group 1 is merged, and so are #36 (day 7 fixes), #40 (French messages) and #41 (admin statistics), the last two reviewed by Oumayma on 2026-12-19.
-2. `feature/labs` (row 14) is in review (PR open, waiting for Youssef; migration `20261219240000_labs` not on the shared database). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
+2. `feature/labs` (row 14) is merged and on the shared database. **Review `fix/review-notes`** (your notes on #40 and #41). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
-6. After pulling `main`: `npm install`. Every migration up to #33 is on Neon (2026-12-19).
+6. After pulling `main`: `npm install`. Every migration up to #39 is on Neon (2026-12-19).
 
 *Day 8–9*
 7. The report: the outline is in `documentation/report.md` (2026-12-19). Proposed for you: sections 7, 8, 9 and 11, and your features in 5; 6 and 13 to 15 are for both. Say in the review if you want another split, the dates or the demo changed.
@@ -233,7 +233,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 |---|---|---|---|---|
 | 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
-| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | in review |
+| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
@@ -276,6 +276,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (late night), Youssef, `fix/review-notes`
+- Done: reviewed and merged #39 (labs), then its migration and the demo data on the shared database. Oumayma's notes on #40 and #41: the last English message; in the admin history, a professional who acts as a patient or for a relative is shown as "Un patient" (`audit_logs.purpose` is now `personal` there); "Patients" no longer counts children without a login; "Autres" instead of "En attente ou en cours". The demo data has 8 more patients and about 330 past appointments, for the statistics. No migration. Docs 03, 06 and 09.
+- Checked: build, lint, 161 unit and 345 e2e tests on a temporary Neon branch, the demo data twice, and `/admin/insights` in a headless browser.
+- Stopped at: PR open, waiting for Oumayma's review. The new demo data is not on the shared database: `npm run db:seed` after the merge.
+- Next: **Oumayma** reviews. **Youssef** writes the first report sections.
 
 ### 2026-12-19 (night), Oumayma, `feature/labs`
 - Done: row 14. Role `lab`; tables `labs`, `lab_staff`, `lab_services`, `lab_patient_links` and `documents.lab_id` (migration `20261219240000_labs`, with checks). Public `/labs` (city, name, analyses with price and delay). The admin creates a lab and its first account at `/admin/labs`. A patient allows a lab, and withdraws it, under "Laboratoires autorisés" on `/patient/documents`; the lab then sees only their name and date of birth. At `/lab` the lab keeps its analyses and sends a result (PDF or photo, 5 MB) to a patient who allows it: it lands in the patient's documents as a lab result, "Envoyé par …", with a `lab_result` notification; the lab can't open it again. Every allow, withdraw and sent result writes an audit row. Demo: Laboratoire Démo Pasteur (`labo@carelink.test`), allowed by Sami, which sent his invented blood test. Spec in `documentation/specs`; docs 03, 06, 09, 11 and 13.

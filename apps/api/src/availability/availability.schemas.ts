@@ -31,7 +31,7 @@ export const saveScheduleSchema = z
   .refine(
     ({ periods }) =>
       !periods.some((a, i) => periods.slice(i + 1).some((b) => overlaps(a, b))),
-    { error: 'Two periods overlap', path: ['periods'] },
+    { error: 'Deux plages se chevauchent', path: ['periods'] },
   )
   .refine(
     ({ periods, slotMinutes }) =>

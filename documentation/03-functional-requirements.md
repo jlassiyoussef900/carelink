@@ -117,8 +117,8 @@ Each person documents their own features here.
 | AD-4 | An admin creates secretary accounts (nobody can sign up as one). |
 | AD-5 | An admin adds specialties and cities. They can't be renamed or deleted, because doctors use them. |
 | AD-6 | Every admin change is written to the audit log, in the same transaction as the change. |
-| AD-7 | An admin sees totals at `/admin/insights`: active accounts by role, doctors to verify, pharmacies, and, for the last 7, 30 or 90 days, the appointments by result and by day and the five most requested specialties. An appointment that was moved counts once. |
-| AD-8 | An admin reads the history of sensitive actions (who did what, and when), filtered by type and by date. Nobody can change it from the site. **It never says which patient**, and a patient who acts is shown as "Un patient". |
+| AD-7 | An admin sees totals at `/admin/insights`: active accounts by role (a child's profile has no login, so it isn't counted), doctors to verify, pharmacies, and, for the last 7, 30 or 90 days, the appointments by result and by day and the five most requested specialties. An appointment that was moved counts once. |
+| AD-8 | An admin reads the history of sensitive actions (who did what, and when), filtered by type and by date. Nobody can change it from the site. **It never says which patient**, and a patient who acts is shown as "Un patient", also when they are a professional acting for themselves or a relative. |
 
 ## Medicines
 

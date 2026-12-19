@@ -234,7 +234,7 @@ Every route is for admins only: 401 without login, 403 for any other role. Every
 | `POST /admin/specialties` | `{ name, nameAr? }` | 201 + the specialty. 409 for a duplicate name |
 | `POST /admin/cities` | `{ name, governorate, nameAr? }` | 201 + the city. 409 for a duplicate name in the same governorate |
 | `GET /admin/insights` | `?days=7`, `30` (default) or `90` | `{ now: { accounts, doctorsToVerify, pharmacies, labs }, appointments: { total, completed, cancelled, missed, other, byDay: [{ day, count }] }, specialties: [{ name, count }] }`. Totals only, by the day of the appointment in Tunis, without those that were moved |
-| `GET /admin/history` | `?type=&from=&to=&page=`, `type`: `health`, `accounts`, `family` or `lists`; days in Tunis, both included | `{ items: [{ id, createdAt, action, actor }], total, page, pageSize }`, 20 per page, newest first. `actor`: `{ role, name }`, or null for the system or a deleted account. `name` is null unless it is a professional at work |
+| `GET /admin/history` | `?type=&from=&to=&page=`, `type`: `health`, `accounts`, `family` or `lists`; days in Tunis, both included | `{ items: [{ id, createdAt, action, actor }], total, page, pageSize }`, 20 per page, newest first. `actor`: `{ role, name }`, or null for the system or a deleted account. `name` is null unless it is a professional at work; a professional who acts as a patient or for a relative has the role `patient` |
 
 Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.reactivated`, `secretary.created`, `specialty.created`, `city.created`.
 
@@ -398,7 +398,7 @@ Event dates can't be in the future; `endedOn` can't be before `occurredOn`, nor 
 | 404 | Unknown entry (or already replaced or removed); a patient without an open share, for a doctor |
 | 409 | Already shared; a summary for an appointment that isn't completed, isn't with this doctor and patient, or already has one |
 
-**Audit actions:** `medical_record.read`, `medical_entry.created`, `medical_entry.corrected`, `medical_entry.entered_in_error`, `record_share.granted`, `record_share.revoked`. Each is written in the same transaction as what it records.
+**Audit actions:** `medical_record.read`, `medical_entry.created`, `medical_entry.corrected`, `medical_entry.entered_in_error`, `record_share.granted`, `record_share.revoked`. Each is written in the same transaction as what it records. `purpose` is `care` for a doctor at work and `personal` for the patient or a family member.
 
 ## Family
 

@@ -163,6 +163,24 @@ const patients = [
   },
 ];
 
+/** Invented patients of the past months, so the statistics have something to show. */
+const regulars = [
+  ['Mehdi', 'Demo-Jaziri', '1968-03-17', 'Tunis'],
+  ['Salma', 'Demo-Riahi', '1994-07-02', 'La Marsa'],
+  ['Hatem', 'Demo-Zouari', '1959-12-11', 'Ariana'],
+  ['Olfa', 'Demo-Mejri', '1981-05-26', 'Sousse'],
+  ['Skander', 'Demo-Baccar', '1999-10-08', 'Sfax'],
+  ['Rim', 'Demo-Guesmi', '1976-02-19', 'Tunis'],
+  ['Anis', 'Demo-Toumi', '1988-08-31', 'Ben Arous'],
+  ['Hela', 'Demo-Sassi', '2003-01-14', 'Nabeul'],
+].map(([firstName, lastName, dateOfBirth, city], index) => ({
+  key: `patient${index + 1}`,
+  firstName,
+  lastName,
+  dateOfBirth,
+  city,
+}));
+
 /** Monday to Friday, 09:00-12:00 and 14:00-17:00, in 30-minute slots. */
 const weeklySchedule = [1, 2, 3, 4, 5].flatMap((weekday) => [
   { weekday, startMinute: 9 * 60, endMinute: 12 * 60 },
@@ -199,6 +217,53 @@ function at(day: Date, time: string): Date {
 /** Fixed ids let the next run find and replace its own appointments. */
 function demoAppointmentId(n: number): string {
   return `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+}
+
+type PastAppointment = {
+  doctor: string;
+  patient: string;
+  startsAt: Date;
+  status: 'completed' | 'cancelled' | 'no_show';
+};
+/** The most a doctor gets in one past day. Eight in all: one per regular. */
+const PAST_PER_DAY = { amira: 3, karim: 2, leila: 2, nizar: 1 };
+/** Not 09:00 nor 09:30, which the other demo appointments use. */
+const PAST_TIMES = ['10:00', '11:30', '15:00'];
+
+/** A number from 0 to 1 that looks random, but is always the same for `n`. */
+function scatter(n: number): number {
+  let mixed = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d);
+  mixed = Math.imul(mixed ^ (mixed >>> 12), 0x297a2d39);
+  return ((mixed ^ (mixed >>> 15)) >>> 0) / 2 ** 32;
+}
+
+/**
+ * Appointments of the weekdays before today, always the same for a given day.
+ * About one in eight is cancelled, and a few are missed.
+ */
+function pastAppointments(today: Date, days: number): PastAppointment[] {
+  const result: PastAppointment[] = [];
+  for (let back = days; back >= 1; back--) {
+    const day = addDays(today, -back);
+    if ([0, 6].includes(day.getUTCDay())) continue;
+    const n = day.getTime() / DAY_MS;
+    let place = 0;
+    for (const [doctor, most] of Object.entries(PAST_PER_DAY)) {
+      for (let k = 0; k < most; k++) {
+        const patient = regulars[(n + place) % regulars.length].key;
+        const share = scatter(n * 8 + place++);
+        if (share < 0.35) continue; // nobody booked this time
+        result.push({
+          doctor,
+          patient,
+          startsAt: at(day, PAST_TIMES[k]),
+          status:
+            share < 0.43 ? 'cancelled' : share < 0.47 ? 'no_show' : 'completed',
+        });
+      }
+    }
+  }
+  return result;
 }
 
 /** Invented pharmacies. Hours in minutes after midnight, Tunis time. */
@@ -415,7 +480,7 @@ async function seed(tx: Prisma.TransactionClient) {
   }
 
   const patientIds = new Map<string, { profileId: string; userId: string }>();
-  for (const patient of patients) {
+  for (const patient of [...patients, ...regulars]) {
     const email = `${patient.key}@carelink.test`;
     const user = await tx.user.upsert({
       where: { email },
@@ -595,6 +660,41 @@ async function seed(tx: Prisma.TransactionClient) {
       },
     });
   }
+
+  // Three months of past appointments. Times that someone else really booked
+  // are left alone: the database refuses two accepted ones at the same time.
+  const past = pastAppointments(today, 89);
+  const taken = await tx.appointment.findMany({
+    where: {
+      doctorId: { in: demoDoctors.map(({ profileId }) => profileId) },
+      startsAt: { gte: addDays(today, -90), lt: today },
+    },
+    select: { doctorId: true, startsAt: true, endsAt: true },
+  });
+  const pastRows = past
+    .map(({ doctor, patient, startsAt, status }) => ({
+      doctorId: doctorIds.get(doctor)!.profileId,
+      patientId: patientIds.get(patient)!.profileId,
+      startsAt,
+      endsAt: new Date(startsAt.getTime() + 30 * 60_000),
+      status,
+      createdAt: addDays(startsAt, -4),
+      ...(status === 'completed' && {
+        checkedInAt: new Date(startsAt.getTime() - 10 * 60_000),
+        startedAt: startsAt,
+        completedAt: new Date(startsAt.getTime() + 25 * 60_000),
+      }),
+    }))
+    .filter(
+      (row) =>
+        !taken.some(
+          (other) =>
+            other.doctorId === row.doctorId &&
+            other.startsAt < row.endsAt &&
+            other.endsAt > row.startsAt,
+        ),
+    );
+  await tx.appointment.createMany({ data: pastRows });
 
   // Sami's record: two entries of his own, one by Dr Amira, shared with her.
   const samiIds = patientIds.get('sami')!;
@@ -904,8 +1004,8 @@ async function seed(tx: Prisma.TransactionClient) {
 
   return {
     doctors: doctors.length,
-    patients: patients.length,
-    appointments: appointments.length,
+    patients: patients.length + regulars.length,
+    appointments: appointments.length + pastRows.length,
     medicines: medicines.length,
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
