@@ -227,6 +227,10 @@ erDiagram
 
 `labs` (name, city, address, phone), `lab_staff` (lab, user), `lab_services` (lab, name, price in millimes, delay in days) and `lab_patient_links` (lab, patient, `allowed_at`, `withdrawn_at`: withdrawn, never deleted). `documents.lab_id` says which lab sent a document (set to null if the lab is deleted). New role `lab`, new notification type `lab_result`.
 
+## Health expenses (migration `20261220090000_expenses`)
+
+`expenses`: `patient_id` (who paid), `child_id` (for which child, or null), `document_id` (the invoice, set to null if it is deleted), `spent_on`, `category`, `payee`, `amount_millimes`, and the reimbursement: `status`, `sent_on`, `reimbursed_on`, `reimbursed_millimes`. Amounts are whole millimes, so totals are exact. New document category `invoice`.
+
 ## Rules enforced by the database
 
 These hold even if the API has a bug or two requests arrive at the same moment.
@@ -247,6 +251,7 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `family_links_open_key`, `family_links_guardian_key` | One open link per patient and helper, one guardian per patient (partial unique indexes) |
 | `family_links_some_access_check`, `_guardian_check`, `_ended_check` | A link opens at least one area; a guardian has all three and is never pending; an ended link has a date |
 | `labs_check`, `lab_services_check`, `lab_services_name_key` | A lab has a name and an address; a price is 0 to 10,000 dinars (kept in millimes), a delay 0 to 60 days; two services of one lab can't have the same name |
+| `expenses_amounts_check`, `expenses_status_check`, `expenses_dates_check`, `expenses_child_check` | An amount is above zero and the refund at most the amount; a refund has the status `reimbursed`, its amount and its date, and no other status has them; sent after paid, reimbursed after sent; the child isn't the person who paid |
 | `lab_patient_links_check`, `documents_lab_check` | A withdrawal comes after the allow; a document sent by a lab is always a lab result |
 
 ### No double-booking
@@ -299,5 +304,7 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 The last three months have about 330 invented past appointments with the four verified doctors, so the admin statistics have something to show.
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
+
+Sami has four invented expenses (one for Lina) and an invoice. Running the seed again replaces all of Sami's expenses.
 
 Sami is the guardian of Lina, an invented child of 8 who can't log in, and helps Ines with her appointments and treatments, but not her record.

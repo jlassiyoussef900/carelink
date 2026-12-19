@@ -48,6 +48,12 @@
 - The type comes from the file's first bytes; files are sent with `nosniff` and are never cached.
 - The AI reads a document only when the patient asks, and the page says the file is sent to an AI service. Its text is marked as AI text until the patient checks it. Nothing is logged about the content when the reading fails.
 
+## Health expenses
+
+- What someone pays for says a lot about their health, so only the patient sees it. There is no route for a doctor, an admin or a family member.
+- The child and the invoice on an expense are checked: they must be the patient's own.
+- Nothing is sent to an insurer. The page says it.
+
 ## Family
 
 - Being family opens nothing by itself. An adult chooses each area (appointments, treatments, record), all closed at first, and the other person must accept. Closing an area or removing someone applies from the next request, because the link is read from the database each time.

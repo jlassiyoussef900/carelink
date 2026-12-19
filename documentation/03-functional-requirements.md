@@ -205,6 +205,17 @@ Each person documents their own features here.
 | LB-4 | The lab keeps its list of analyses and sends a result (PDF or photo, 5 MB, with a name and an optional date) to a patient who allows it, at `/lab`. It lands in the patient's documents as a lab result, marked "Envoyé par …", and the patient is notified. |
 | LB-5 | The lab never opens a result again: the file is the patient's, and its category stays "lab result" (400 otherwise). Sending to someone who doesn't allow it, or a lab that isn't theirs, is 404. Every allow, withdraw and sent result writes an audit row. |
 
+## Health expenses
+
+| ID | Requirement |
+|---|---|
+| EX-1 | At `/patient/expenses` ("Mes dépenses") a patient notes what they paid: date, type, amount in dinars and, optionally, who was paid and the invoice from "Mes documents". They can change or delete it. |
+| EX-2 | A parent can mark an expense as being for a child whose profile they manage. It stays in the parent's list, because the parent paid. A child's profile with expenses can't be deleted. |
+| EX-3 | The patient follows the reimbursement by hand: to send, sent, reimbursed, refused or not concerned, with the dates and the amount received. The amount received is never more than the amount paid. |
+| EX-4 | For each year: paid, reimbursed, left to pay, and the expenses sent without an answer. |
+| EX-5 | Only the patient sees their expenses: not doctors, not the admin, not family members. The page says that CareLink isn't linked to the CNAM and sends nothing. |
+| EX-6 | Deleting an invoice keeps the expense. Deleting the account deletes the expenses. |
+
 ## Doctor calendar
 
 | ID | Requirement |

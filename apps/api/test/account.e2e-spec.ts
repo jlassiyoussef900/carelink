@@ -317,6 +317,14 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
             startDate: new Date('2026-01-01'),
           },
         });
+        await tx.expense.create({
+          data: {
+            patientId,
+            spentOn: new Date('2026-01-02'),
+            category: 'other',
+            amountMillimes: 1000,
+          },
+        });
         await tx.document.create({
           data: {
             patientId,
@@ -373,6 +381,7 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
           .expect(401);
         expect(await tx.document.count({ where: { patientId } })).toBe(0);
         expect(await tx.treatment.count({ where: { patientId } })).toBe(0);
+        expect(await tx.expense.count({ where: { patientId } })).toBe(0);
         const told = await tx.notification.findMany({
           where: { userId: helper.id },
         });

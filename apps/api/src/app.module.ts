@@ -13,6 +13,7 @@ import { AvailabilityModule } from './availability/availability.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
 import { CalendarModule } from './doctor-calendar/calendar.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
+import { ExpensesModule } from './expenses/expenses.module.js';
 import { MedicalRecordModule } from './medical-record/medical-record.module.js';
 import { FamilyModule } from './family/family.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
@@ -57,6 +58,7 @@ z.config(z.locales.fr());
     PharmaciesModule,
     RemindersModule,
     TreatmentsModule,
+    ExpensesModule,
     WaitingRoomModule,
     PrescriptionsModule,
     MedicalRecordModule,

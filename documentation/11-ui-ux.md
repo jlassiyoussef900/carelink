@@ -193,6 +193,14 @@ Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte av
 
 Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
 
+## Health expenses
+
+| Screen | Path | States |
+|---|---|---|
+| Patient | `/patient/expenses` ("Mes dépenses" in the header) | Loading, no expense this year, totals of the year, add (the first wrong field gets the focus), list with a filter, change in place (the focus goes to its title, then back), delete (asks first), service down |
+
+The fields of the reimbursement follow its status: a refund asks for its date and amount. "Pour qui ?" only shows to someone who manages a child's profile. Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
+
 ## Doctor calendar
 
 | Screen | Path | States |

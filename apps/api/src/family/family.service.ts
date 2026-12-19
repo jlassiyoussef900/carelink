@@ -133,10 +133,11 @@ export class FamilyService {
         tx.appointment.count({ where: { patientId } }),
         tx.treatment.count({ where: { patientId } }),
         tx.medicalEntry.count({ where: { patientId } }),
+        tx.expense.count({ where: { childId: patientId } }),
       ]);
       if (used.some((count) => count > 0)) {
         throw new ConflictException(
-          'Ce profil a déjà des rendez-vous, des traitements ou un dossier',
+          'Ce profil a déjà des rendez-vous, des traitements, un dossier ou des dépenses',
         );
       }
       await tx.user.delete({ where: { id: link.patient.userId } });

@@ -367,6 +367,7 @@ export type DocumentCategory =
   | 'imaging'
   | 'report'
   | 'vaccination'
+  | 'invoice'
   | 'other';
 
 /** A patient's document. `aiText` is read by AI: shown as such until checked. */
@@ -634,4 +635,44 @@ export type AllowedLab = {
   name: string;
   city: { name: string };
   allowedAt: string;
+};
+
+export type ExpenseCategory =
+  | "consultation"
+  | "medicines"
+  | "analyses"
+  | "imaging"
+  | "dental"
+  | "other";
+export type ReimbursementStatus =
+  | "to_send"
+  | "sent"
+  | "reimbursed"
+  | "refused"
+  | "not_applicable";
+
+/** What the patient paid. Amounts in dinars, days as YYYY-MM-DD. */
+export type Expense = {
+  id: string;
+  spentOn: string;
+  category: ExpenseCategory;
+  payee: string | null;
+  amount: number;
+  /** The child it was for, or null for the patient. */
+  childId: string | null;
+  document: { id: string; title: string } | null;
+  status: ReimbursementStatus;
+  sentOn: string | null;
+  reimbursedOn: string | null;
+  reimbursed: number | null;
+};
+
+/** One year of expenses, and what the form needs. */
+export type Expenses = {
+  year: number;
+  years: number[];
+  totals: { paid: number; reimbursed: number; left: number; waiting: number };
+  items: Expense[];
+  children: { id: string; firstName: string }[];
+  documents: { id: string; title: string; category: DocumentCategory }[];
 };
