@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -30,8 +31,9 @@ export function ResetPassword() {
   const message = useRef<HTMLDivElement>(null);
 
   function show(problem: string) {
-    setError(problem);
-    setTimeout(() => message.current?.focus());
+    // Drawn at once, so there is a message to move the focus to.
+    flushSync(() => setError(problem));
+    message.current?.focus();
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -59,8 +61,8 @@ export function ResetPassword() {
       });
       // Every open session has ended, also one in this browser.
       await refresh();
-      setDone(true);
-      setTimeout(() => message.current?.focus());
+      flushSync(() => setDone(true));
+      message.current?.focus();
     } catch (caught) {
       show(explain(caught));
     }

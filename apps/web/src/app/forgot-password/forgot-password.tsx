@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { api, ApiError } from "@/lib/api";
 import { badNotice, field, link, primaryButton } from "@/lib/doctor-theme";
 
@@ -25,14 +26,19 @@ export function ForgotPassword() {
     const email = String(new FormData(event.currentTarget).get("email")).trim();
     setSending(true);
     setError("");
+    let problem = "";
     try {
       await api("/auth/forgot-password", { method: "POST", body: { email } });
-      setSentTo(email);
     } catch (caught) {
-      setError(explain(caught));
+      problem = explain(caught);
     }
-    setSending(false);
-    setTimeout(() => message.current?.focus());
+    // Drawn at once, so there is a message to move the focus to.
+    flushSync(() => {
+      setSending(false);
+      setError(problem);
+      if (!problem) setSentTo(email);
+    });
+    message.current?.focus();
   }
 
   if (sentTo) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -38,9 +39,12 @@ export function DeleteAccount() {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/account/deleted");
     } catch (caught) {
-      setError(explain(caught));
-      setDeleting(false);
-      setTimeout(() => message.current?.focus());
+      // Drawn at once, so there is a message to move the focus to.
+      flushSync(() => {
+        setError(explain(caught));
+        setDeleting(false);
+      });
+      message.current?.focus();
     }
   }
 
