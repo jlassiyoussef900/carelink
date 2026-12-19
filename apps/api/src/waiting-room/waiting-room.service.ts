@@ -87,7 +87,8 @@ export class WaitingRoomService {
     const [queue, running, done] = await Promise.all([
       queueOf(this.prisma, doctorId, now),
       this.prisma.appointment.findFirst({
-        where: { doctorId, status: 'in_progress', startedAt: { not: null } },
+        // Only today's: one left open on an earlier day says nothing about now.
+        where: { doctorId, status: 'in_progress', startedAt: today(now) },
         select: { startedAt: true },
         orderBy: { startedAt: 'desc' },
       }),
