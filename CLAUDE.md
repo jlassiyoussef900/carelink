@@ -26,7 +26,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if 
 
 *Now*
 1. Group 1 is merged, with #32 to #34 and #35 (reviewed by Oumayma on 2026-12-19). `fix/oumayma-day7` is waiting for Youssef: the French lifecycle messages, the #24 and #27 notes and one focus fix.
-2. Next: group 2, `feature/labs` (row 14), then `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
+2. `feature/labs` (row 14) is in review (PR open, waiting for Youssef; migration `20261219240000_labs` not on the shared database). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -233,7 +233,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 |---|---|---|---|---|
 | 12 | `feature/admin-insights` | Admin statistics, the audit log on a page, abuse reports (5.7) | Youssef | todo |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
-| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | todo |
+| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | in review |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
@@ -276,6 +276,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (night), Oumayma, `feature/labs`
+- Done: row 14. Role `lab`; tables `labs`, `lab_staff`, `lab_services`, `lab_patient_links` and `documents.lab_id` (migration `20261219240000_labs`, with checks). Public `/labs` (city, name, analyses with price and delay). The admin creates a lab and its first account at `/admin/labs`. A patient allows a lab, and withdraws it, under "Laboratoires autorisés" on `/patient/documents`; the lab then sees only their name and date of birth. At `/lab` the lab keeps its analyses and sends a result (PDF or photo, 5 MB) to a patient who allows it: it lands in the patient's documents as a lab result, "Envoyé par …", with a `lab_result` notification; the lab can't open it again. Every allow, withdraw and sent result writes an audit row. Demo: Laboratoire Démo Pasteur (`labo@carelink.test`), allowed by Sami, which sent his invented blood test. Spec in `documentation/specs`; docs 03, 06, 09, 11 and 13.
+- Checked: build, lint, 161 unit and 329 e2e tests (9 new) on a local database, the demo data twice, and in a headless browser as visitor, Sami, the lab and the admin (withdraw, allow, send, analyses, new lab); axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
+- Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/multi-doctor-calendar` (row 17).
 
 ### 2026-12-19 (night), Oumayma, `docs/report`
 - Done: the points of the #37 review, on Youssef's branch. (1) `npm run db:seed` also removes the appointments between demo patients and demo doctors that a rehearsal left, and their consultation summaries; before, a confirmed one at a demo time made the whole command fail. (2) Sami's check-in is never later than the moment of the seed, so Sami stays first in the waiting list before 08:50 too. (3) The demo plan says how to rehearse, and has the prescription scan as an optional step. Merged `fix/oumayma-day7` (#36) in, with the conflict in this file solved. Docs 06 and the report. No migration.

@@ -319,6 +319,23 @@ No new route: the reminders and "a time came free" notices are notifications (`G
 
 Someone else's document, or one not shared, is always 404. A file that is not a PDF or a photo is 400, a file over 5 MB 413.
 
+## Laboratories
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /labs?cityId&q&page` | Anyone | `{ total, page, pageSize, items }`: labs with their `services` (`price` in dinars or null, `delayDays` or null) |
+| `GET /labs/:id` | Anyone | One lab; 404 if unknown |
+| `POST /labs` | Admin | `{ name, cityId, address, phone?, user: { firstName, lastName, email, password } }`; 201 with the lab and its first account; 409 if the email is used |
+| `GET /labs/mine` | Lab | `{ labs }`: the labs the account works in |
+| `GET /labs/:id/manage` | Lab (staff) | The lab, `patients` who allow it now (name, date of birth, `allowedAt`) and the last 50 results it `sent` |
+| `PUT /labs/:id/services` | Lab (staff) | `{ services: [{ name, price, delayDays }] }`, the whole list (40 at most) |
+| `POST /labs/:id/results` | Lab (staff) | Multipart: `file`, `patientId`, `title`, `documentDate` (optional). 201; 404 if the patient doesn't allow the lab; 409 if the patient has 50 documents |
+| `GET /labs/allowed` | Patient | `{ labs }` the patient allows now |
+| `PUT /labs/:id/allow` | Patient | 204; allowing twice changes nothing |
+| `DELETE /labs/:id/allow` | Patient | 204; 404 if not allowed |
+
+Another lab's routes are 404. Documents (`GET /documents`) now have `lab: { id, name } | null`. Not open to family members (`X-Patient-Id` gets 400).
+
 ## Doctor calendar
 
 All for the doctor only (401 without login, 403 for other roles), on their own data.

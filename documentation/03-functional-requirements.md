@@ -193,6 +193,16 @@ Each person documents their own features here.
 | DO-4 | A doctor sees the documents shared with them at `/doctor/documents` and can open them. Every opening by a doctor writes an audit row. |
 | DO-5 | On request, the AI reads the text of a document (PDF or photo). It only copies: no summary, no advice, no diagnosis. The text is shown as "Lu par l’IA : à vérifier" until the patient checks or corrects it, and the doctor sees whether it was checked; the file always comes first. |
 
+## Laboratories
+
+| ID | Requirement |
+|---|---|
+| LB-1 | Anyone finds a laboratory at `/labs`, by city and name, with its analyses (price in dinars and delay, both optional). |
+| LB-2 | The admin creates a laboratory and its first account (role `lab`) at `/admin/labs`. Nobody signs up as a lab. |
+| LB-3 | A patient allows a laboratory to send them results, and withdraws it, under "Laboratoires autorisés" on `/patient/documents`. The lab then sees only their name and date of birth. |
+| LB-4 | The lab keeps its list of analyses and sends a result (PDF or photo, 5 MB, with a name and an optional date) to a patient who allows it, at `/lab`. It lands in the patient's documents as a lab result, marked "Envoyé par …", and the patient is notified. |
+| LB-5 | The lab never opens a result again: the file is the patient's. Sending to someone who doesn't allow it, or a lab that isn't theirs, is 404. Every allow, withdraw and sent result writes an audit row. |
+
 ## Doctor calendar
 
 | ID | Requirement |
