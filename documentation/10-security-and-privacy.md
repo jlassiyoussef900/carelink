@@ -16,4 +16,5 @@
 ## Privacy
 
 - Only fake data in the database and in git. No `.env` or `.env.local` files in git.
+- Treatments are health data: only their patient can read or change them. The service looks a treatment up by its id **and** the logged-in patient, so another patient gets 404, and doctors, secretaries and admins have no route to them.
 - The API never returns password hashes. The user shape is built in one place (`auth/auth-user.ts`).

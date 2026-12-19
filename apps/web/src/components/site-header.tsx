@@ -40,6 +40,11 @@ export function SiteHeader() {
                     Mes rendez-vous
                   </Link>
                 )}
+                {user.roles.includes('patient') && (
+                  <Link href="/patient/treatments" className="hover:underline">
+                    Mes traitements
+                  </Link>
+                )}
                 {user.roles.includes('admin') && (
                   <Link href="/admin" className="hover:underline">
                     Administration

@@ -28,6 +28,9 @@ erDiagram
     users ||--o{ doctor_secretaries : "works as secretary"
     patient_profiles ||--o{ appointments : books
     appointments |o--o| appointments : "rescheduled from"
+    patient_profiles ||--o{ treatments : takes
+    medicines |o--o{ treatments : "is linked to"
+    treatments ||--o{ treatment_intakes : "has doses marked"
     appointments |o--o{ notifications : "is about"
 
     users {
@@ -108,6 +111,27 @@ erDiagram
         text resource_id
         text purpose
     }
+    treatments {
+        uuid id PK
+        uuid patient_id FK
+        uuid medicine_id FK "optional"
+        text name
+        text dose "the patient's text"
+        int_array times "minutes in Tunis"
+        date start_date
+        date end_date
+        int units_left
+        int units_per_dose
+        timestamptz reminded_until
+        timestamptz refill_notice_at
+        timestamptz stopped_at
+    }
+    treatment_intakes {
+        uuid id PK
+        uuid treatment_id FK
+        timestamptz scheduled_at
+        intake_status status "taken or missed"
+    }
 ```
 
 `created_at` and `updated_at` are left out of the diagram.
@@ -119,6 +143,7 @@ erDiagram
 - **Appointments point to profiles, not users.** The database then refuses an appointment whose "doctor" has no doctor profile.
 - **Availability is a weekly pattern** in Tunis local time, stored as minutes after midnight. Free slots are calculated from it and from the booked appointments; they are not stored.
 - **Rescheduling keeps history.** The old appointment stays with status `rescheduled`, and the new one points to it through `rescheduled_from_id`.
+- **Treatments belong to the patient.** `treatments.times` holds minutes after midnight in Tunis (1 to 6 of them), and `dose` is the patient's text from the prescription: nothing in the database computes a dose. A dose is stored only once the patient says something about it, in `treatment_intakes` (unique per treatment and moment). `reminded_until` is the last dose reminded, so a reminder is sent once; `refill_notice_at` does the same for the "running out" notice. Checks: 1 to 6 times between 0 and 1439, end not before start, units not negative, 1 to 20 units per dose. A linked medicine that is deleted leaves the treatment, unlinked.
 - **Medicines stand alone.** `medicines` has no link to patients or appointments, so nothing says who looked for what. Alternatives aren't stored: they are the rows with the same molecule, dosage and form. `search_text` is the brand and molecule in lower case without accents.
 - **Secretaries are linked to doctors** in `doctor_secretaries`, many to many. They need no profile, because a name and an email are enough.
 - **The waiting list isn't stored.** It is the appointments with status `checked_in`, sorted by `checked_in_at`.

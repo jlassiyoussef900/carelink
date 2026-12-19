@@ -64,6 +64,8 @@ enum NotificationType {
   appointment_reminder
   doctor_verified
   doctor_rejected
+  treatment_reminder
+  treatment_refill
 
   @@map("notification_type")
 }
@@ -141,9 +143,70 @@ model Medicine {
   /// Name and molecule in lower case, without accents. See toSearchText().
   searchText     String      @map("search_text")
 
+  treatments Treatment[]
+
   @@unique([name, dosage, form])
   @@index([molecule, dosage, form])
   @@map("medicines")
+}
+
+enum IntakeStatus {
+  taken
+  missed
+
+  @@map("intake_status")
+}
+
+/// A medicine the patient takes, copied from the doctor's instructions.
+/// CareLink never chooses or changes a dose.
+model Treatment {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  patientId        String    @map("patient_id") @db.Uuid
+  /// Set when the medicine is in our list, so its stock can be shown.
+  medicineId       String?   @map("medicine_id") @db.Uuid
+  /// As written on the prescription.
+  name             String
+  /// For example "1 comprimé". Free text, from the doctor's instructions.
+  dose             String
+  /// Minutes after midnight in Tunis, sorted, 1 to 6 of them.
+  times            Int[]
+  startDate        DateTime  @map("start_date") @db.Date
+  /// Last day included. Null: until the patient stops it.
+  endDate          DateTime? @map("end_date") @db.Date
+  instructions     String?
+  /// Null when the patient doesn't count them.
+  unitsLeft        Int?      @map("units_left")
+  unitsPerDose     Int       @default(1) @map("units_per_dose")
+  /// The last dose a reminder was sent for.
+  remindedUntil    DateTime? @map("reminded_until") @db.Timestamptz(3)
+  /// Set when the "running out" notice is sent, cleared at the next refill.
+  refillNoticeAt   DateTime? @map("refill_notice_at") @db.Timestamptz(3)
+  stoppedAt        DateTime? @map("stopped_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient  PatientProfile    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medicine Medicine?         @relation(fields: [medicineId], references: [id], onDelete: SetNull)
+  intakes  TreatmentIntake[]
+
+  @@index([patientId])
+  @@map("treatments")
+}
+
+/// What the patient said about one dose.
+model TreatmentIntake {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  treatmentId String       @map("treatment_id") @db.Uuid
+  scheduledAt DateTime     @map("scheduled_at") @db.Timestamptz(3)
+  status      IntakeStatus
+  /// Units this dose took off the count, given back exactly if it is undone.
+  unitsTaken  Int          @default(0) @map("units_taken")
+  recordedAt  DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  treatment Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+
+  @@unique([treatmentId, scheduledAt])
+  @@map("treatment_intakes")
 }
 
 model PatientProfile {
@@ -157,6 +220,7 @@ model PatientProfile {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   city         City?         @relation(fields: [cityId], references: [id], onDelete: Restrict)
   appointments Appointment[]
+  treatments   Treatment[]
 
   @@map("patient_profiles")
 }

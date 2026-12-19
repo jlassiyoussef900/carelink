@@ -16,19 +16,19 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `fix/demo-seed-and-scope` records the decision to go beyond the MVP and makes `npm run db:seed` undo admin changes on the demo accounts. Waiting for Oumayma's review.
-2. `feature/rescheduling` (row 1) is finished and waiting for Oumayma's review. It is built on `fix/demo-seed-and-scope`, so merge that one first. Then row 3, `feature/medical-record`.
-3. **Review #14 again**: the web build is fixed. Then merge it.
+1. #20, #21 were merged by Oumayma, and #14 (prescription scan) by Youssef, on 2026-12-18.
+2. **Review and merge `feature/treatments` (#22)**, then **`feature/pharmacies` (#24)**. Both have a migration: after each merge, run `npm install`, `npm run db:deploy`, then `npm run db:seed`. Treatments adds "Mes traitements" to your `site-header.tsx` and the reminder timer to `main.ts`.
+3. `feature/medical-record` (#23) was approved by Oumayma. Merge `main` into it after #22, fix the conflicts, merge it, then `npm run db:deploy` and `npm run db:seed`.
 4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
 5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/prescription-scan` (#14): the build problem of Youssef's review is fixed (the tabs wait for the URL inside `<Suspense>`). Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write in the PR how it went.
-2. `fix/demo-seed-and-scope` (#20) and `feature/rescheduling` (#21) were reviewed and merged on 2026-12-18.
-3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in your order, starting with `feature/treatments`.
-4. #13 (medicines) was approved and merged on 2026-12-17, and with it #18 and the admin feature. Its migration and the medicines are on Neon. After pulling: `npm install`. Then test `main` in the browser on your own computer.
+1. `feature/treatments` (#22) and `feature/pharmacies` (#24) are finished and waiting for Youssef's review. Fix anything he asks for.
+2. `feature/prescription-scan` (#14) was merged on 2026-12-18. Try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went.
+3. Next, in your order: `feature/waiting-room`, `feature/reminders`, then `feature/documents` and `feature/doctor-calendar` if time is left.
+4. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -196,7 +196,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | done |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
-| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | in review |
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
@@ -216,11 +216,11 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | in review |
+| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | done |
 | 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | todo |
 | 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
 | 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
-| 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | todo |
+| 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | in review |
 | 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
 | 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
 | 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | todo |
@@ -277,6 +277,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-18, Oumayma, `feature/treatments`
+- Done: row 5. Tables `treatments` and `treatment_intakes` (migration `20261218100000_treatments`, with checks). API `/treatments` (patient only, 404 for anyone else): list, add, refill or stop counting, stop, mark a dose taken or missed (or take it back). A taken dose comes off the units left. When 5 days or fewer are left and the treatment goes on longer: a warning and one `treatment_refill` notification, with the stock of the linked medicine and whether another brand is in stock. Reminders: `TreatmentReminders.sendDue()`, started every minute from `main.ts`, sends one `treatment_reminder` within 30 minutes after a dose nobody marked. Page `/patient/treatments` with the #10 look, and "Mes traitements" in the header. The dose is always the patient's text: CareLink never chooses or changes one. Demo: two treatments for Sami, one out of stock and almost finished. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build (web with stand-in fonts), 102 unit and 202 e2e tests on a local database (29 new), a real reminder from the running API, and the page in the browser at 1280, 390 and 320 px with axe.
+- Stopped at: PR open, waiting for Youssef's review. Not run on Neon yet.
+- Next: **Youssef** reviews. **Oumayma** starts `feature/pharmacies`.
 
 ### 2026-12-18 (night), Oumayma, `feature/prescription-scan`
 - Done: fixed the build problem of the #14 review: the tabs read the URL inside `<Suspense>`, and the same links show while it loads. Reviewed and merged #20 (the plan, with Oumayma's order: treatments, pharmacies, waiting room, reminders, then documents and the doctor's calendar if time is left; group 2 only if time is left) and #21 (rescheduling). Merged `main` into #14.

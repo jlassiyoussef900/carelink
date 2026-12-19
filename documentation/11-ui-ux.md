@@ -117,6 +117,18 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 The stock is shown with a text and an icon, never with a colour alone.
 
+## Treatments
+
+| Screen | Path | States |
+|---|---|---|
+| My treatments | `/patient/treatments` | Loading, nothing yet, today's doses, running out, finished, service down (with retry), list out of date |
+
+- The page says at the top that CareLink never chooses or changes a dose.
+- "Pris" and "Oublié" are toggle buttons (`aria-pressed`), named with the medicine and the time. A dose later in the day says "À venir".
+- Typing a name suggests medicines from CareLink's list; choosing one links its stock. Any other name can be written as on the prescription.
+- After adding, the green message gets the focus; after a stop, the list title. Adding or removing a time moves the focus to the next time field.
+- "Arrêter" asks first, and reminds the patient to do it only on the doctor's advice.
+
 ## Prescription scan
 
 | Screen | Path | States |

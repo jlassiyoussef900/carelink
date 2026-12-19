@@ -66,3 +66,7 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-18 | Rescheduling keeps a confirmed time until the move is accepted (Youssef) | A patient never ends up with no appointment because a move was refused |
 | 2026-12-18 | A move is a new appointment linked to the old one (`rescheduled_from_id`), not a change of time | The history keeps both times, and the old one keeps its slot until the move is accepted. No migration needed |
 | 2026-12-18 | The clinic moves a confirmed appointment at once; a request can only be moved by its patient | The clinic answers requests; moving one for the patient would hide what they asked for |
+| 2026-12-18 | A treatment's dose is the patient's text from the prescription; CareLink never computes or suggests one | The master brief: the system must not prescribe or change dosage |
+| 2026-12-18 | Treatment reminders run on a one-minute timer started in `main.ts`, not on a scheduling package | No new dependency, and tests call `sendDue()` directly instead of waiting |
+| 2026-12-18 | A "running out" warning only when the treatment goes on longer than the medicine left | A treatment that ends first needs no refill |
+
