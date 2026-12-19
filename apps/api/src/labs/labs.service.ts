@@ -216,6 +216,10 @@ export class LabsService {
     }
     return this.prisma.$transaction(async (db) => {
       await this.assertStaff(db, user, id);
+      // Lock the patient first, then check: a withdrawal or an account
+      // deletion at the same moment is seen, and two sends can't pass the
+      // document limit. An unknown id locks nothing and gets the same 404.
+      await db.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${fields.patientId}::uuid FOR UPDATE`;
       const link = await db.labPatientLink.findFirst({
         where: {
           labId: id,
@@ -229,8 +233,6 @@ export class LabsService {
         },
       });
       if (!link) throw new NotFoundException(PATIENT_NOT_FOUND);
-      // Locks the patient, like their own uploads, so two can't pass the limit.
-      await db.$queryRaw`SELECT id FROM patient_profiles WHERE id = ${fields.patientId}::uuid FOR UPDATE`;
       const count = await db.document.count({
         where: { patientId: fields.patientId },
       });

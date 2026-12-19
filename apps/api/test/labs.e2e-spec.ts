@@ -152,11 +152,26 @@ describe.skipIf(!process.env.DATABASE_URL)('labs', () => {
         }),
       ).toBe(1);
 
+      // A lab's result stays a lab result: a clear 400, not a 500.
+      const refused = await samiApi
+        .patch(`/documents/${sent.body.id}`)
+        .send({ category: 'other' })
+        .expect(400);
+      expect(refused.body.message).toContain('laboratoire');
+      await samiApi
+        .patch(`/documents/${sent.body.id}`)
+        .send({ title: 'Glycémie de décembre', category: 'lab_result' })
+        .expect(200);
+
       // The lab can't open it: the file is the patient's.
       await labApi.get(`/documents/${sent.body.id}/file`).expect(403);
       manage = await labApi.get(`/labs/${lab.id}/manage`).expect(200);
       expect(manage.body.sent).toMatchObject([
-        { id: sent.body.id, title: 'Glycémie', patient: { id: sami.id } },
+        {
+          id: sent.body.id,
+          title: 'Glycémie de décembre',
+          patient: { id: sami.id },
+        },
       ]);
 
       // Withdrawn: no more results, and the lab no longer sees the patient.

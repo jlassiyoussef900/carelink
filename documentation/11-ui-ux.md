@@ -182,7 +182,7 @@ Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte av
 | Screen | Path | States |
 |---|---|---|
 | Anyone | `/labs` ("Laboratoires" in the header) | Loading, no match, list with analyses, pages, service down |
-| Patient | "Laboratoires autorisés" on `/patient/documents` | Loading, none, list with "Retirer" (asks first; the focus goes to the title), "Autoriser"; a result sent by a lab says "Envoyé par …" |
+| Patient | "Laboratoires autorisés" on `/patient/documents` | Loading, none, list with "Retirer" (asks first; the focus goes to the title), search by name, nothing found, "Autoriser"; a result sent by a lab says "Envoyé par …" |
 | Lab | `/lab` ("Mon laboratoire") | No lab, nobody allows it yet, sending (errors and success said out loud), sent list, analyses editor (bad price or delay named) |
 | Admin | `/admin/labs` | Creating a lab and its account, list |
 

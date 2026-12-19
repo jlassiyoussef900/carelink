@@ -10,6 +10,7 @@ import {
   field,
   muted,
   primaryButton,
+  secondaryButton,
 } from "@/lib/doctor-theme";
 import type { AllowedLab, LabSearchResult } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -25,7 +26,9 @@ const failed = (caught: unknown, what: string) =>
  */
 export function LabAccess() {
   const allowed = useApi<{ labs: AllowedLab[] }>("/labs/allowed");
-  const all = useApi<LabSearchResult>("/labs");
+  const [q, setQ] = useState("");
+  // One page of 20: past that, the patient narrows it by name.
+  const all = useApi<LabSearchResult>(`/labs?${new URLSearchParams({ q })}`);
   const [chosen, setChosen] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -115,6 +118,33 @@ export function LabAccess() {
         </ul>
       )}
 
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const typed = new FormData(event.currentTarget).get("lab-name");
+          setQ(String(typed ?? "").trim());
+          setChosen("");
+        }}
+        className="mt-4 flex flex-wrap items-end gap-3"
+      >
+        <label className="grid min-w-0 flex-1 basis-60 gap-1 font-semibold">
+          Chercher un laboratoire par son nom
+          <input
+            name="lab-name"
+            maxLength={100}
+            className={`${field} w-full min-w-0 font-normal`}
+          />
+        </label>
+        <button type="submit" className={secondaryButton}>
+          Chercher
+        </button>
+      </form>
+      {all.data && others.length === 0 && q && (
+        <p role="status" className={`mt-3 ${muted}`}>
+          Aucun autre laboratoire ne correspond à « {q} ».
+        </p>
+      )}
       {all.data && others.length > 0 && (
         <form
           onSubmit={(event) => {

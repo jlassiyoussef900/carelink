@@ -120,6 +120,15 @@ export class DocumentsService {
     if (checkedText !== undefined && owned.aiReadAt === null) {
       throw new BadRequestException('Ce document n’a pas de texte lu par l’IA');
     }
+    if (
+      owned.labId !== null &&
+      rest.category !== undefined &&
+      rest.category !== 'lab_result'
+    ) {
+      throw new BadRequestException(
+        'Un résultat envoyé par un laboratoire reste dans la catégorie « Analyse »',
+      );
+    }
     const updated = await this.prisma.document.update({
       where: { id },
       data: {
@@ -293,7 +302,7 @@ export class DocumentsService {
   private async own(user: AuthUser, id: string) {
     const document = await this.prisma.document.findFirst({
       where: { id, patient: { userId: user.id } },
-      select: { patientId: true, aiReadAt: true },
+      select: { patientId: true, aiReadAt: true, labId: true },
     });
     if (!document) throw new NotFoundException(NOT_FOUND);
     return document;
