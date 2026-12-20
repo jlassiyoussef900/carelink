@@ -26,9 +26,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Everything up to #60 is merged; #42, #43 and #51 to #60 were reviewed and merged by Oumayma on 2026-12-20. **Now: build `feature/stock-alerts`** (row 18) from `documentation/specs/2026-12-20-stock-alerts-design.md`, to be merged by the evening of 21 December.
-2. Then `feature/multi-doctor-calendar` (row 17), only if time is left. Start it from an up-to-date `main`: the secretary's desk changed in #58. Building stops on the evening of 22 December.
-3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
+1. In review, waiting for Youssef (2026-12-20): #64 `feature/stock-alerts` (row 18, has a migration), #65 `feature/emergency-page` (row 19, no migration) and `feature/multi-doctor-calendar` (row 17, no migration). Answer the reviews. Building stops on the evening of 22 December.
+2. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -257,7 +256,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
-| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
+| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | in review |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | todo |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
@@ -300,6 +299,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
+- Done: row 17, no migration. `GET /secretary/calendar?week=` (`doctor-calendar/secretary-calendar.*`): the Monday-to-Sunday week of every doctor who added the secretary, with each doctor's hours, days off and appointments (time, patient name, status). A day off is only "Congé": the doctor's reason, the notes, the follow-ups and the record never reach a secretary (brief 5.3). Page `/secretary/calendar`, "Calendrier du cabinet" in the header: one block per doctor in each day, "Médecins affichés" to hide one, read-only; the actions stay on "Accueil du cabinet". Docs 03 (SE-7, SE-8), 09, 11 and 13.
+- Checked: build, lint, 164 unit and 362 e2e tests (6 new) on a local PostgreSQL 16 database with the demo data, and in headless Chrome as the demo secretary (two doctors): weeks, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef's review, next to #64 and #65.
+- Next: **Youssef** reviews #64, #65 and this one. **Oumayma** tries the AI with a real key, then the report.
 
 ### 2026-12-20 (evening), Youssef, `feature/small-design-changes`
 - Done, as asked by Youssef: the profile photo in a circle next to the name (header, and the menu on phones); light shapes of medicines behind the green block of the home page; a small photo of the form (tablet, capsule, inhaler) next to each medicine in the lists. The photos are from Wikimedia Commons (CC BY-SA 3.0): **keep the credits under the list**. No API change, no migration, and `medicines/[id]/page.tsx` is not touched, for `feature/stock-alerts`. Doc 11.
