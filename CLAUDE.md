@@ -8,7 +8,7 @@ Three people build this project, each on their own computer and GitHub account (
 |---|---|---|
 | Youssef | `jlassiyoussef900` | Co-founder / developer |
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
-| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and use cases |
+| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and fixes |
 
 Deadline: **24 December 2026** (university project).
 
@@ -39,11 +39,11 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 3, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 1, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
 1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
-2. `docs/manual-tests` (21 December): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried. Then fix one or two small problems yourself, each on its own `fix/<name>` branch.
-3. `docs/use-cases` (22 December, evening): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+2. `docs/manual-tests` (21 December, finished on the 22nd): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried.
+3. `fix/<name>` (22 December; the 23rd for fixes only): fix small problems you found while testing, one branch and one pull request for each. Agree with Youssef or Oumayma first on which ones, so that two people don't fix the same thing.
 
 In each pull request, tick a box only if you really did it. Youssef or Oumayma reviews.
 
@@ -206,8 +206,8 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
-| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
-| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
+| 7 | `docs/manual-tests` (the whole app tested by hand, with issues) | Khalil | todo |
+| 8 | `fix/<name>` (small problems found while testing) | Khalil | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |

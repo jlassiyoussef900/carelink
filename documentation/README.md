@@ -7,7 +7,7 @@
 | `02-competitor-analysis.md` | Med.tn, TabibNet comparison | Youssef |
 | `03-functional-requirements.md` | Features per role, business rules | Both (each their features) |
 | `04-non-functional-requirements.md` | Security, performance, usability | Youssef |
-| `05-use-cases-and-user-stories.md` | Use cases + user stories per role | Khalil |
+| `05-use-cases-and-user-stories.md` | Use cases + user stories per role | Both |
 | `06-database-design.md` | ER diagram, tables, constraints | Oumayma |
 | `07-system-architecture.md` | Components, modules, data flow, deployment | Oumayma |
 | `08-design-patterns.md` | Patterns used and where | Oumayma |
