@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/skip-link";
 import { AuthProvider } from "@/lib/auth-context";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div id="contenu" className="flex flex-1 flex-col">
             {children}
           </div>
+          <SiteFooter />
         </AuthProvider>
       </body>
     </html>
