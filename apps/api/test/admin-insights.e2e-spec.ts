@@ -124,10 +124,15 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
       await tx.user.create({
         data: { ...account('pharmacist', 'Y'), status: 'suspended' },
       });
+      // A child: a patient without a login, so not an account.
+      await tx.user.create({
+        data: { ...account('patient', 'Z'), email: null, passwordHash: null },
+      });
       const after = await read();
       expect(after.now.accounts.pharmacist).toBe(
         (before.now.accounts.pharmacist ?? 0) + 1,
       );
+      expect(after.now.accounts.patient).toBe(before.now.accounts.patient);
       expect(after.now).toMatchObject({
         doctorsToVerify: expect.any(Number),
         pharmacies: before.now.pharmacies,
@@ -138,11 +143,17 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
   it('shows who did what, but never which patient', () =>
     rolledBack(async (tx) => {
       const { tag, patient, a } = await setup(tx);
-      const log = (actorId: string | null, action: string, at: string) =>
+      const log = (
+        actorId: string | null,
+        action: string,
+        at: string,
+        purpose?: string,
+      ) =>
         tx.auditLog.create({
           data: {
             actorId,
             action,
+            purpose,
             resourceType: 'patient',
             resourceId: patient.id,
             createdAt: new Date(at),
@@ -151,6 +162,14 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
       await log(patient.userId, 'record_share.granted', '2061-03-08T23:00:00Z');
       await log(a.userId, 'medical_record.read', '2061-03-09T10:00:00Z');
       await log(a.userId, 'family_child.created', '2061-03-09T11:00:00Z');
+      // The same doctor opens the record of a relative, then changes a password.
+      await log(
+        a.userId,
+        'medical_record.read',
+        '2061-03-09T12:00:00Z',
+        'personal',
+      );
+      await log(a.userId, 'account.password_reset', '2061-03-09T13:00:00Z');
       await log(null, 'specialty.created', '2061-03-09T22:59:59Z');
       await log(a.userId, 'medical_record.read', '2061-03-09T23:00:00Z');
 
@@ -165,8 +184,10 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
         ]),
       ).toEqual([
         ['specialty.created', null],
-        // A doctor, but for their own family.
-        ['family_child.created', { role: 'doctor', name: null }],
+        ['account.password_reset', { role: 'doctor', name: null }],
+        // A doctor, but for their own family: shown as any patient.
+        ['medical_record.read', { role: 'patient', name: null }],
+        ['family_child.created', { role: 'patient', name: null }],
         ['medical_record.read', { role: 'doctor', name: `Test A-${tag}` }],
         ['record_share.granted', { role: 'patient', name: null }],
       ]);
@@ -175,13 +196,13 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
       expect(sent).not.toContain(patient.id);
       expect(sent).not.toContain(patient.userId);
 
-      expect((await read('from=2061-03-09&type=health')).total).toBe(3);
+      expect((await read('from=2061-03-09&type=health')).total).toBe(4);
       expect((await read('from=2061-03-09&type=family')).total).toBe(1);
       expect((await read('from=2061-03-09&type=lists')).total).toBe(1);
-      expect((await read('from=2061-03-09&type=accounts')).total).toBe(0);
+      expect((await read('from=2061-03-09&type=accounts')).total).toBe(1);
       expect(await read('from=2061-03-09&page=2')).toMatchObject({
         items: [],
-        total: 5,
+        total: 7,
       });
     }));
 });

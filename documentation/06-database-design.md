@@ -294,7 +294,9 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Laboratory | `labo@carelink.test` (Laboratoire Démo Pasteur, Tunis; Sami allows it, and it sent his invented blood test) |
-| Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
+| Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test`; `patient1@` to `patient8@carelink.test` only fill the past months |
+
+The last three months have about 330 invented past appointments with the four verified doctors, so the admin statistics have something to show.
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
 

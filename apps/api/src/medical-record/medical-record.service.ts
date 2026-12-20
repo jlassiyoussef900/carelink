@@ -86,6 +86,7 @@ export class MedicalRecordService {
           'medical_record.read',
           'patient',
           patientId,
+          'personal',
         );
       }
       return { entries: await this.timeline(tx, patientId, actor.id, kind) };
@@ -170,6 +171,7 @@ export class MedicalRecordService {
           'record_share.granted',
           'record_share',
           share.id,
+          'personal',
         );
         return share;
       }, TX);
@@ -200,6 +202,7 @@ export class MedicalRecordService {
         'record_share.revoked',
         'record_share',
         closed[0].id,
+        'personal',
       );
     }, TX);
   }
@@ -247,6 +250,7 @@ export class MedicalRecordService {
         'medical_record.read',
         'patient',
         patientId,
+        'care',
       );
       const [patient, entries, toSummarize] = await Promise.all([
         tx.patientProfile.findUniqueOrThrow({
@@ -332,6 +336,7 @@ export class MedicalRecordService {
         'medical_entry.created',
         'medical_entry',
         row.id,
+        writer.doctorId ? 'care' : 'personal',
       );
       return toEntry(row, writer.userId);
     });
@@ -368,6 +373,7 @@ export class MedicalRecordService {
         'medical_entry.corrected',
         'medical_entry',
         row.id,
+        writer.doctorId ? 'care' : 'personal',
       );
       return toEntry(row, writer.userId);
     });
@@ -387,6 +393,7 @@ export class MedicalRecordService {
         'medical_entry.entered_in_error',
         'medical_entry',
         old.id,
+        writer.doctorId ? 'care' : 'personal',
       );
     });
   }
@@ -520,15 +527,17 @@ export class MedicalRecordService {
     return { patientId, status: { notIn: ['cancelled', 'rescheduled'] } };
   }
 
+  /** `personal`: a patient or a family member, even one who is also a doctor. */
   private audit(
     tx: Prisma.TransactionClient,
     actorId: string,
     action: string,
     resourceType: string,
     resourceId: string,
+    purpose: 'care' | 'personal',
   ) {
     return tx.auditLog.create({
-      data: { actorId, action, resourceType, resourceId, purpose: 'care' },
+      data: { actorId, action, resourceType, resourceId, purpose },
     });
   }
 

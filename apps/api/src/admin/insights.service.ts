@@ -13,14 +13,8 @@ import {
   type InsightsQuery,
 } from './insights.schemas.js';
 
-/** What people do for themselves or their family, not as part of their job. */
-const PERSONAL = [
-  'record_share.',
-  'family_',
-  'account.',
-  'lab.allowed',
-  'lab.withdrawn',
-];
+/** What only a patient or a family member does, whatever their job is. */
+const AS_PATIENT = ['record_share.', 'family_', 'lab.allowed', 'lab.withdrawn'];
 
 @Injectable()
 export class InsightsService {
@@ -40,7 +34,8 @@ export class InsightsService {
       await Promise.all([
         this.prisma.userRole.groupBy({
           by: ['role'],
-          where: { user: { status: 'active' } },
+          // A child's profile has no login, so it isn't an account.
+          where: { user: { status: 'active', email: { not: null } } },
           _count: true,
         }),
         this.prisma.doctorProfile.count({
@@ -122,6 +117,7 @@ export class InsightsService {
         select: {
           id: true,
           action: true,
+          purpose: true,
           createdAt: true,
           actor: {
             select: {
@@ -137,9 +133,9 @@ export class InsightsService {
       }),
       this.prisma.auditLog.count({ where }),
     ]);
-    const items = rows.map(({ actor, ...row }) => ({
+    const items = rows.map(({ actor, purpose, ...row }) => ({
       ...row,
-      actor: actor && publicActor(row.action, actor),
+      actor: actor && publicActor(row.action, purpose, actor),
     }));
     return { items, total, page, pageSize: PAGE_SIZE };
   }
@@ -147,16 +143,20 @@ export class InsightsService {
 
 /**
  * Only a professional, at work, has a name here. A patient who shares their
- * record just before a doctor opens one would otherwise say whose it is.
+ * record just before a doctor opens one would otherwise say whose it is. A
+ * professional who acts as a patient is shown as any other patient.
  */
 function publicActor(
   action: string,
+  purpose: string | null,
   actor: { firstName: string; lastName: string; roles: { role: Role }[] },
 ): { role: Role; name: string | null } {
   const role = actor.roles.find((row) => row.role !== 'patient')?.role;
-  const named = role && !PERSONAL.some((start) => action.startsWith(start));
-  return {
-    role: role ?? 'patient',
-    name: named ? `${actor.firstName} ${actor.lastName}` : null,
-  };
+  const asPatient =
+    purpose === 'personal' ||
+    AS_PATIENT.some((start) => action.startsWith(start));
+  if (!role || asPatient) return { role: 'patient', name: null };
+  // Their own account is not their work either.
+  const own = action.startsWith('account.');
+  return { role, name: own ? null : `${actor.firstName} ${actor.lastName}` };
 }

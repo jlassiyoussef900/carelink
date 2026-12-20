@@ -174,7 +174,11 @@ describe.skipIf(!process.env.DATABASE_URL)('family', () => {
         .set('X-Patient-Id', child.id)
         .expect(200);
       const reads = await tx.auditLog.findMany({
-        where: { action: 'medical_record.read', resourceId: child.id },
+        where: {
+          action: 'medical_record.read',
+          resourceId: child.id,
+          purpose: 'personal',
+        },
         select: { actorId: true },
       });
       expect(reads).toEqual([{ actorId: helper.userId }]);
