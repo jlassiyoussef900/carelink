@@ -11,6 +11,14 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
 
+## Home page
+
+`/` shows the whole path, from the appointment to the medicine: a doctor search (specialty and city, sent to `/doctors`), the three steps of an appointment, a medicine search, pharmacies open now or on duty, and the patient's pages. "Vous êtes médecin ?" is only for visitors.
+
+- States: loading (an empty box of the same size), ready, API down (a short message instead of the search; the rest of the page still works).
+- Every page ends with a footer: university project, invented data, not a replacement for a doctor.
+- Checked on 2026-12-20 with axe at 1280, 390 and 320 px, with a stand-in for the API.
+
 ## Doctor profiles
 
 | Screen | Path | States |

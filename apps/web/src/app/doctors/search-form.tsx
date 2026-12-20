@@ -2,20 +2,8 @@ import Form from "next/form";
 import Link from "next/link";
 import { consultationText, languageText } from "@/lib/doctor-labels";
 import type { City, Specialty } from "@/lib/types";
+import { byGovernorate } from "./by-governorate";
 import { type SearchFilters, sortText, withinText } from "./search-params";
-
-/** Cities grouped by governorate, both in alphabetical order. */
-function byGovernorate(cities: City[]): [string, City[]][] {
-  const groups = new Map<string, City[]>();
-  const sorted = [...cities].sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  for (const city of sorted) {
-    groups.set(city.governorate, [
-      ...(groups.get(city.governorate) ?? []),
-      city,
-    ]);
-  }
-  return [...groups].sort(([a], [b]) => a.localeCompare(b, "fr"));
-}
 
 const fieldClass =
   "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700";
