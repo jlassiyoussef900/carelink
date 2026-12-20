@@ -11,6 +11,12 @@ import {
   type ReactNode,
 } from "react";
 
+/** A link or a button inside a menu, and the box of a menu on computers. */
+export const panelItem =
+  "flex min-h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left font-semibold hover:bg-[#E6F5F1] aria-[current=page]:bg-[#E6F5F1] aria-[current=page]:text-[#0B5750]";
+export const dropdown =
+  "absolute right-0 top-full z-20 mt-2 w-64 rounded-3xl border border-[#DCEBE8] bg-white p-2 shadow-[0_12px_32px_rgb(18_48_45/0.14)]";
+
 /**
  * A button that shows and hides a part of the menu. It closes with Escape, a
  * click elsewhere, a link inside, or when the keyboard leaves it.

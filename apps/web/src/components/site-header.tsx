@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import type { Role } from "@/lib/types";
-import { Disclosure } from "./disclosure";
+import { Disclosure, dropdown, panelItem } from "./disclosure";
 import { Icon, type IconName } from "./icons";
 import { Logo } from "./logo";
 import { NotificationsLink } from "./notifications-link";
@@ -41,10 +41,6 @@ const icons: Partial<Record<string, IconName>> = {
 
 const barItem =
   "inline-flex min-h-11 items-center gap-1 rounded-[10px] px-2.5 text-sm hover:bg-[#E6F5F1] aria-[current=page]:font-semibold aria-[current=page]:text-[#0B5750] aria-[current=page]:underline aria-[current=page]:underline-offset-8";
-const panelItem =
-  "flex min-h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left font-semibold hover:bg-[#E6F5F1] aria-[current=page]:bg-[#E6F5F1] aria-[current=page]:text-[#0B5750]";
-const dropdown =
-  "absolute right-0 top-full z-20 mt-2 w-64 rounded-3xl border border-[#DCEBE8] bg-white p-2 shadow-[0_12px_32px_rgb(18_48_45/0.14)]";
 const groupTitle = "px-3 pt-4 pb-1 text-sm text-[#2F524C]";
 
 type MenuLink = (typeof links)[number];
@@ -155,9 +151,7 @@ function Menu() {
             panelClass={dropdown}
             label={(open) => (
               <>
-                <span className="max-w-32 truncate">
-                  {user.firstName}
-                </span>{" "}
+                <span className="max-w-32 truncate">{user.firstName}</span>{" "}
                 {arrow(open)}
               </>
             )}
@@ -194,9 +188,7 @@ function Menu() {
           </>
         )}
       >
-        {work.length > 0 && (
-          <div className="pt-2">{panelLinks(work)}</div>
-        )}
+        {work.length > 0 && <div className="pt-2">{panelLinks(work)}</div>}
         {patient.length > 0 && (
           <>
             <p className={groupTitle}>Mon espace</p>

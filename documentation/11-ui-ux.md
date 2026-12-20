@@ -99,7 +99,9 @@ Confirmation box states: asking (day, time, length, "Le médecin doit confirmer 
 |---|---|---|
 | My appointments (doctor) | `/doctor/dashboard` | Loading, no request, no appointment that day, step refused, page out of date, service down (with retry). Sends visitors who aren't logged in to `/login` |
 
-The doctor pages share a menu: Rendez-vous, Mes horaires, Mon profil.
+The doctor pages share a menu (`staff-nav.tsx`). On computers it is one row: Rendez-vous, Calendrier, Suivis et patients, Dossiers partagés, Documents partagés, and "Réglages" (Mes horaires, Mes secrétaires, Mon profil). On phones it is one button with the name of the current page. A secretary has one page only, which is in the header, so they don't get this menu.
+
+Since 2026-12-20 a card above the board (`now-card.tsx`) shows the one patient that matters now: in consultation (dark green), already there (warm colour) or the next appointment, with the step to take if the API allows it. It shows only for today. In the day's list only the next step is a full button; "Annuler", "Absent" and "Déplacer" are text buttons, 44 px high. On phones a link goes down to the requests. Checked with axe at 1280, 1024, 768, 390 and 320 px with a stand-in for the API, and every doctor page at 1280, 390 and 320 px with the demo data.
 
 ## Look of the doctor pages
 
