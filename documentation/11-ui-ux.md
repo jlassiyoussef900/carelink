@@ -192,6 +192,16 @@ The stock is shown with a text and an icon, never with a colour alone.
 
 "Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
 
+## Stock alerts
+
+| Screen | Path | States |
+|---|---|---|
+| Ask | `/medicines/[id]`, "Où le trouver", when no pharmacy has it | Visitor ("Se connecter pour être prévenu", back to the page after login), patient not waiting ("Me prévenir quand il revient"), waiting ("Nous vous préviendrons dès qu’une pharmacie en a." and "Ne plus me prévenir"), busy, error (409 or service down, with the reason). Other roles: nothing |
+| Waiting alerts | `/patient/treatments`, "Médicaments attendus" | Hidden when there is none or the list can't be loaded (the treatments still show), list with "Ne plus me prévenir", error when stopping one |
+| Notice | `/notifications` | "Voir où le trouver" opens the medicine's page |
+
+The message is said out loud (`role="status"`) and the keyboard stays on the button, whose text changes. Checked on 2026-12-20 in headless Chrome as visitor, Sami and the pharmacist, the whole demo path, with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
+
 ## Treatments
 
 | Screen | Path | States |
@@ -224,7 +234,7 @@ Look (2026-12-20): the place is the largest thing on the page, with the estimate
 
 ## Notifications: links
 
-On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
+On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices), "Voir où le trouver" (a medicine is back). Checked with axe at 1280, 390 and 320 px.
 
 ## Documents
 

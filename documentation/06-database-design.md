@@ -39,6 +39,8 @@ erDiagram
     medicines ||--o{ pharmacy_stock : "is stocked as"
     pharmacies ||--o{ pharmacy_staff : employs
     users ||--o{ pharmacy_staff : "works as pharmacist"
+    patient_profiles ||--o{ stock_alerts : "waits for"
+    medicines ||--o{ stock_alerts : "is awaited in"
 
     patient_profiles ||--o{ treatments : takes
     medicines |o--o{ treatments : "is linked to"
@@ -231,6 +233,10 @@ erDiagram
 
 `expenses`: `patient_id` (who paid), `child_id` (for which child, or null), `document_id` (the invoice, set to null if it is deleted), `spent_on`, `category`, `payee`, `amount_millimes`, and the reimbursement: `status`, `sent_on`, `reimbursed_on`, `reimbursed_millimes`. Amounts are whole millimes, so totals are exact. New document category `invoice`.
 
+## Stock alerts (migration `20261220180000_stock_alerts`)
+
+`stock_alerts`: `patient_id`, `medicine_id`, `created_at`; the primary key (patient, medicine) gives one alert per medicine, and an index on the medicine finds who waits. Both links delete the alert with them. A row is deleted when its notice is sent (`DELETE ... RETURNING` in the transaction that saves the pharmacy's stock, so two pharmacies can't send the same notice) or when the patient stops waiting. New notification type `stock_back` and `notifications.medicine_id` (set to null if the medicine is deleted); a check allows a medicine only on a `stock_back` notice. Only additions.
+
 ## Rules enforced by the database
 
 These hold even if the API has a bug or two requests arrive at the same moment.
@@ -304,6 +310,8 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 The last three months have about 330 invented past appointments with the four verified doctors, so the admin statistics have something to show.
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
+
+Nobody waits for a medicine in the demo data, and no demo pharmacy has Salbudemo 100 µg, so Sami can press "Me prévenir quand il revient" and the pharmacist can put it back. Running the seed again deletes the demo patients' alerts and `stock_back` notices.
 
 Sami has four invented expenses (one for Lina) and an invoice. Running the seed again replaces all of Sami's expenses.
 

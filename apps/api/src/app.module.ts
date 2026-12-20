@@ -23,6 +23,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SecretariesModule } from './secretaries/secretaries.module.js';
+import { StockAlertsModule } from './stock-alerts/stock-alerts.module.js';
 import { RemindersModule } from './reminders/reminders.module.js';
 import { TreatmentsModule } from './treatments/treatments.module.js';
 import { WaitingRoomModule } from './waiting-room/waiting-room.module.js';
@@ -56,6 +57,7 @@ z.config(z.locales.fr());
     MedicinesModule,
     LabsModule,
     PharmaciesModule,
+    StockAlertsModule,
     RemindersModule,
     TreatmentsModule,
     ExpensesModule,
