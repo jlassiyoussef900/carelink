@@ -72,20 +72,11 @@ function Drawing({
   );
 }
 
-const byForm: Partial<Record<string, DrawingName>> = {
-  comprimé: "tablet",
-  gélule: "capsule",
-  spray: "spray",
-};
-
-/** The form of a medicine, or a box for a form without a drawing. */
-export function MedicineDrawing({ form }: { form: string }) {
+/** In place of a photo, for a form of medicine that has none. */
+export function BoxDrawing() {
   return (
     <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-[#E6F5F1]">
-      <Drawing
-        name={byForm[form] ?? "box"}
-        className="size-10 [--ink:#0F766E] [--paper:#fff]"
-      />
+      <Drawing name="box" className="size-10 [--ink:#0F766E] [--paper:#fff]" />
     </span>
   );
 }

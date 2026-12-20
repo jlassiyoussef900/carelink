@@ -169,7 +169,7 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 ## Medicines
 
-Each medicine in a list has a drawing of its form: tablet, capsule, spray, or a box for any other form (`components/medicine-drawing.tsx`). Our brands are invented, so a photo of a real product would be wrong; `/medicines` says that a drawing is not the exact look.
+Each medicine in a list has a small photo of its form: tablets, capsules or an inhaler, and a drawn box for any other form (`app/medicines/medicine-photo.tsx`). Our brands are invented, so no photo of the product exists: the list says that the photos show the form, not the exact look. They come from Wikimedia Commons (David Richfield, Champlax, James Heilman, MD; CC BY-SA 3.0), cropped so that no brand can be read, and the list gives the credits.
 
 | Screen | Path | States |
 |---|---|---|

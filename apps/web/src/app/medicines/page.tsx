@@ -45,13 +45,7 @@ export default async function MedicinesPage(props: PageProps<"/medicines">) {
             Vérifiez le nom écrit sur la boîte, ou cherchez la molécule.
           </p>
         ) : (
-          <>
-            <MedicineList medicines={result.items} />
-            <p className={`mt-2 text-sm ${muted}`}>
-              Les dessins montrent la forme du médicament, pas son apparence
-              exacte.
-            </p>
-          </>
+          <MedicineList medicines={result.items} />
         )}
       </section>
     </>
