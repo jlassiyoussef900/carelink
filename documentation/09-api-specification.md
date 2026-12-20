@@ -210,6 +210,7 @@ A user with the `patient` role but no patient profile gets two empty lists. Canc
 | `POST /doctors/me/secretaries` | Doctor | `{ email }` | 201 + the secretary. Adding someone twice changes nothing |
 | `DELETE /doctors/me/secretaries/:id` | Doctor | none | 204 |
 | `GET /secretary/doctors` | Secretary | none | `[{ id, firstName, lastName, specialty }]` |
+| `GET /secretary/calendar?week=YYYY-MM-DD` | Secretary | none | `{ weekStart, previousWeek, nextWeek, doctors, days }`: the Monday-to-Sunday week that holds `week` (today when absent), for every doctor who added this secretary. `doctors` as in `GET /secretary/doctors`. Each day: `date`, `weekday`, `doctors` (`{ doctorId, dayOff, hours }`, one per doctor; `dayOff` is true or false, never the reason) and `appointments` (`id`, `doctorId`, `startsAt`, `endsAt`, `status`, `patient` name; not the cancelled or moved ones). 400 for a wrong date or an unknown parameter, 403 for other roles |
 
 Adding answers 404 when no active secretary account has this email, or when the doctor has no profile yet. The answer is the same for a patient's email, so it can't be used to find out who has an account.
 

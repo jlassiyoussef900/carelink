@@ -108,3 +108,5 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | A lab sends a result only to a patient who allowed it, and can't read it back (Oumayma) | Brief 5.6 and our rule that health data is seen only by the people the patient allows; the result becomes the patient's document |
 | 2026-12-19 | Results are files, not values; no lab bookings or opening hours | Building stops on 22 December; the patient and the doctor already read files |
 | 2026-12-19 | Health expenses are the patient's own notebook; an expense for a child stays in the list of the parent who paid (Youssef) | It is the parent who paid and asks for the money back. No link to the CNAM: it needs a real partner |
+| 2026-12-20 | The secretary's calendar for several doctors is one read-only week page, with no migration; actions stay on the front desk (Oumayma) | Brief 5.3: a multi-doctor calendar without clinical notes. One place for actions keeps the rules (who can confirm, check in, move) in one service |
+| 2026-12-20 | The secretary sees "Congé" without the doctor's reason | The reason may be personal; the front desk only needs to know the doctor is away |
