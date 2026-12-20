@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { Icon } from "@/components/icons";
 import { LoadProblem } from "@/components/load-problem";
 import {
   card,
   cardTitle,
-  goodNotice,
   link,
   muted,
   title,
   waitNotice,
+  warm,
 } from "@/lib/doctor-theme";
 import { usePersonHref } from "@/lib/acting-for";
 import type { WaitingRoomPlace, WaitingRooms } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
+import { QueueLine } from "./queue-line";
 
 const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Africa/Tunis",
@@ -75,17 +77,22 @@ export function WaitingRoom() {
         </p>
       )}
       {items.length === 0 ? (
-        <section className={`${card} mt-6`}>
-          <h2 className={cardTitle}>Vous n’êtes dans aucune salle d’attente</h2>
-          <p className="mt-3">
-            À votre arrivée au cabinet, le secrétariat vous enregistre. Votre
-            place s’affiche alors ici.
-          </p>
-          <p className="mt-3">
-            <Link href={personHref("/patient/appointments")} className={link}>
-              Voir les rendez-vous
-            </Link>
-          </p>
+        <section className={`${card} mt-6 flex flex-wrap items-start gap-5`}>
+          <span className="grid size-20 place-items-center rounded-3xl bg-[#E6F5F1] text-[#0F766E]">
+            <Icon name="clock" className="size-10" />
+          </span>
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className={cardTitle}>Vous n’êtes dans aucune salle d’attente</h2>
+            <p className="mt-3">
+              À votre arrivée au cabinet, le secrétariat vous enregistre. Votre
+              place s’affiche alors ici.
+            </p>
+            <p className="mt-3">
+              <Link href={personHref("/patient/appointments")} className={link}>
+                Voir les rendez-vous
+              </Link>
+            </p>
+          </div>
         </section>
       ) : (
         <ul className="mt-6 grid gap-6">
@@ -101,78 +108,81 @@ export function WaitingRoom() {
 }
 
 function Place({ place }: { place: WaitingRoomPlace }) {
-  const heading = <h2 className={cardTitle}>{doctorOf(place)}</h2>;
-  const booked = (
-    <p className={`mt-1 ${muted}`}>
-      Rendez-vous de {time(place.startsAt)}
-      {place.checkedInAt && `, arrivé à ${time(place.checkedInAt)}`}
-    </p>
+  const heading = (
+    <>
+      <h2 className={cardTitle}>{doctorOf(place)}</h2>
+      <p className="mt-1">
+        Rendez-vous de {time(place.startsAt)}
+        {place.checkedInAt && `, arrivé à ${time(place.checkedInAt)}`}
+      </p>
+    </>
   );
   if (place.yourTurn) {
     return (
-      <section className={card}>
+      <section className={`rounded-3xl p-6 sm:p-10 ${warm}`}>
         {heading}
-        {booked}
-        <p className={`mt-4 text-xl font-semibold ${goodNotice}`}>
-          C’est votre tour : le médecin vous attend.
+        <p className={`mt-6 ${title} text-4xl leading-none sm:text-7xl`}>
+          C’est votre tour
         </p>
+        <p className="mt-4 text-xl">Le médecin vous attend.</p>
       </section>
     );
   }
-  const { estimate } = place;
+  const { ahead, position, waitingTotal, estimate } = place;
   return (
     <section className={card}>
       {heading}
-      {booked}
-      <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-4">
-        <p className="flex items-baseline gap-2">
-          <span className={`${title} text-5xl leading-none text-[#0B5750]`}>
-            {ordinal(place.position)}
+      <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-[auto_1fr] sm:items-center">
+        <p>
+          <span
+            className={`${title} block text-8xl leading-none text-[#0B5750] sm:text-9xl`}
+          >
+            {ordinal(position)}
+          </span>{" "}
+          <span className="mt-1 block text-lg">
+            {waitingTotal === 1
+              ? "Vous êtes seul à attendre"
+              : `sur ${waitingTotal} patients qui attendent`}
           </span>
-          <span className="text-lg">
-            {place.ahead === 0
-              ? "Vous êtes le prochain"
-              : `sur ${place.waitingTotal} patients qui attendent`}
-          </span>
         </p>
-        <dl className="grid gap-1">
-          <div className="flex gap-2">
-            <dt className="font-semibold">Avant vous :</dt>
-            <dd>
-              {place.ahead === 0
-                ? "personne"
-                : place.ahead === 1
-                  ? "1 patient"
-                  : `${place.ahead} patients`}
-            </dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="font-semibold">Consultation :</dt>
-            <dd>
-              {place.consultationRunning ? "en cours" : "aucune en ce moment"}
-            </dd>
-          </div>
-        </dl>
+        <div className={`rounded-2xl p-5 ${ahead === 0 ? warm : "bg-[#E6F5F1]"}`}>
+          <p className="font-semibold">
+            {ahead === 0
+              ? "Vous êtes le prochain : restez près de la salle d’attente."
+              : "Attente estimée"}
+          </p>
+          <p className={`mt-1 ${title} text-3xl leading-tight`}>
+            {estimate.minutes === 0
+              ? "Dès que le médecin est libre"
+              : `${ahead === 0 ? "Attente estimée : environ" : "Environ"} ${estimate.minutes} minutes`}
+          </p>
+        </div>
       </div>
-      <div className={`mt-5 ${waitNotice}`}>
-        <p className="text-lg">
-          <span className="font-semibold">Attente estimée :</span>{" "}
-          {estimate.minutes === 0
-            ? "vous passez dès que le médecin est libre"
-            : `environ ${estimate.minutes} minutes`}
-        </p>
-        <p className="mt-1 text-sm">
-          C’est une estimation, calculée avec{" "}
-          {estimate.basis === "today"
-            ? `la durée moyenne des consultations d’aujourd’hui (${estimate.perConsultation} min)`
-            : `la durée prévue des rendez-vous (${estimate.perConsultation} min)`}
-          . Le médecin peut recevoir les patients dans un autre ordre, par
-          exemple pour une urgence.
-        </p>
-      </div>
-      {place.ahead === 0 && (
-        <p className="mt-4 font-semibold">Restez près de la salle d’attente.</p>
-      )}
+
+      <QueueLine
+        ahead={ahead}
+        behind={waitingTotal - position}
+        running={place.consultationRunning}
+      />
+
+      <p className="mt-5">
+        {ahead === 0
+          ? "Personne avant vous."
+          : ahead === 1
+            ? "1 patient avant vous."
+            : `${ahead} patients avant vous.`}{" "}
+        {place.consultationRunning
+          ? "Une consultation est en cours."
+          : "Aucune consultation en ce moment."}
+      </p>
+      <p className={`mt-3 text-sm ${muted}`}>
+        L’attente est une estimation, calculée avec{" "}
+        {estimate.basis === "today"
+          ? `la durée moyenne des consultations d’aujourd’hui (${estimate.perConsultation} min)`
+          : `la durée prévue des rendez-vous (${estimate.perConsultation} min)`}
+        . Le médecin peut recevoir les patients dans un autre ordre, par exemple
+        pour une urgence. La page se met à jour toute seule.
+      </p>
     </section>
   );
 }
