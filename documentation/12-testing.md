@@ -13,6 +13,8 @@
 
 - Sometimes a test process stops by itself ("Worker exited unexpectedly"), before or in the middle of its file. Seen several times on 2026-12-19, on one Windows computer, where a Next.js build crashed too. The cause isn't known: no test fails, and the same files pass in other runs (`pharmacies` five times in a row). Compare the number of tests with the last good run, and run the suite again.
 
+- Last full run on `main`: 2026-12-20, after #59: 164 unit and 356 e2e tests, all passed. The run before it lost two test processes, with 328 tests passed and none failed.
+
 ## A bug the tests found
 
 The doctor search sometimes answered 500. Prisma reads a doctor's profile first, then the account, specialty and city in separate queries, so a doctor deleted in between had a profile and no account. The search now leaves that doctor out, and the public profile answers 404 (`doctors.service.spec.ts`).

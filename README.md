@@ -59,7 +59,7 @@ Anyone can also search medicines, see the same molecule under another brand, and
 - **The patient decides.** A doctor sees a medical record or a document only after the patient shares it, and each time a doctor opens one is written down.
 - **AI only copies.** It can read a photo of a prescription or the text of a document. The user checks the result; it never gives advice, a diagnosis or a dose.
 - **Accessibility.** The main pages are checked with axe and work with the keyboard, down to a 320 px wide screen.
-- **Tests.** 161 unit tests, and more than 300 end-to-end tests against a real PostgreSQL database.
+- **Tests.** 164 unit tests, and 356 end-to-end tests against a real PostgreSQL database.
 
 ## How it is built
 
