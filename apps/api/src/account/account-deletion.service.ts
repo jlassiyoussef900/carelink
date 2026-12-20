@@ -121,6 +121,7 @@ export class AccountDeletionService {
   }
 
   private async eraseContent(tx: Tx, userId: string, patientId: string) {
+    await tx.expense.deleteMany({ where: { patientId } });
     await tx.document.deleteMany({ where: { patientId } });
     await tx.treatment.deleteMany({ where: { patientId } });
     await tx.medicalEntry.deleteMany({

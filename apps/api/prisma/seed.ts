@@ -978,6 +978,74 @@ async function seed(tx: Prisma.TransactionClient) {
     },
   });
 
+  // Sami's expenses, all made again on every run, with an invented invoice.
+  const invoiceTitle = 'Facture du laboratoire (fictive)';
+  const daysAgo = (days: number) => addDays(today, -days);
+  await tx.expense.deleteMany({ where: { patientId: sami } });
+  await tx.document.deleteMany({
+    where: { patientId: sami, title: invoiceTitle },
+  });
+  const invoicePdf = simplePdf([
+    'CareLink - DOCUMENT FICTIF (donnees inventees)',
+    '',
+    'Laboratoire Demo Pasteur - Facture',
+    'Patient : Sami Demo',
+    'Glycemie a jeun, bilan lipidique',
+    'Total paye : 30,000 DT',
+  ]);
+  const invoice = await tx.document.create({
+    data: {
+      patientId: sami,
+      title: invoiceTitle,
+      category: 'invoice',
+      documentDate: daysAgo(10),
+      mimeType: 'application/pdf',
+      sizeBytes: invoicePdf.length,
+      content: { create: { data: new Uint8Array(invoicePdf) } },
+    },
+  });
+  const demoExpenses: Omit<Prisma.ExpenseUncheckedCreateInput, 'patientId'>[] =
+    [
+      {
+        spentOn: daysAgo(60),
+        category: 'consultation',
+        payee: 'Dr Amira Demo-Trabelsi',
+        amountMillimes: 50_000,
+        status: 'reimbursed',
+        sentOn: daysAgo(55),
+        reimbursedOn: daysAgo(30),
+        reimbursedMillimes: 35_000,
+      },
+      {
+        spentOn: daysAgo(58),
+        category: 'medicines',
+        payee: 'Pharmacie Centrale',
+        amountMillimes: 23_450,
+        status: 'refused',
+        sentOn: daysAgo(55),
+      },
+      {
+        spentOn: daysAgo(10),
+        category: 'analyses',
+        payee: DEMO_LAB.name,
+        amountMillimes: 30_000,
+        status: 'sent',
+        sentOn: daysAgo(6),
+        documentId: invoice.id,
+      },
+      {
+        spentOn: daysAgo(4),
+        category: 'consultation',
+        payee: 'Dr Leila Demo-Mansouri',
+        amountMillimes: 60_000,
+        status: 'to_send',
+        childId: LINA_PROFILE_ID,
+      },
+    ];
+  await tx.expense.createMany({
+    data: demoExpenses.map((expense) => ({ ...expense, patientId: sami })),
+  });
+
   // Dr Amira's calendar: a congress in three weeks, and her private note on
   // Walid's last consultation, with a follow-up next week. Invented.
   const amira = doctorIds.get('amira')!.profileId;
@@ -1010,7 +1078,8 @@ async function seed(tx: Prisma.TransactionClient) {
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
     labs: 1,
-    documents: demoTitles.length,
+    documents: demoTitles.length + 1,
+    expenses: demoExpenses.length,
     timeOff: 1,
     notes: 1,
     medicalEntries: entries.length,

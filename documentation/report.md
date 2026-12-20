@@ -149,7 +149,7 @@ Three stories, each with its steps and screenshots:
 
 - **Limits:** invented data; no real emails (they go to a test page); one API process; inviting a relative by email shows whether the account exists; a family member can't open the documents.
 - **To confirm on the 23rd:** whether the prescription scan and the document reading were tried with the real AI. Until then, write that only a stand-in was tested.
-- **Not built (group 2):** clinics, laboratories, expenses, Arabic, a secretary's calendar for several doctors. Update this if one gets built.
+- **Not built (group 2):** clinics, Arabic, a secretary's calendar for several doctors. Update this if one gets built.
 - **Later:** real medicine and pharmacy data, teleconsultation, payments, CNAM, health data exchange.
 
 ## 15. Conclusion

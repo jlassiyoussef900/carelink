@@ -6,6 +6,7 @@ export const categoryText: Record<DocumentCategory, string> = {
   imaging: "Imagerie",
   report: "Compte rendu",
   vaccination: "Vaccination",
+  invoice: "Facture",
   other: "Autre",
 };
 

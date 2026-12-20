@@ -17,6 +17,7 @@ const links: { href: string; text: string; role?: Role }[] = [
   { href: "/patient/record", text: "Mon dossier", role: "patient" },
   { href: "/patient/treatments", text: "Mes traitements", role: "patient" },
   { href: "/patient/documents", text: "Mes documents", role: "patient" },
+  { href: "/patient/expenses", text: "Mes dépenses", role: "patient" },
   { href: "/patient/family", text: "Ma famille", role: "patient" },
   { href: "/pharmacy", text: "Ma pharmacie", role: "pharmacist" },
   { href: "/lab", text: "Mon laboratoire", role: "lab" },

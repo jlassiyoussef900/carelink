@@ -338,6 +338,21 @@ Someone else's document, or one not shared, is always 404. A file that is not a 
 
 Another lab's routes are 404. Documents (`GET /documents`) now have `lab: { id, name } | null`. Not open to family members (`X-Patient-Id` gets 400).
 
+## Health expenses
+
+For the patient only. Not open to family members (`X-Patient-Id` gets 400).
+
+| Route | Answer |
+|---|---|
+| `GET /expenses?year=` | One year (the current one by default): `{ year, years, totals: { paid, reimbursed, left, waiting }, items, children, documents }`. `waiting`: the amount of the expenses sent without an answer. `children` and `documents` fill the form |
+| `POST /expenses` | 201 with the expense; 404 for a child or a document that isn't the patient's; 409 after 1000 expenses |
+| `PUT /expenses/:id` | Replaces the whole expense; 404 if it isn't theirs |
+| `DELETE /expenses/:id` | 204; 404 if it isn't theirs |
+
+**Body:** `{ spentOn, category, amount, payee?, childId?, documentId?, reimbursement }`. Amounts in dinars (3 decimals at most), days as `YYYY-MM-DD`, none in the future. `category`: `consultation`, `medicines`, `analyses`, `imaging`, `dental` or `other`. `reimbursement` depends on its `status`: `to_send` and `not_applicable` alone; `sent` with `sentOn`; `refused` with `sentOn?`; `reimbursed` with `reimbursedOn`, `amount` and `sentOn?`.
+
+**An expense:** `{ id, spentOn, category, payee, amount, childId, document: { id, title } | null, status, sentOn, reimbursedOn, reimbursed }`.
+
 ## Doctor calendar
 
 All for the doctor only (401 without login, 403 for other roles), on their own data.

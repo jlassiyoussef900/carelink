@@ -21,7 +21,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 2. Try the account, the search filters and the French pages by hand.
 3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. `fix/review-notes` waits for Oumayma's review. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
+5. `fix/review-notes` (#42) and then `feature/expenses` (row 15, built on it, with a migration) wait for Oumayma's review. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
@@ -248,7 +248,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
-| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
+| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | in review |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
 
@@ -290,6 +290,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-19 (late night), Youssef, `feature/expenses`
+- Done: row 15. Table `expenses` and the document category `invoice` (migration `20261220090000_expenses`, with checks). `GET`, `POST`, `PUT` and `DELETE /expenses`, for the patient only; page `/patient/expenses` ("Mes dépenses"): totals of the year, reimbursement followed by hand, "Pour qui ?" for the children of the family feature (Youssef's choice), invoice from "Mes documents". A child's profile with expenses can't be deleted; deleting the account deletes the expenses. Demo: four expenses and an invoice for Sami. Spec in `documentation/specs`; docs 03, 06, 09, 10, 11 and 13.
+- Checked: build, lint, 164 unit and 356 e2e tests on a temporary Neon branch, the demo data twice, and in a headless browser (add, wrong values, change, filter, years, delete, service down, axe at 1280, 390 and 320 px).
+- Stopped at: PR open, built on `fix/review-notes` (#42), waiting for Oumayma's review. **The migration is not on the shared database.**
+- Next: **Oumayma** reviews #42, then this one; after the merge, `npm run db:deploy` and `npm run db:seed`. **Youssef** writes the first report sections.
 
 ### 2026-12-19 (late night), Youssef, `fix/review-notes`
 - Done: reviewed and merged #39 (labs), then its migration and the demo data on the shared database. Oumayma's notes on #40 and #41: the last English message; in the admin history, a professional who acts as a patient or for a relative is shown as "Un patient" (`audit_logs.purpose` is now `personal` there); "Patients" no longer counts children without a login; "Autres" instead of "En attente ou en cours". The demo data has 8 more patients and about 330 past appointments, for the statistics. No migration. Docs 03, 06 and 09.

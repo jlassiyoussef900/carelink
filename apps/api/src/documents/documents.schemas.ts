@@ -9,6 +9,7 @@ export const CATEGORIES = [
   'imaging',
   'report',
   'vaccination',
+  'invoice',
   'other',
 ] as const;
 
