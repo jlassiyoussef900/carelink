@@ -11,11 +11,11 @@
 | 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
 | 5. What CareLink does | Each their features | Ready in doc 03, to shorten |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
-| 7. Architecture | Oumayma | Ready in doc 07 |
-| 8. Design patterns | Oumayma | Ready in doc 08 |
-| 9. Database | Oumayma | Ready in doc 06 |
+| 7. Architecture | Oumayma | First text, 21 December |
+| 8. Design patterns | Oumayma | First text, 21 December |
+| 9. Database | Oumayma | First text, 21 December; diagrams to insert |
 | 10. Security and privacy | Youssef | Ready in doc 10; the other quality goals to write (doc 04 is empty) |
-| 11. Interface and accessibility | Oumayma | Ready in doc 11 |
+| 11. Interface and accessibility | Oumayma | First text, 21 December; picture to insert |
 | 12. Tests | Youssef | Doc 12, to complete |
 | 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
 | 14. Limits and future | Both | Listed below |
@@ -84,27 +84,149 @@ Three stories, each with its steps and screenshots:
 
 ## 7. Architecture
 
-*Writer: Oumayma. Source: doc 07.*
+*Writer: Oumayma. Source: doc 07. Figures counted on 21 December; count again on the 23rd.*
 
-- The overview diagram: Next.js, NestJS, PostgreSQL on Neon.
-- Why one application split into modules, and not microservices: two people, nine days.
-- The path of one request, from the page to the database.
-- Size on 19 December: 29 tables, 13 migrations, 100 API routes, 35 pages. *Count again on the 23rd.*
+CareLink has three parts: a web app, an API and a database.
+
+```mermaid
+flowchart LR
+    user([Patient, doctor, secretary,<br/>pharmacist, lab, admin]) --> browser[Browser]
+    browser -->|pages| web["Web app<br/>Next.js"]
+    browser -->|"JSON + login cookie"| api["API<br/>NestJS"]
+    api -->|Prisma| db[("PostgreSQL<br/>on Neon")]
+    api -.->|"only when the user asks"| ai([AI service])
+```
+
+| Part | Technology | Job |
+|---|---|---|
+| Web app (`apps/web`) | Next.js 16, React 19, Tailwind 4 | Shows the pages, in French, on a phone and a computer |
+| API (`apps/api`) | NestJS 12, TypeScript | Login, permissions and every rule |
+| Database | PostgreSQL 18 on Neon, through Prisma 7 | Keeps the data and refuses impossible data |
+
+**The web app never talks to the database.** Everything goes through the API, so a rule can't be skipped by changing a page, and a mobile app could use the same API later. The only outside service is the AI that reads a prescription photo or a document, and it is called only when the user presses the button.
+
+**One application split into modules, not microservices.** We were two people with nine days. Separate services would have meant several programs to run, connect and test, for no gain at our size. One big block of code would have meant constant conflicts between us. So the API is a *modular monolith*: one program, with one folder and one module per subject (appointments, pharmacies, treatments, family…). Each of us worked in our own modules, and a module shares only what it lists in `exports`. On 21 December the API has 23 modules.
+
+**The path of one request.** A doctor presses "Confirmer" on an appointment:
+
+1. The page sends `PATCH /appointments/:id/status` with the login cookie.
+2. **Guards** find the user of the cookie (401 without one) and check the role (403 for a wrong role).
+3. The **controller** checks the shape of the request with Zod (400 if it is wrong).
+4. The **service** reads the appointment: someone else's gives 404, and a step the state machine doesn't allow gives 409.
+5. It saves the new status, and closes the other requests for that time, in one transaction.
+6. The **database** refuses it if it overlaps an accepted appointment (409).
+7. An **event** is sent, and the notification module tells the patient.
+
+**A rule is checked in three places**, each for its own reason: the page for a quick, clear message; the API, which is the real protection; the database, which still holds when two requests arrive at the same moment or when the API has a bug.
+
+**Size on 21 December:** 35 tables, 16 migrations, 119 API routes, 42 pages.
+
+**Limits we accept:** one API process (events and the login limit are kept in its memory), one shared database for development and the demo, and no deployment: CareLink runs on our computers.
 
 ## 8. Design patterns
 
-*Writer: Oumayma. Source: doc 08. For each: the problem, the pattern, one short piece of our code, what it gave us.*
+*Writer: Oumayma. Source: doc 08.*
 
-- State machine (appointments), observer (notifications), modular monolith, dependency injection, guard, data mapper, DTO and validation.
-- Best example to develop: the state machine, because the API, the buttons on the pages and the tests all use the same rules.
+| Pattern | Problem it solves in CareLink |
+|---|---|
+| State machine | An appointment only takes allowed steps |
+| Observer | Notifications without making the appointment code grow |
+| Modular monolith | Two people working on one API without conflicts |
+| Dependency injection | Tests can give the code another database |
+| Guard | Login and role checked before any route runs |
+| Data mapper | No SQL in the features, no private field in an answer |
+| DTO and validation | No invalid data reaches the rules |
+
+### State machine: the status of an appointment
+
+**Problem.** An appointment has eight statuses: pending, confirmed, checked in, in progress, completed, cancelled, absent and rescheduled. With `if` checks spread over the code, it is easy to allow a wrong step, such as completing a cancelled appointment, or checking in a patient a week early.
+
+**Pattern.** One table in `apps/api/src/appointments/transitions.ts` lists every allowed step, who may take it and when. Anything not in the table is refused.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: patient books
+    pending --> confirmed: clinic, before the start
+    pending --> cancelled: patient or clinic
+    confirmed --> checked_in: clinic, same day
+    confirmed --> cancelled: before the start
+    confirmed --> no_show: clinic, after the start
+    confirmed --> rescheduled: moved
+    checked_in --> in_progress: doctor
+    in_progress --> completed: doctor
+```
+
+```ts
+// Part of the table. "staff" is the doctor or their secretary.
+const transitions: Transition[] = [
+  { from: 'pending', to: 'confirmed', by: staff, when: beforeStart },
+  { from: 'confirmed', to: 'checked_in', by: staff, when: sameDay },
+  { from: 'checked_in', to: 'in_progress', by: ['doctor'] },
+  { from: 'in_progress', to: 'completed', by: ['doctor'] },
+];
+```
+
+**What it gave us.** The rules are in one file, tested without a database. The **same table** tells the pages which buttons to show (`nextStatuses`), so a page can't offer a step the API would refuse. And when two people change one appointment at the same moment, the update asks for the old status too (`WHERE status = 'pending'`): the second finds no row and gets 409.
+
+### Observer: notifications
+
+**Problem.** When an appointment changes, someone must be told: the patient, the secretary, the next patient in the queue, the patients who could take a freed time. If the appointment code did all that itself, it would grow with each new feature.
+
+**Pattern.** The appointment service announces `appointment.status_changed` and doesn't know who listens. The notifications, the waiting room and the reminders each listen on their own (`@nestjs/event-emitter`).
+
+**What it gave us.** The waiting room and the "a time came free" notices were added later without touching the appointment code. If a notice fails, the appointment keeps its new status. *Limit:* events stay inside the running API, so a notice can be lost if it stops at that moment.
+
+### The others, in short
+
+- **Modular monolith:** see section 7.
+- **Dependency injection:** a service asks for `PrismaService` in its constructor and NestJS provides it. Our e2e tests give it a transaction that is always rolled back, so they run on a real PostgreSQL database and leave nothing behind.
+- **Guard:** a route only says who it is for (`@Roles('doctor')`); guards check it before the code runs. One guard also lets a family member act for a patient (`X-Patient-Id`), so no service needs its own family rule. A guard knows the role, not the owner: "is this appointment mine?" is checked in each service, which answers 404.
+- **Data mapper (Prisma):** tables become typed objects, and each service picks the fields it returns. A doctor's licence number can't reach the public page, because it is never read for it. We didn't add repository classes, which would only repeat Prisma.
+- **DTO and validation:** every route declares the exact shape it accepts with Zod; an extra field such as `verificationStatus: "verified"` gets a 400 before the service runs.
 
 ## 9. Database
 
 *Writer: Oumayma. Source: doc 06.*
 
-- The ER diagram, split by topic so that it can be read on paper.
-- **Two people can't get the same time:** a constraint in the database refuses it, even when two requests arrive at the same moment. A test proves it.
-- The other rules kept by the database: overlapping duties and days off, one current summary per appointment.
+The database is PostgreSQL 18 on Neon, used through Prisma 7. On 21 December it has 35 tables and 16 migrations. Every change of the schema is a migration, reviewed in a pull request, and only one person changes the schema at a time, because we share one database.
+
+**The diagram, by topic.** The full diagram is in doc 06; on paper it is split into five parts:
+
+| Topic | Main tables |
+|---|---|
+| Accounts | `users`, `user_roles`, `patient_profiles`, `doctor_profiles`, `family_links`, `photos` |
+| Appointments | `availabilities`, `appointments`, `doctor_time_off`, `consultation_notes`, `notifications` |
+| Health information | `medical_entries`, `record_shares`, `documents`, `document_shares`, `expenses` |
+| Medicines | `medicines`, `treatments`, `treatment_intakes`, `stock_alerts` |
+| Places | `pharmacies`, `pharmacy_hours`, `pharmacy_duties`, `pharmacy_stock`, `labs`, `lab_services` |
+
+*Insert the five diagrams here, drawn from the `erDiagram` of doc 06.*
+
+**Choices worth explaining**
+
+- **Login is separate from profiles.** `users` holds the account; being a patient or a doctor adds a profile. One person can have several roles, and a child is a user without email or password.
+- **Appointments point to profiles,** so the database itself refuses an appointment whose "doctor" isn't a doctor.
+- **Free times are not stored.** They are calculated from the weekly schedule, the days off and the booked appointments.
+- **The medical record is never overwritten.** A correction adds a row that points to the old one, and a mistake is marked, not deleted. Each entry says who wrote it, the patient or a doctor.
+- **Deleting an account keeps the row** with the name "Compte supprimé" and no email, phone or password, because the appointments of the doctors point to it.
+- **Money is kept in whole millimes,** so totals are exact.
+
+**Two people can't get the same time.** This is the most important rule, and the database keeps it, not only the API. A PostgreSQL *exclusion constraint* (`appointments_no_doctor_overlap`) refuses two accepted appointments of one doctor whose times overlap, even partly (09:00–09:30 against 09:15–09:45, which a unique index on the start time would miss). Requests that are still waiting may overlap: several patients can ask for the same time, and the doctor confirms one.
+
+Checking first and writing after is not enough, because two requests can both pass the check. So the API writes, and turns the database's refusal into a 409. The tests prove it on a real database: two confirmations for one time at the same moment give one success and one 409 (`same-moment.e2e-spec.ts`), and so do two bookings sent together by one patient (`booking.e2e-spec.ts`).
+
+**Other rules kept by the database**
+
+| Rule | How |
+|---|---|
+| A pharmacy's duties don't overlap, and neither do a doctor's days off | Exclusion constraints |
+| One current consultation summary per appointment | Partial unique index |
+| One open share of a record per patient and doctor | Partial unique index |
+| An email is stored in lower case | Check |
+| A refund is never more than the expense | Check |
+| A waiting medicine sends one notice, even when two pharmacies save it at once | `DELETE … RETURNING` in the transaction that saves the stock |
+
+Dates are stored in UTC and always shown in Tunis time. All the data is invented.
 
 ## 10. Security and privacy
 
@@ -121,9 +243,26 @@ Three stories, each with its steps and screenshots:
 
 *Writer: Oumayma. Source: doc 11.*
 
-- French everywhere, one look, phone and computer.
-- Keyboard, announced messages, contrast, checked with axe at three widths. Not checked with a real screen reader.
-- One "before and after" picture of a page.
+**One language and one look.** Every page is in French and shares one look kept in one file (`apps/web/src/lib/doctor-theme.ts`): calm green, two fonts, the same cards, buttons and fields. A warm colour is used only for what needs someone now (their turn, a dose to take, an emergency number), and always comes with a text or an icon, never a colour alone. There is no dark mode, by choice.
+
+**Phone first.** A patient often uses CareLink from a phone, in a waiting room. The header is one row at every width; on phones it is a bell with the unread count and one "Menu" button. No page scrolls sideways from 320 px wide.
+
+**Every state is shown.** Each page has its loading, empty, success and error states, and says what to do when the service doesn't answer ("Réessayer"). An estimated wait is always called an estimate, and text read by AI is marked "à vérifier" until the user checks it.
+
+**Accessibility**
+
+| Rule | How |
+|---|---|
+| Keyboard | Everything works without a mouse; the first Tab shows "Aller au contenu", which jumps over the menus |
+| The focus is never lost | After an action the keyboard goes to the message, the new row or a sensible title (drawn first with `flushSync`) |
+| Messages are read out | Changes and errors are in `role="status"` or `role="alert"` areas |
+| Contrast | Text at least 4.5:1, borders of fields and buttons at least 3:1 |
+| Repeated buttons | "Retirer" or "Ne plus me prévenir" carry the name of the medicine or the time for screen readers |
+| Less motion | The one animation (a tick) stops for people who ask for less motion |
+
+**How it was checked.** With axe-core, the keyboard and a headless browser, at 1280, 390 and 320 px, each page when it was built (doc 11 lists the dates). **It was not checked with a real screen reader**, and not by people with disabilities.
+
+*Insert one "before and after" picture: the doctor's dashboard before #10 and after #58 (screenshots of demo accounts only).*
 
 ## 12. Tests
 

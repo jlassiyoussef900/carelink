@@ -26,9 +26,10 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Everything up to #64 is merged (#62 and #63 by Oumayma, #64 by Youssef, on 2026-12-20). `feature/stock-alerts` (row 18) was reviewed and merged by Youssef (#64) on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
-2. `feature/emergency-page` (row 19) is built: PR #65, waiting for Youssef. **Check each number by hand before the merge.** Then `feature/multi-doctor-calendar` (row 17), only if time is left. Start it from an up-to-date `main`: the secretary's desk changed in #58. Building stops on the evening of 22 December.
-3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
+1. Everything up to #65 is merged (stock alerts and the "Urgence" page, by Youssef, on 2026-12-20). The shared database has every migration (checked on 2026-12-21).
+2. `feature/multi-doctor-calendar` (row 17): PR #66, waiting for Youssef's review. Building stops on the evening of 22 December.
+3. The report: first text of sections 7, 8, 9 and 11 in `docs/report-oumayma` (2026-12-21). Still to do: the five ER diagrams of section 9 and the before-and-after picture of section 11; your features in 5; recount the figures on the 23rd.
+4. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -257,9 +258,9 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
-| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
+| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | in review |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
-| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | in review |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
@@ -300,6 +301,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Oumayma, `docs/report-oumayma`
+- Done: first text of report sections 7 (architecture), 8 (design patterns), 9 (database) and 11 (interface and accessibility), from docs 06, 07, 08 and 11. Figures counted again on 21 December: 35 tables, 16 migrations, 119 API routes, 42 pages. The code in section 8 is copied from `transitions.ts`.
+- Also: a second Claude session rebuilt the stock alerts without seeing that #64 was already merged; that copy was never pushed and is deleted. The waiting-room e2e tests fail between midnight and about 02:00 in Tunis on any branch (they put "today's" appointments up to 100 minutes in the past); run them again in the day.
+- Not done: the scan with a real AI key (no key in `.env.local` yet).
+- Stopped at: PR open, documentation only. Diagrams and the picture are marked *Insert* in the text.
+- Next: **Youssef** reads the four sections and reviews #66. **Oumayma**: the AI key test, then the diagrams.
 
 ### 2026-12-20 (night), Oumayma, `feature/emergency-page`
 - Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.
