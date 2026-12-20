@@ -7,17 +7,18 @@ import { ErrorBox, Field, SubmitButton } from '@/components/form';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { link } from '@/lib/doctor-theme';
+import { homeOf } from '@/lib/home-of';
 import { safeNext } from '@/lib/safe-next';
 
 export function LoginForm() {
   const { user, loading, login } = useAuth();
   const router = useRouter();
-  const next = safeNext(useSearchParams().get('next'));
+  const next = useSearchParams().get('next');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) router.replace(next);
+    if (!loading && user) router.replace(safeNext(next, homeOf(user)));
   }, [loading, user, next, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -27,8 +28,8 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
+      // The effect above then opens the next page.
       await login(String(form.get('email')), String(form.get('password')));
-      router.replace(next);
     } catch (e) {
       setError(
         e instanceof ApiError

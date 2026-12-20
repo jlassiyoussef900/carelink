@@ -25,6 +25,22 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 - Every page ends with a footer: university project, invented data, not a replacement for a doctor.
 - Checked on 2026-12-20 with axe at 1280, 390 and 320 px, with a stand-in for the API.
 
+## Patient home ("Mon espace")
+
+`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); other roles still start on `/account`. It shows the patient's own day:
+
+- their place in the queue, once they have arrived at the clinic, with the wait always called an estimate;
+- the next appointment as a ticket, with its status;
+- today's doses on a line, with "J'ai pris" and "Annuler" for the doses that can be marked, and the treatments that are almost finished;
+- the three newest unread notifications, and links to the other pages.
+
+- **States:** each part loads and can fail on its own, with "Réessayer"; a warning says when the page may be out of date; empty states for no appointment, no dose, nothing to read.
+- **Warm colour** (`warm` in `doctor-theme.ts`): only for what needs the patient now. It always comes with a text or an icon.
+- **Icons:** `components/icons.tsx`, hidden from screen readers because a text is always next to them.
+- The movement of a tick is off for people who ask for less motion.
+- The page is about the patient only. A family member's data stays on the pages with "Pour qui ?".
+- Checked on 2026-12-20 with axe at 1280, 390 and 320 px, with a stand-in for the API.
+
 ## Doctor profiles
 
 | Screen | Path | States |
