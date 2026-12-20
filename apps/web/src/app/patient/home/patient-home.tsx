@@ -30,6 +30,7 @@ const shortcuts: { href: string; text: string; icon: IconName }[] = [
   { href: "/patient/family", text: "Famille", icon: "family" },
   { href: "/medicines", text: "Médicaments", icon: "pill" },
   { href: "/pharmacies", text: "Pharmacies", icon: "pharmacy" },
+  { href: "/urgence", text: "Urgence : 190, 198, 197", icon: "phone" },
 ];
 
 /** The patient's day. Each part loads, and can fail, on its own. */
