@@ -8,6 +8,7 @@ import { Disclosure, dropdown, panelItem } from "./disclosure";
 import { Icon, type IconName } from "./icons";
 import { Logo } from "./logo";
 import { NotificationsLink } from "./notifications-link";
+import { Photo } from "./photo";
 
 /** Without a role: for everyone. */
 const links: { href: string; text: string; role?: Role }[] = [
@@ -119,6 +120,14 @@ function Menu() {
       </button>
     </>
   );
+  // Without a photo the name is enough: no initials here.
+  const photo = user?.photoId && (
+    <Photo
+      person={user}
+      path="/account/photo"
+      className="size-8 rounded-full"
+    />
+  );
   const arrow = (open: boolean) => (
     <Icon
       name="chevron"
@@ -151,6 +160,7 @@ function Menu() {
             panelClass={dropdown}
             label={(open) => (
               <>
+                {photo}
                 <span className="max-w-32 truncate">{user.firstName}</span>{" "}
                 {arrow(open)}
               </>
@@ -197,7 +207,8 @@ function Menu() {
         )}
         <p className={groupTitle}>Chercher</p>
         {panelLinks(everyone)}
-        <p className={groupTitle}>
+        <p className={`${groupTitle} flex items-center gap-2`}>
+          {photo}
           {user ? `${user.firstName} ${user.lastName}` : "Compte"}
         </p>
         {user ? (

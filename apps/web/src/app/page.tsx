@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MedicineBackground } from "@/components/medicine-drawing";
 import {
   card,
   cardTitle,
@@ -59,7 +60,8 @@ const patientPages = [
 export default function Home() {
   return (
     <main className={page}>
-      <div className="bg-[#0B5750] text-white">
+      <div className="relative isolate bg-[#0B5750] text-white">
+        <MedicineBackground />
         <div className={`${section} py-12 sm:py-20`}>
           <h1
             className={`max-w-3xl ${title} text-4xl leading-[1.1] text-balance sm:text-6xl`}

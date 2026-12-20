@@ -210,6 +210,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones) | Youssef | done |
 | 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
+| 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | in review |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
@@ -258,10 +259,12 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
 
-Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors. They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
+Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors, WhatsApp alerts and blood donation (parts A and C of #62, designed in `documentation/specs/2026-12-20-tunisian-needs-design.md`). They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
 
 ## Documentation and report
 
@@ -297,6 +300,14 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-20 (evening), Youssef, `feature/small-design-changes`
+- Done, as asked by Youssef: the profile photo in a circle next to the name (header, and the menu on phones); light shapes of medicines behind the green block of the home page; a small photo of the form (tablet, capsule, inhaler) next to each medicine in the lists. The photos are from Wikimedia Commons (CC BY-SA 3.0): **keep the credits under the list**. No API change, no migration, and `medicines/[id]/page.tsx` is not touched, for `feature/stock-alerts`. Doc 11.
+- Also: answered #62 (the "Urgence" page: yes, after the stock alerts; the CNAM date: Youssef, if there is time; WhatsApp and blood donation: future features).
+- Checked: web build, lint, and a headless browser with a stand-in for the API (home, medicines, header with and without a photo, axe, from 1440 down to 320 px). The API tests were not run again: nothing changed there.
+- Building the API while `npm run dev:api` runs stops it ("ne répond pas" on every page): stop it first, or build only the web (`npm run build -w web`).
+- Stopped at: PR open, waiting for Oumayma's review. Not tried with a real profile photo.
+- Next: **Oumayma** reviews. **Youssef** goes on trying the app by hand, then the report.
 
 ### 2026-12-20, Youssef, the new design (#51 to #59) and `docs/after-design`
 - Decided by Youssef: a calm look with warm touches (`warm` in `doctor-theme.ts`), used only for what needs someone now. **Only the app is in French; the repository, the documents and the report are in English.**
