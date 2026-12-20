@@ -11,6 +11,16 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
 
+## Menu
+
+The header is one row at every width (`components/site-header.tsx`).
+
+- **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
+- **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
+- **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
+- **To add a page:** one line in `links`; a patient page goes under "Mon espace" by itself.
+- Checked on 2026-12-20 with axe, menus open and closed, at 1280, 1024, 768, 390 and 320 px, for every role, with a stand-in for the API.
+
 ## Logo and wrong addresses
 
 - **Logo:** two linked capsules, for the link between people and for the medicine. It is in the header (`components/logo.tsx`) and it is the browser icon (`app/icon.svg`, `favicon.ico` and `apple-icon.png`, which have the same drawing).

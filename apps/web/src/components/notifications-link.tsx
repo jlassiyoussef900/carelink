@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Notifications } from "@/lib/types";
+import { Icon } from "./icons";
 
 /** Sent by the notifications page once they are marked as read. */
 export const NOTIFICATIONS_READ = "carelink:notifications-read";
@@ -31,10 +32,13 @@ export function NotificationsLink({ className }: { className: string }) {
   }, [path]);
 
   return (
-    <Link href="/notifications" className={className}>
-      Notifications
+    <Link href="/notifications" className={`relative ${className}`}>
+      <Icon name="bell" className="size-6 lg:hidden" />
+      {/* On phones only the bell shows; screen readers still get the word. */}
+      <span className="max-lg:sr-only">Notifications</span>
       {unread > 0 && (
-        <span className="ml-1.5 rounded-full bg-[#0F766E] px-2 py-0.5 text-xs font-semibold text-white">
+        // On phones, on the corner of the bell: the row must fit 320 px.
+        <span className="rounded-full bg-[#0F766E] px-2 py-0.5 text-xs font-semibold text-white max-lg:absolute max-lg:top-0 max-lg:left-6 max-lg:px-1.5 lg:ml-1.5">
           {unread}
           <span className="sr-only">
             {unread === 1 ? " non lue" : " non lues"}
