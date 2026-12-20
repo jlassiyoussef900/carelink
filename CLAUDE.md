@@ -8,7 +8,7 @@ Three people build this project, each on their own computer and GitHub account (
 |---|---|---|
 | Youssef | `jlassiyoussef900` | Co-founder / developer |
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
-| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and fixes |
+| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and fixes (works from a fork) |
 
 Deadline: **24 December 2026** (university project).
 
@@ -39,7 +39,10 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 1, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Before starting:* you work from your own copy (a fork), and Youssef or Oumayma reviews and merges.
+- On GitHub, click "Fork" on the CareLink repository, then `git clone https://github.com/khalilsaddem4-hash/carelink.git`, and set your git name and email (step 3 of "First-time setup"). Run `npm install`.
+- Use a database on your own computer, **not the shared Neon one**: install Docker, then `docker compose up -d`. In the root `.env.local`, set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` both to `postgresql://carelink:carelink@localhost:5432/carelink`, and the other values as in step 6. Then `npm run db:deploy` and `npm run db:seed`. Skip the Neon steps. Task 1 needs no database.
+- For each task: click "Sync fork" on GitHub, `git checkout main && git pull`, then `git checkout -b <branch>`. Push to your fork and open a pull request to `main` of `jlassiyoussef900/carelink`. Never reuse a branch that is already merged.
 
 1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
 2. `docs/manual-tests` (21 December, finished on the 22nd): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried.
