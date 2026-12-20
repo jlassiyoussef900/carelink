@@ -17,22 +17,22 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Group 1 is complete and merged** (#32, #33 and #34 on 2026-12-19). So are #40, #41 and #39 (labs). The shared database has every migration up to `20261219240000_labs`, and the demo data.
-2. Try the account, the search filters and the French pages by hand.
-3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December.
+1. **Groups 1 and 2 up to row 15, and the new design (#51 to #59), are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
+2. Try the whole app by hand, on your phone too: above all the new design, the account and the expenses.
+3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English, unless the professor asks for another language. Ask the professor about the format, the length, the language, the date, and how to declare the use of AI.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. `fix/review-notes` (#42) and then `feature/expenses` (row 15, built on it, with a migration) wait for Oumayma's review. If time is left before the evening of 22 December: hide whether an invited email exists (needs a migration, doc 10). No other feature planned: testing, the report and the demo come first.
+5. `feature/stock-alerts` ("Tell me when it's back"): the design is in #60. Agree with Oumayma on it and on who builds it, before any code. Then "Reserve my medicine", only if the alerts are merged by the evening of 21 December. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Group 1 is merged, and so are #36 (day 7 fixes), #40 (French messages) and #41 (admin statistics), the last two reviewed by Oumayma on 2026-12-19.
-2. `feature/labs` (row 14) is merged and on the shared database. **Review `fix/review-notes`** (your notes on #40 and #41). Next: `feature/multi-doctor-calendar` (row 17). Building stops on the evening of 22 December.
+1. Everything up to #59 is merged; #42, #43 and #51 to #59 were reviewed and merged by Oumayma on 2026-12-20. **Now: answer #60** (design of the stock alerts: who builds it?).
+2. `feature/multi-doctor-calendar` (row 17), only if time is left. Start it from an up-to-date `main`: the secretary's desk changed in #58. Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
-6. After pulling `main`: `npm install`. Every migration up to #39 is on Neon (2026-12-19).
+6. After pulling `main`: `npm install`. Every migration up to #43 is on Neon (2026-12-20).
 
 *Day 8–9*
 7. The report: the outline is in `documentation/report.md` (2026-12-19). Proposed for you: sections 7, 8, 9 and 11, and your features in 5; 6 and 13 to 15 are for both. Say in the review if you want another split, the dates or the demo changed.
@@ -204,8 +204,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
-| 7 | `feature/home-page` (new home page with searches, footer on every page) | Youssef | in review |
-| 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones) | Youssef | in review |
+| 7 | `feature/home-page` (new home page with searches, footer on every page) | Youssef | done |
+| 7 | `feature/logo-and-not-found` (logo, icons, French page for a wrong address) | Youssef | done |
+| 7 | `feature/patient-home` (patient home page, with a warm colour) | Youssef | done |
+| 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones) | Youssef | done |
+| 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
+| 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
@@ -250,9 +254,10 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
-| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | in review |
+| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
+| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | To agree | todo |
 
 ### Future features (unless time is left)
 
@@ -292,6 +297,15 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-20, Youssef, the new design (#51 to #59) and `docs/after-design`
+- Decided by Youssef: a calm look with warm touches (`warm` in `doctor-theme.ts`), used only for what needs someone now. **Only the app is in French; the repository, the documents and the report are in English.**
+- Done: home page and footer; logo, icons and a French page for wrong addresses; patient home page `/patient`; menus in one row, with one button on phones (a new patient page is one line in `site-header.tsx`, a doctor page one line in `staff-nav.tsx`); doctor search, waiting room, medical record by year, doctor's dashboard with the current patient first (also the secretary's desk); README with screenshots. No API change, no migration. Doc 11.
+- Also: #42 and #43 merged by Oumayma, then `npm run db:deploy` and `npm run db:seed` on the shared database. Design of the stock alerts in #60.
+- Checked on `main` after #59: build, lint, 164 unit and 356 e2e tests on a temporary Neon branch (`test-final-main`, expires 25 December). One full run lost two test processes (doc 12); the next one passed. In a headless browser with a stand-in for the API: the pages of the new design, with axe and the width down to 320 px.
+- For width checks on phone sizes: compare `scrollWidth` with the width you set, not with `innerWidth`, which grows with the page, so the check can never fail.
+- Stopped at: nothing in review except #60 and older documentation PRs. The app was not tried on a real phone yet.
+- Next: **Oumayma** answers #60 and tries the AI with a real key. **Youssef** tries the app by hand, then the report.
 
 ### 2026-12-19 (late night), Youssef, `feature/expenses`
 - Done: row 15. Table `expenses` and the document category `invoice` (migration `20261220090000_expenses`, with checks). `GET`, `POST`, `PUT` and `DELETE /expenses`, for the patient only; page `/patient/expenses` ("Mes dépenses"): totals of the year, reimbursement followed by hand, "Pour qui ?" for the children of the family feature (Youssef's choice), invoice from "Mes documents". A child's profile with expenses can't be deleted; deleting the account deletes the expenses. Demo: four expenses and an invoice for Sami. Spec in `documentation/specs`; docs 03, 06, 09, 10, 11 and 13.
