@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { title } from "@/lib/doctor-theme";
 import type { Role } from "@/lib/types";
+import { Logo } from "./logo";
 import { NotificationsLink } from "./notifications-link";
 
 /** Without a role: for everyone. */
@@ -42,8 +42,8 @@ export function SiteHeader() {
         aria-label="Menu principal"
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-5"
       >
-        <Link href="/" className={`${title} text-xl text-[#0B5750]`}>
-          CareLink
+        <Link href="/" className="inline-flex">
+          <Logo />
         </Link>
         {!loading && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
