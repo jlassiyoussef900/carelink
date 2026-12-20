@@ -258,10 +258,12 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
 
-Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors. They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
+Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors, WhatsApp alerts and blood donation (parts A and C of #62, designed in `documentation/specs/2026-12-20-tunisian-needs-design.md`). They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
 
 ## Documentation and report
 

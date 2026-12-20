@@ -1,19 +1,23 @@
-# Four features for Tunisian needs (proposal)
+# Four features for Tunisian needs
 
-Oumayma, 2026-12-20. **Status: to agree (both), nothing is built.** They come after `feature/stock-alerts` (#60), which stays first.
+Oumayma, 2026-12-20. **Status: agreed with Youssef in #62 (2026-12-20).** B is built now, D only if there is time, A and C are future features. Everything comes after `feature/stock-alerts` (#60), which stays first.
 
 Why these four: the rest of the comparison with Tunisian health sites (SMS, a map, public hospitals, Arabic, a vaccine calendar, questions to a doctor, video follow-up) needs outside services or more time; it goes to "Future features" in the report. **Real medicine and pharmacy data waits until after the project**, as decided on 2026-12-19.
 
-| | Feature | Proposed owner | Migration |
-|---|---|---|---|
-| A | WhatsApp alerts | Oumayma | yes, additions only |
-| B | "Urgence" page | Oumayma | no |
-| C | Blood donation | Oumayma | yes, additions only |
-| D | CNAM deadline reminder in "Mes dépenses" | **Youssef chooses** (his feature) | no |
+| | Feature | Decision | Owner | Migration |
+|---|---|---|---|---|
+| B | "Urgence" page | **Built**, after the stock alerts | Oumayma | no |
+| D | CNAM deadline in "Mes dépenses" | **Only if there is time**: the date on the page, without the notice | Youssef | no |
+| A | WhatsApp alerts | **Future feature** | | (would need one) |
+| C | Blood donation | **Future feature** | | (would need one) |
 
-Order: stock alerts, B, A, C, then D. Whatever isn't merged by the evening of 22 December becomes a future feature.
+Order for Oumayma: stock alerts (by the evening of 21 December), B, the AI test with a real key, then her report sections. Whatever isn't merged by the evening of 22 December becomes a future feature.
 
-## A. WhatsApp alerts
+Why A and C wait (Youssef, #62): A needs a Meta account, a token and an approved template, and it would put real phone numbers in our shared database, which is for fake data only. C is too big for the time left: new tables, patient and admin pages, and more health data to protect. Both go to "Future features" in the report, with the text below.
+
+## A. WhatsApp alerts (future feature)
+
+Kept as the design of the future feature, for the report. Rule WA-2 (no health detail in a message) is agreed.
 
 **Why:** most Tunisians use WhatsApp more than email, and a patient who doesn't open CareLink misses a reminder or "your medicine is back".
 
@@ -39,15 +43,17 @@ Order: stock alerts, B, A, C, then D. Whatever isn't merged by the evening of 22
 
 **Setup (Oumayma, later):** a Meta developer app, the test number, the template, a permanent token, then `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID` in `.env.local`.
 
-## B. "Urgence" page
+## B. "Urgence" page (built now)
 
 **Why:** in an emergency, people search for the number. A heart attack or a stroke loses time at home.
 
 **What:** `/urgence`, public, linked from the footer and the patient home: three buttons that call (`tel:`) **190** (SAMU), **198** (Protection civile), **197** (Police); a short list of warning signs (chest pain, sudden weakness of one side, speech trouble, heavy breathing difficulty) with « Appelez le 190 ou allez aux urgences les plus proches » ; and « CareLink ne remplace pas les urgences ».
 
-**Rules:** no diagnosis, no medicine, no dose. No hospital list (we have none that is real). Every number checked by hand before the merge.
+**Rules:** no diagnosis, no medicine, no dose. No hospital list (we have none that is real). **Every number checked by hand before the merge**, and the source written in the PR.
 
-## C. Blood donation
+## C. Blood donation (future feature)
+
+Kept as the design of the future feature, for the report.
 
 **Why:** the CNTS lacks about 40,000 donations a year, and donations drop during Ramadan and the summer.
 
@@ -63,20 +69,20 @@ Order: stock alerts, B, A, C, then D. Whatever isn't merged by the evening of 22
 
 **Data:** table `blood_donors` (patient, group, last donation, card end, governorate), table `blood_calls`, notification types `blood_ready` and `blood_call`. Demo: one call in Tunis for O+.
 
-## D. CNAM deadline reminder (Youssef's feature)
+## D. CNAM deadline (Youssef, only if there is time)
 
 **Why:** a claim sent late may not be refunded, and refunds already take months.
 
-**What:** in "Mes dépenses", an expense « à envoyer » shows « À envoyer à la CNAM avant le … » (date of care + 60 days), and one notice 7 days before. A link to Khadamet and e-CNAM to follow the refund there, since CareLink has no CNAM link.
+**What:** in "Mes dépenses", an expense « à envoyer » shows « À envoyer à la CNAM avant le … » (date of care + 60 days). A link to Khadamet and e-CNAM to follow the refund there, since CareLink has no CNAM link. **No notice** 7 days before: it would need a migration (a new notification type); it stays a future feature.
 
 **To check:** the 60 days with the CNAM before the merge, and keep it in one constant.
 
 ## Tests
 
-End to end for A, C and D: consent and withdrawal, nothing sent without consent, no health detail in the text, one message per notice even with two timers, the outbox without a token; next donation date, card reminder, a call reaching only the right group and governorate, nobody else seeing the group; the deadline and its notice. In the browser: every page at 1280, 390 and 320 px with axe and the keyboard.
+B: in the browser, the page at 1280, 390 and 320 px with axe and the keyboard, and each `tel:` link. D, if built: the date shown for an expense « à envoyer », and nothing for the others. A and C: the tests in their text above, when they are built.
 
-## To agree
+## Agreed (Youssef, #62, 2026-12-20)
 
-1. Are these four fine, in this order, after stock alerts?
-2. D is in your feature: do you build it, or should I?
-3. WA-2: is a message with no health detail fine for you?
+1. Not all four: B now, D if there is time, A and C in "Future features" of the report.
+2. Youssef builds D.
+3. Yes, a message with no health detail is the right rule; it stays in the text of the future feature A.
