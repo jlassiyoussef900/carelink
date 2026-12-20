@@ -17,6 +17,7 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 The header is one row at every width (`components/site-header.tsx`).
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
+- **Public pages by role:** visitors and patients see all four searches; a doctor sees medicines, pharmacies and laboratories; a pharmacist sees medicines and pharmacies; the secretary, the laboratory and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
 - **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
 - **Profile photo:** a small circle next to the name, on computers in the header and on phones in the menu. Without a photo, only the name.
 - **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
