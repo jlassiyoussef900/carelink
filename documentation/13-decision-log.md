@@ -108,3 +108,4 @@ _To be written. See documentation/README.md for the owner._
 | 2026-12-19 | A lab sends a result only to a patient who allowed it, and can't read it back (Oumayma) | Brief 5.6 and our rule that health data is seen only by the people the patient allows; the result becomes the patient's document |
 | 2026-12-19 | Results are files, not values; no lab bookings or opening hours | Building stops on 22 December; the patient and the doctor already read files |
 | 2026-12-19 | Health expenses are the patient's own notebook; an expense for a child stays in the list of the parent who paid (Youssef) | It is the parent who paid and asks for the money back. No link to the CNAM: it needs a real partner |
+| 2026-12-20 | A public "Urgence" page with 190, 198 and 197 and the warning signs, without diagnosis or hospital list (Oumayma's #62, agreed by Youssef) | In an emergency people search for the number; we have no real hospital list, and CareLink must never diagnose |

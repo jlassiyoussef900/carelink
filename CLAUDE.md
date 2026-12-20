@@ -259,7 +259,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
-| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | todo |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | in review |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
@@ -300,6 +300,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-20 (night), Oumayma, `feature/emergency-page`
+- Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.
+- Checked: web build and lint; in headless Chrome at 1280, 390 and 320 px with axe and the keyboard, and the three `tel:` links.
+- Stopped at: PR open, independent of #64. **Each number is checked by hand by Oumayma before the merge** (sources in the PR).
+- Next: **Youssef** reviews #64, then this one. **Oumayma**: `feature/multi-doctor-calendar` (row 17) if time is left.
 
 ### 2026-12-20 (evening), Youssef, `feature/small-design-changes`
 - Done, as asked by Youssef: the profile photo in a circle next to the name (header, and the menu on phones); light shapes of medicines behind the green block of the home page; a small photo of the form (tablet, capsule, inhaler) next to each medicine in the lists. The photos are from Wikimedia Commons (CC BY-SA 3.0): **keep the credits under the list**. No API change, no migration, and `medicines/[id]/page.tsx` is not touched, for `feature/stock-alerts`. Doc 11.

@@ -35,7 +35,7 @@ The header is one row at every width (`components/site-header.tsx`).
 Light shapes of medicines lie behind the green block (`MedicineBackground`). They are only for the look: hidden from screen readers, and two of them at most on phones.
 
 - States: loading (an empty box of the same size), ready, API down (a short message instead of the search; the rest of the page still works).
-- Every page ends with a footer: university project, invented data, not a replacement for a doctor.
+- Every page ends with a footer: a link "Urgence : appelez le 190 (SAMU)", then university project, invented data, not a replacement for a doctor.
 - Checked on 2026-12-20 with axe at 1280, 390 and 320 px, with a stand-in for the API.
 
 ## Patient home ("Mon espace")
@@ -166,6 +166,10 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 - **Chiffres**: figures, one bar per day (a label appears over a bar; the same numbers are in a table under it, for the keyboard and screen readers), and the most requested specialties. States: loading, no appointment in the period, load failed.
 - **Historique**: sentences in French ("Dr … a ouvert un dossier médical"), filters and pages; the focus goes to the result. A new action needs its sentence in `history.tsx`; without one, its code is shown. States: loading, nothing found, end before the start, load failed.
+
+## Emergency page
+
+`/urgence` (one state: no data is loaded). Three large buttons in the warm colour, each a `tel:` link with the number, the service and what it is for, read as one sentence by screen readers ("190 Appeler le SAMU Urgence médicale, ambulance"). Then "Quand appeler le 190" and "CareLink ne remplace pas les urgences". Linked from the footer and from "Accès rapide" on `/patient`. Checked on 2026-12-20 in headless Chrome with axe and the keyboard at 1280, 390 and 320 px: no problems, no sideways scrolling, the three links come right after the header.
 
 ## Medicines
 
