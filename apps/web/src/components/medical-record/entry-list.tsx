@@ -1,6 +1,7 @@
 "use client";
 
-import { dangerButton, muted, secondaryButton } from "@/lib/doctor-theme";
+import { Icon, type IconName } from "@/components/icons";
+import { muted, title } from "@/lib/doctor-theme";
 import type { MedicalEntry } from "@/lib/types";
 import { formatDay, kindLabel, severityLabel, sourceText } from "./entry-text";
 
@@ -11,7 +12,27 @@ const kindStyle: Record<MedicalEntry["kind"], string> = {
   consultation: "bg-[#FDEDC0] text-[#5C4300]",
 };
 
-/** The timeline: newest first, as the API sends it. */
+const kindIcon: Record<MedicalEntry["kind"], IconName> = {
+  condition: "record",
+  allergy: "alert",
+  vaccination: "vaccine",
+  consultation: "document",
+};
+
+const action =
+  "inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+/** The entries of each year. They arrive newest first, and stay so. */
+function byYear(entries: MedicalEntry[]): [string, MedicalEntry[]][] {
+  const years = new Map<string, MedicalEntry[]>();
+  for (const entry of entries) {
+    const year = entry.occurredOn.slice(0, 4);
+    years.set(year, [...(years.get(year) ?? []), entry]);
+  }
+  return [...years];
+}
+
+/** The timeline: a title for each year, then its entries along a line. */
 export function EntryList({
   entries,
   viewer,
@@ -25,53 +46,71 @@ export function EntryList({
   onCorrect: (entry: MedicalEntry) => void;
   onRemove: (entry: MedicalEntry) => void;
 }) {
-  return (
-    <ol className="mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]">
-      {entries.map((entry) => (
-        <li key={entry.id} className="py-4">
-          <div className="flex flex-wrap items-center gap-2">
+  return byYear(entries).map(([year, ofYear]) => (
+    <div key={year} className="mt-7">
+      <h3
+        id={`year-${year}`}
+        className={`${title} text-3xl text-[#0B5750] tabular-nums`}
+      >
+        {year}
+      </h3>
+      <ol aria-labelledby={`year-${year}`} className="mt-4">
+        {ofYear.map((entry) => (
+          <li
+            key={entry.id}
+            className="relative flex gap-4 pb-7 last:pb-0 not-last:before:absolute not-last:before:top-11 not-last:before:bottom-0 not-last:before:left-[1.3125rem] not-last:before:w-0.5 not-last:before:bg-[#B9D6D0]"
+          >
             <span
-              className={`rounded-full px-3 py-1 text-sm font-semibold ${kindStyle[entry.kind]}`}
+              className={`grid size-11 shrink-0 place-items-center rounded-full ${kindStyle[entry.kind]}`}
             >
-              {kindLabel[entry.kind]}
+              <Icon name={kindIcon[entry.kind]} />
             </span>
-            <span className={`tabular-nums ${muted}`}>
-              {formatDay(entry.occurredOn)}
-            </span>
-          </div>
-          <h3 className="mt-2 text-lg font-bold">{entry.title}</h3>
-          <Facts entry={entry} />
-          {entry.details && (
-            <p className="mt-1 whitespace-pre-line">{entry.details}</p>
-          )}
-          <p className={`mt-2 text-sm ${muted}`}>
-            {sourceText(entry, viewer)}
-            {entry.corrected && " · Corrigé"}
-          </p>
-          {entry.canChange && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={() => onCorrect(entry)}
-                aria-disabled={busyId !== undefined}
-                aria-label={`Corriger : ${kindLabel[entry.kind]}, ${entry.title}`}
-                className={secondaryButton}
-              >
-                Corriger
-              </button>
-              <button
-                onClick={() => onRemove(entry)}
-                aria-disabled={busyId !== undefined}
-                aria-label={`Supprimer : ${kindLabel[entry.kind]}, ${entry.title}`}
-                className={dangerButton}
-              >
-                {busyId === entry.id ? "Suppression…" : "Supprimer"}
-              </button>
+            <div className="min-w-0 flex-1">
+              <p className={`flex flex-wrap gap-x-2 ${muted}`}>
+                <span className="font-semibold">{kindLabel[entry.kind]}</span>
+                <span className="tabular-nums">
+                  {formatDay(entry.occurredOn)}
+                </span>
+              </p>
+              <h4 className="text-lg font-bold wrap-break-word">
+                {entry.title}
+              </h4>
+              <Facts entry={entry} />
+              {entry.details && (
+                <p className="mt-1 wrap-break-word whitespace-pre-line">
+                  {entry.details}
+                </p>
+              )}
+              <p className={`mt-1 text-sm ${muted}`}>
+                {sourceText(entry, viewer)}
+                {entry.corrected && " · Corrigé"}
+              </p>
+              {entry.canChange && (
+                <div className="flex flex-wrap gap-x-5">
+                  <button
+                    onClick={() => onCorrect(entry)}
+                    aria-disabled={busyId !== undefined}
+                    aria-label={`Corriger : ${kindLabel[entry.kind]}, ${entry.title}`}
+                    className={`${action} text-[#0B5750]`}
+                  >
+                    Corriger
+                  </button>
+                  <button
+                    onClick={() => onRemove(entry)}
+                    aria-disabled={busyId !== undefined}
+                    aria-label={`Supprimer : ${kindLabel[entry.kind]}, ${entry.title}`}
+                    className={`${action} text-red-800`}
+                  >
+                    {busyId === entry.id ? "Suppression…" : "Supprimer"}
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
+          </li>
+        ))}
+      </ol>
+    </div>
+  ));
 }
 
 function Facts({ entry }: { entry: MedicalEntry }) {
@@ -84,5 +123,5 @@ function Facts({ entry }: { entry: MedicalEntry }) {
     entry.followUpOn && `À revoir le ${formatDay(entry.followUpOn)}`,
   ].filter(Boolean);
   if (facts.length === 0) return null;
-  return <p className={`mt-1 ${muted}`}>{facts.join(" · ")}</p>;
+  return <p className={`wrap-break-word ${muted}`}>{facts.join(" · ")}</p>;
 }
