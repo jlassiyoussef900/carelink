@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import { link, muted, pageTitle } from "@/lib/doctor-theme";
 import type { City, DoctorSearchResult, Specialty } from "@/lib/types";
 import { DoctorCard } from "./doctor-card";
 import { SearchForm } from "./search-form";
@@ -25,61 +26,65 @@ export default async function DoctorSearchPage(props: PageProps<"/doctors">) {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Trouver un médecin
-      </h1>
-      <SearchForm filters={filters} specialties={specialties} cities={cities} />
-
-      <p aria-live="polite" className="mt-8 font-medium">
-        {countText(result.total)}
+      <h1 className={pageTitle}>Trouver un médecin</h1>
+      <p className={`mt-2 text-lg ${muted}`}>
+        Tous les médecins affichés ont été vérifiés.
       </p>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[19rem_1fr] lg:gap-8">
+        <SearchForm filters={filters} specialties={specialties} cities={cities} />
+        <div className="min-w-0">
+          <p aria-live="polite" className="font-semibold">
+            {countText(result.total)}
+          </p>
 
-      {result.items.length > 0 ? (
-        <ul className="mt-3 space-y-3">
-          {result.items.map((doctor) => (
-            <DoctorCard key={doctor.id} doctor={doctor} />
-          ))}
-        </ul>
-      ) : result.total > 0 ? (
-        // A link to a page after the last one.
-        <p className="mt-3 text-slate-700">
-          Cette page n’existe pas.{" "}
-          <Link href={pageLink(1)} className="font-medium text-teal-700 underline">
-            Revenir à la première page
-          </Link>
-        </p>
-      ) : (
-        <p className="mt-3 text-slate-700">
-          <Link href="/doctors" className="font-medium text-teal-700 underline">
-            Effacer les filtres
-          </Link>
-        </p>
-      )}
+          {result.items.length > 0 ? (
+            <ul className="mt-3 space-y-4">
+              {result.items.map((doctor) => (
+                <DoctorCard key={doctor.id} doctor={doctor} />
+              ))}
+            </ul>
+          ) : result.total > 0 ? (
+            // A link to a page after the last one.
+            <p className="mt-3">
+              Cette page n’existe pas.{" "}
+              <Link href={pageLink(1)} className={link}>
+                Revenir à la première page
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-3">
+              <Link href="/doctors" className={link}>
+                Effacer les filtres
+              </Link>
+            </p>
+          )}
 
-      {pageCount > 1 && result.items.length > 0 && (
-        <nav
-          aria-label="Pages de résultats"
-          className="mt-8 flex items-center justify-between text-sm"
-        >
-          {filters.page > 1 ? (
-            <Link href={pageLink(filters.page - 1)} className="text-teal-700 underline">
-              ← Précédent
-            </Link>
-          ) : (
-            <span />
+          {pageCount > 1 && result.items.length > 0 && (
+            <nav
+              aria-label="Pages de résultats"
+              className="mt-8 flex items-center justify-between"
+            >
+              {filters.page > 1 ? (
+                <Link href={pageLink(filters.page - 1)} className={link}>
+                  ← Précédent
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span>
+                Page {filters.page} sur {pageCount}
+              </span>
+              {filters.page < pageCount ? (
+                <Link href={pageLink(filters.page + 1)} className={link}>
+                  Suivant →
+                </Link>
+              ) : (
+                <span />
+              )}
+            </nav>
           )}
-          <span>
-            Page {filters.page} sur {pageCount}
-          </span>
-          {filters.page < pageCount ? (
-            <Link href={pageLink(filters.page + 1)} className="text-teal-700 underline">
-              Suivant →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
+        </div>
+      </div>
     </>
   );
 }
