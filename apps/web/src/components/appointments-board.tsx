@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/icons";
 import { MoveAppointment, when } from "@/components/move-appointment";
+import { NowCard } from "@/components/now-card";
 import { api, ApiError } from "@/lib/api";
 import {
   avatar,
@@ -14,6 +16,7 @@ import {
   muted,
   primaryButton,
   secondaryButton,
+  textButton,
   title,
   waitNotice,
 } from "@/lib/doctor-theme";
@@ -146,7 +149,8 @@ export function AppointmentsBoard({
 }) {
   /** Undefined means today, also after midnight. */
   const [date, setDate] = useState<string>();
-  const [data, setData] = useState<DoctorDashboard>();
+  /** `today`: it was loaded as today, whatever day is asked for now. */
+  const [data, setData] = useState<DoctorDashboard & { today: boolean }>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string>();
   const [error, setError] = useState<string>();
@@ -165,7 +169,7 @@ export function AppointmentsBoard({
         `${path}${date ? `?date=${date}` : ""}`,
       );
       if (thisLoad !== lastLoad.current) return;
-      setData(loaded);
+      setData({ ...loaded, today: date === undefined });
       setLoadFailed(false);
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
@@ -234,7 +238,7 @@ export function AppointmentsBoard({
 
   const showDay = (days: number) => setDate(addDays(data.date, days));
   const isToday = date === undefined;
-  const changingDay = !isToday && date !== data.date;
+  const changingDay = isToday ? !data.today : date !== data.date;
   function startMove(appointment: Appointment) {
     setError(undefined);
     setDone("");
@@ -281,34 +285,70 @@ export function AppointmentsBoard({
         {done}
       </p>
 
-      <div className="mt-7 grid items-start gap-6 lg:grid-cols-5">
+      {data.today && (
+        <NowCard
+          appointments={data.appointments}
+          waiting={data.waiting}
+          busy={busyId !== undefined}
+          onNext={change}
+        />
+      )}
+      {data.requests.length > 0 && (
+        // On a phone the requests are far below the day.
+        <p className="mt-4 lg:hidden">
+          <a href="#requests-title" className={`${textButton} text-[#0B5750]`}>
+            {data.requests.length === 1
+              ? "1 demande à traiter"
+              : `${data.requests.length} demandes à traiter`}
+          </a>
+        </p>
+      )}
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-5">
         <section
           aria-labelledby="day-title"
           className={`${card} lg:col-span-3`}
         >
-          <h2 id="day-title" ref={dayTitle} tabIndex={-1} className={cardTitle}>
-            {isToday ? dayHeading : "Rendez-vous"}
-          </h2>
-          <p
-            aria-live="polite"
-            className={`mt-1 text-lg first-letter:uppercase ${muted}`}
-          >
-            {dayFormat.format(new Date(`${data.date}T12:00:00Z`))}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => showDay(-1)} className={secondaryButton}>
-              Jour précédent
-            </button>
-            <button
-              onClick={() => setDate(undefined)}
-              aria-disabled={isToday}
-              className={secondaryButton}
-            >
-              Aujourd’hui
-            </button>
-            <button onClick={() => showDay(1)} className={secondaryButton}>
-              Jour suivant
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <div>
+              <h2
+                id="day-title"
+                ref={dayTitle}
+                tabIndex={-1}
+                className={cardTitle}
+              >
+                {isToday ? dayHeading : "Rendez-vous"}
+              </h2>
+              <p
+                aria-live="polite"
+                className={`mt-1 text-lg first-letter:uppercase ${muted}`}
+              >
+                {dayFormat.format(new Date(`${data.date}T12:00:00Z`))}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => showDay(-1)}
+                aria-label="Jour précédent"
+                className={`${secondaryButton} px-3`}
+              >
+                <Icon name="chevron" className="size-5 rotate-90" />
+              </button>
+              <button
+                onClick={() => setDate(undefined)}
+                aria-disabled={isToday}
+                className={secondaryButton}
+              >
+                Aujourd’hui
+              </button>
+              <button
+                onClick={() => showDay(1)}
+                aria-label="Jour suivant"
+                className={`${secondaryButton} px-3`}
+              >
+                <Icon name="chevron" className="size-5 -rotate-90" />
+              </button>
+            </div>
           </div>
           {data.appointments.length === 0 ? (
             <p className={`mt-5 ${muted}`}>Aucun rendez-vous ce jour-là.</p>
@@ -417,38 +457,47 @@ type RowProps = {
 function DayRow(props: RowProps) {
   const { patient, status, startsAt, endsAt, pendingMove } = props.appointment;
   return (
-    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
+    <li className="grid grid-cols-[3.75rem_1fr] gap-x-3 py-4 sm:grid-cols-[4.5rem_1fr]">
       <p className="tabular-nums">
-        <span className={`${title} text-xl text-[#0B5750]`}>
+        <span className={`${title} block text-xl text-[#0B5750]`}>
           {timeFormat.format(new Date(startsAt))}
         </span>{" "}
-        <span className={muted}>à {timeFormat.format(new Date(endsAt))}</span>
-      </p>
-      <div className="min-w-36 flex-1">
-        <p className="text-lg font-semibold">
-          {patient.firstName} {patient.lastName}
-        </p>
-        {pendingMove && (
-          <p className={muted}>
-            Le patient demande à le déplacer au {when(pendingMove.startsAt)}.
-          </p>
-        )}
-      </div>
-      {statusText[status] && (
-        <span
-          className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status]}`}
-        >
-          {statusText[status]}
+        <span className={`text-sm ${muted}`}>
+          à {timeFormat.format(new Date(endsAt))}
         </span>
-      )}
-      <Actions {...props} />
+      </p>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <p className="text-lg font-semibold">
+              {patient.firstName} {patient.lastName}
+            </p>
+            {pendingMove && (
+              <p className={muted}>
+                Le patient demande à le déplacer au {when(pendingMove.startsAt)}
+                .
+              </p>
+            )}
+          </div>
+          {statusText[status] && (
+            <span
+              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status]}`}
+            >
+              {statusText[status]}
+            </span>
+          )}
+        </div>
+        <Actions {...props} />
+      </div>
       {props.movingId === props.appointment.id && (
-        <MoveAppointment
-          appointment={props.appointment}
-          byClinic
-          onMoved={props.onMoved}
-          onClose={props.onCloseMove}
-        />
+        <div className="col-span-2">
+          <MoveAppointment
+            appointment={props.appointment}
+            byClinic
+            onMoved={props.onMoved}
+            onClose={props.onCloseMove}
+          />
+        </div>
       )}
     </li>
   );
@@ -511,9 +560,18 @@ function Actions({
   const showMove = canReschedule && movingId !== appointment.id;
   if (nextStatuses.length === 0 && !showMove) return null;
   const time = timeFormat.format(new Date(startsAt));
+  /** In the day's list only the next step is a full button. */
+  const look = (next: AppointmentStatus) => {
+    const bad = needsConfirmation.includes(next);
+    if (wide) return `${bad ? dangerButton : primaryButton} flex-1`;
+    if (bad) return `${textButton} text-red-800`;
+    return next === "checked_in" ? secondaryButton : primaryButton;
+  };
 
   return (
-    <div className={`flex flex-wrap gap-2 ${wide ? "mt-3.5" : ""}`}>
+    <div
+      className={`flex flex-wrap items-center ${wide ? "mt-3.5 gap-2" : "mt-2 gap-x-5 gap-y-1"}`}
+    >
       {nextStatuses.map((next) => (
         <button
           key={next}
@@ -521,7 +579,7 @@ function Actions({
           // Not `disabled`, which would make the keyboard lose its place.
           aria-disabled={busyId !== undefined}
           aria-label={`${actionText(status, next)} : ${patient.firstName} ${patient.lastName}, ${time}`}
-          className={`${needsConfirmation.includes(next) ? dangerButton : primaryButton} ${wide ? "flex-1" : ""}`}
+          className={look(next)}
         >
           {actionText(status, next)}
         </button>
@@ -532,7 +590,9 @@ function Actions({
           onClick={() => onMove(appointment)}
           aria-disabled={busyId !== undefined}
           aria-label={`Déplacer : ${patient.firstName} ${patient.lastName}, ${time}`}
-          className={`${secondaryButton} ${wide ? "flex-1" : ""}`}
+          className={
+            wide ? `${secondaryButton} flex-1` : `${textButton} text-[#0B5750]`
+          }
         >
           Déplacer
         </button>

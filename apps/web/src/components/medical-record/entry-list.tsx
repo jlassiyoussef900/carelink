@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon, type IconName } from "@/components/icons";
-import { muted, title } from "@/lib/doctor-theme";
+import { muted, textButton, title } from "@/lib/doctor-theme";
 import type { MedicalEntry } from "@/lib/types";
 import { formatDay, kindLabel, severityLabel, sourceText } from "./entry-text";
 
@@ -18,9 +18,6 @@ const kindIcon: Record<MedicalEntry["kind"], IconName> = {
   vaccination: "vaccine",
   consultation: "document",
 };
-
-const action =
-  "inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 /** The entries of each year. They arrive newest first, and stay so. */
 function byYear(entries: MedicalEntry[]): [string, MedicalEntry[]][] {
@@ -91,7 +88,7 @@ export function EntryList({
                     onClick={() => onCorrect(entry)}
                     aria-disabled={busyId !== undefined}
                     aria-label={`Corriger : ${kindLabel[entry.kind]}, ${entry.title}`}
-                    className={`${action} text-[#0B5750]`}
+                    className={`${textButton} text-[#0B5750]`}
                   >
                     Corriger
                   </button>
@@ -99,7 +96,7 @@ export function EntryList({
                     onClick={() => onRemove(entry)}
                     aria-disabled={busyId !== undefined}
                     aria-label={`Supprimer : ${kindLabel[entry.kind]}, ${entry.title}`}
-                    className={`${action} text-red-800`}
+                    className={`${textButton} text-red-800`}
                   >
                     {busyId === entry.id ? "Suppression…" : "Supprimer"}
                   </button>

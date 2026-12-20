@@ -33,6 +33,10 @@ export const primaryButton = `${button} border-[#0F766E] bg-[#0F766E] text-white
 export const secondaryButton = `${button} border-[#6F918B] bg-white hover:bg-[#E6F5F1]`;
 export const dangerButton = `${button} border-[#6F918B] bg-white text-red-800 hover:bg-red-50`;
 
+/** For the less important steps, 44 px high. Add a text colour. */
+export const textButton =
+  "inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
 export const field =
   "min-h-12 rounded-[14px] border border-[#6F918B] bg-white px-3 py-2.5 text-base";
 export const link =
