@@ -69,13 +69,6 @@ function Menu() {
   const { user, logout } = useAuth();
   const path = usePathname();
 
-  async function handleLogout() {
-    await logout();
-    // A full load, so nothing of this person stays in the memory of the page.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/login");
-  }
-
   const everyone = links.filter(({ role }) => !role);
   const own = links.filter(({ role }) => role && user?.roles.includes(role));
   const patient = own.filter(({ role }) => role === "patient");
@@ -116,7 +109,7 @@ function Menu() {
       >
         Mon compte
       </Link>
-      <button type="button" onClick={handleLogout} className={panelItem}>
+      <button type="button" onClick={logout} className={panelItem}>
         Se déconnecter
       </button>
     </>

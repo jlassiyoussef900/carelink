@@ -1,9 +1,24 @@
 import { safeNext } from "./safe-next";
 import type { AuthUser, Role } from "./types";
 
+/** The first page of each role. With several roles, work comes first. */
+const homes: [Role, string][] = [
+  ["doctor", "/doctor/dashboard"],
+  ["secretary", "/secretary"],
+  ["pharmacist", "/pharmacy"],
+  ["lab", "/lab"],
+  ["admin", "/admin"],
+  ["patient", "/patient"],
+];
+
 /** Where someone starts after logging in. */
-export const homeOf = (user: AuthUser) =>
-  user.roles.every((role) => role === "patient") ? "/patient" : "/account";
+export function homeOf(user: AuthUser): string {
+  // "Mon compte" tells a new doctor to fill in their profile first.
+  if (user.roles.includes("doctor") && !user.hasDoctorProfile) {
+    return "/account";
+  }
+  return homes.find(([role]) => user.roles.includes(role))?.[1] ?? "/account";
+}
 
 /** The first part of the address of the pages that only one role opens. */
 const roleOf: Partial<Record<string, Role>> = {

@@ -18,6 +18,7 @@ interface AuthState {
   loading: boolean;
   login(email: string, password: string): Promise<AuthUser>;
   register(input: RegisterInput): Promise<AuthUser>;
+  /** Then opens the login page. */
   logout(): Promise<void>;
   /** Reads the user again, after a change of the account. */
   refresh(): Promise<void>;
@@ -61,7 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiFetch<void>('/auth/logout', { method: 'POST' });
-    setUser(null);
+    // A full load, so nothing of this person stays in the memory of the page.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/login');
   }, []);
 
   const value = useMemo(

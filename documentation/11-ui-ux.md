@@ -41,7 +41,7 @@ Light shapes of medicines lie behind the green block (`MedicineBackground`). The
 
 ## Patient home ("Mon espace")
 
-`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); other roles still start on `/account`. It shows the patient's own day:
+`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); the other roles start on their own page too (dashboard, desk, pharmacy, laboratory, administration), and a doctor without a profile on `/account`, which asks for it. It shows the patient's own day:
 
 - their place in the queue, once they have arrived at the clinic, with the wait always called an estimate;
 - the next appointment as a ticket, with its status;

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import {
   card,
@@ -37,14 +36,8 @@ const pages: { role?: Role; href: string; text: string }[] = [
 
 export function Account() {
   const { user, logout } = useAuth();
-  const router = useRouter();
   if (!user) return null;
   const professional = user.roles.some((role) => role !== "patient");
-
-  async function leave() {
-    await logout();
-    router.push("/login");
-  }
 
   return (
     <>
@@ -81,7 +74,7 @@ export function Account() {
               </li>
             ))}
         </ul>
-        <button onClick={leave} className={`mt-5 ${secondaryButton}`}>
+        <button onClick={logout} className={`mt-5 ${secondaryButton}`}>
           Se déconnecter
         </button>
       </section>
