@@ -314,7 +314,7 @@ const pharmacies: {
     stock: [
       ['Dolodemo', '1 g', 'comprimé', 'available'],
       ['Omedemo', '20 mg', 'gélule', 'available'],
-      ['Salbudemo', '100 µg', 'spray', 'low'],
+      // No Salbudemo: no pharmacy has it, so the demo can show the stock alert.
     ],
   },
   {
@@ -624,6 +624,16 @@ async function seed(tx: Prisma.TransactionClient) {
     where: {
       doctorId: { in: demoDoctors.map(({ profileId }) => profileId) },
       patientId: { in: demoPatientIds },
+    },
+  });
+  // The stock alerts and their notices too, so the demo can ask again.
+  await tx.stockAlert.deleteMany({
+    where: { patientId: { in: demoPatientIds } },
+  });
+  await tx.notification.deleteMany({
+    where: {
+      type: 'stock_back',
+      user: { patientProfile: { id: { in: demoPatientIds } } },
     },
   });
 

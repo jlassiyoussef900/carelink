@@ -35,7 +35,7 @@ The header is one row at every width (`components/site-header.tsx`).
 Light shapes of medicines lie behind the green block (`MedicineBackground`). They are only for the look: hidden from screen readers, and two of them at most on phones.
 
 - States: loading (an empty box of the same size), ready, API down (a short message instead of the search; the rest of the page still works).
-- Every page ends with a footer: university project, invented data, not a replacement for a doctor.
+- Every page ends with a footer: a link "Urgence : appelez le 190 (SAMU)", then university project, invented data, not a replacement for a doctor.
 - Checked on 2026-12-20 with axe at 1280, 390 and 320 px, with a stand-in for the API.
 
 ## Patient home ("Mon espace")
@@ -167,6 +167,10 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 - **Chiffres**: figures, one bar per day (a label appears over a bar; the same numbers are in a table under it, for the keyboard and screen readers), and the most requested specialties. States: loading, no appointment in the period, load failed.
 - **Historique**: sentences in French ("Dr … a ouvert un dossier médical"), filters and pages; the focus goes to the result. A new action needs its sentence in `history.tsx`; without one, its code is shown. States: loading, nothing found, end before the start, load failed.
 
+## Emergency page
+
+`/urgence` (one state: no data is loaded). Three large buttons in the warm colour, each a `tel:` link with the number, the service and what it is for, read as one sentence by screen readers ("190 Appeler le SAMU Urgence médicale, ambulance"). Then "Quand appeler le 190" and "CareLink ne remplace pas les urgences". Linked from the footer and from "Accès rapide" on `/patient`. Checked on 2026-12-20 in headless Chrome with axe and the keyboard at 1280, 390 and 320 px: no problems, no sideways scrolling, the three links come right after the header.
+
 ## Medicines
 
 Each medicine in a list has a small photo of its form: tablets, capsules or an inhaler, and a drawn box for any other form (`app/medicines/medicine-photo.tsx`). Our brands are invented, so no photo of the product exists: the list says that the photos show the form, not the exact look. They come from Wikimedia Commons (David Richfield, Champlax, James Heilman, MD; CC BY-SA 3.0), cropped so that no brand can be read, and the list gives the credits.
@@ -189,6 +193,16 @@ The stock is shown with a text and an icon, never with a colour alone.
 | Admin | `/admin/pharmacies` | Form with success and error messages, list of pharmacies, add a pharmacist to one |
 
 "Ouverte", "Fermée" and "De garde" are a text and an icon, never a colour alone. On `/pharmacy`, each change is said out loud (`role="status"`), the stock buttons are in a group named after the medicine and use `aria-pressed`, repeated buttons ("Retirer", "Supprimer", "Ajouter une plage") carry the medicine, the time or the day for screen readers, and the keyboard goes to the new row or field after adding and back to a sensible place after removing. Errors get the focus. Checked with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
+
+## Stock alerts
+
+| Screen | Path | States |
+|---|---|---|
+| Ask | `/medicines/[id]`, "Où le trouver", when no pharmacy has it | Visitor ("Se connecter pour être prévenu", back to the page after login), patient not waiting ("Me prévenir quand il revient"), waiting ("Nous vous préviendrons dès qu’une pharmacie en a." and "Ne plus me prévenir"), busy, error (409 or service down, with the reason). Other roles: nothing |
+| Waiting alerts | `/patient/treatments`, "Médicaments attendus" | Hidden when there is none or the list can't be loaded (the treatments still show), list with "Ne plus me prévenir", error when stopping one |
+| Notice | `/notifications` | "Voir où le trouver" opens the medicine's page |
+
+The message is said out loud (`role="status"`) and the keyboard stays on the button, whose text changes. Checked on 2026-12-20 in headless Chrome as visitor, Sami and the pharmacist, the whole demo path, with axe at 1280, 390 and 320 px: no problems and no sideways scrolling.
 
 ## Treatments
 
@@ -222,7 +236,7 @@ Look (2026-12-20): the place is the largest thing on the page, with the estimate
 
 ## Notifications: links
 
-On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
+On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices), "Voir où le trouver" (a medicine is back). Checked with axe at 1280, 390 and 320 px.
 
 ## Documents
 

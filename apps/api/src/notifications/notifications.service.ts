@@ -36,6 +36,7 @@ export class NotificationsService {
           id: true,
           type: true,
           content: true,
+          medicineId: true,
           readAt: true,
           createdAt: true,
           userId: true,

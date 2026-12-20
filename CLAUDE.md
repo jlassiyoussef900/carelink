@@ -26,8 +26,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. In review, waiting for Youssef (2026-12-20): #64 `feature/stock-alerts` (row 18, has a migration), #65 `feature/emergency-page` (row 19, no migration) and `feature/multi-doctor-calendar` (row 17, no migration). Answer the reviews. Building stops on the evening of 22 December.
-2. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
+1. #64 `feature/stock-alerts` (row 18) and #65 `feature/emergency-page` (row 19) were reviewed and merged by Youssef on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
+2. In review, waiting for Youssef: #66 `feature/multi-doctor-calendar` (row 17, no migration). Answer the review. Building stops on the evening of 22 December.
+3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -209,7 +210,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones) | Youssef | done |
 | 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
-| 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | in review |
+| 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
@@ -257,8 +258,8 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | in review |
-| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
-| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | todo |
+| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
@@ -303,8 +304,23 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
 - Done: row 17, no migration. `GET /secretary/calendar?week=` (`doctor-calendar/secretary-calendar.*`): the Monday-to-Sunday week of every doctor who added the secretary, with each doctor's hours, days off and appointments (time, patient name, status). A day off is only "Congé": the doctor's reason, the notes, the follow-ups and the record never reach a secretary (brief 5.3). Page `/secretary/calendar`, "Calendrier du cabinet" in the header: one block per doctor in each day, "Médecins affichés" to hide one, read-only; the actions stay on "Accueil du cabinet". Docs 03 (SE-7, SE-8), 09, 11 and 13.
 - Checked: build, lint, 164 unit and 362 e2e tests (6 new) on a local PostgreSQL 16 database with the demo data, and in headless Chrome as the demo secretary (two doctors): weeks, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
-- Stopped at: PR open, waiting for Youssef's review, next to #64 and #65.
-- Next: **Youssef** reviews #64, #65 and this one. **Oumayma** tries the AI with a real key, then the report.
+- Stopped at: PR #66 open, waiting for Youssef's review.
+- Later: #64 and #65 were merged by Youssef; `main` merged in (no code conflict).
+- Next: **Youssef** reviews this one. **Oumayma** tries the AI with a real key, then the report.
+
+### 2026-12-20 (night), Oumayma, `feature/emergency-page`
+- Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.
+- Checked: web build and lint; in headless Chrome at 1280, 390 and 320 px with axe and the keyboard, and the three `tel:` links.
+- Stopped at: PR open, independent of #64. **Each number is checked by hand by Oumayma before the merge** (sources in the PR).
+- Later: #64 (stock alerts) was merged by Youssef; `main` merged in.
+- Next: **Youssef** reviews this one. **Oumayma**: `feature/multi-doctor-calendar` (row 17) if time is left.
+
+### 2026-12-20 (evening), Oumayma, `feature/stock-alerts`
+- Done: reviewed and merged #63 (small design changes). Row 18, from the spec agreed in #60: table `stock_alerts`, notification type `stock_back` and `notifications.medicine_id` (migration `20261220180000_stock_alerts`, only additions). `GET`, `PUT` and `DELETE /stock-alerts/:medicineId`, for the patient only. `setStock` sends the notices in the same transaction with `DELETE ... RETURNING`, so two pharmacies at once send one notice. "Me prévenir quand il revient" on the medicine page when no pharmacy has it, "Médicaments attendus" on "Traitements", "Voir où le trouver" on the notice. Demo: no pharmacy has Salbudemo any more, and the seed deletes the demo patients' alerts and notices. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: build, lint, 164 unit and 365 e2e tests (9 new, one with two pharmacies on real connections) on a local database, and the demo path in headless Chrome as visitor, Sami and the pharmacist, with axe at 1280, 390 and 320 px.
+- Note: "Médicaments attendus" stays the logged-in patient's own list when "Pour qui ?" shows a relative, because alerts are not open to family members.
+- Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
+- Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/emergency-page`.
 
 ### 2026-12-20 (evening), Youssef, `feature/small-design-changes`
 - Done, as asked by Youssef: the profile photo in a circle next to the name (header, and the menu on phones); light shapes of medicines behind the green block of the home page; a small photo of the form (tablet, capsule, inhaler) next to each medicine in the lists. The photos are from Wikimedia Commons (CC BY-SA 3.0): **keep the credits under the list**. No API change, no migration, and `medicines/[id]/page.tsx` is not touched, for `feature/stock-alerts`. Doc 11.

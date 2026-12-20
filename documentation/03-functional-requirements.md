@@ -122,6 +122,15 @@ Each person documents their own features here.
 | AD-7 | An admin sees totals at `/admin/insights`: active accounts by role (a child's profile has no login, so it isn't counted), doctors to verify, pharmacies, and, for the last 7, 30 or 90 days, the appointments by result and by day and the five most requested specialties. An appointment that was moved counts once. |
 | AD-8 | An admin reads the history of sensitive actions (who did what, and when), filtered by type and by date. Nobody can change it from the site. **It never says which patient**, and a patient who acts is shown as "Un patient", also when they are a professional acting for themselves or a relative. |
 
+## Emergency page
+
+| ID | Requirement |
+|---|---|
+| EM-1 | `/urgence` is public and needs no API, so it works when the rest of CareLink is down. The footer of every page and the patient home link to it. |
+| EM-2 | Three buttons call (`tel:`) 190 (SAMU), 198 (Protection civile) and 197 (Police). Each number was checked by hand before the merge. |
+| EM-3 | A short list of warning signs (chest pain, sudden weakness of one side, speech trouble, heavy breathing difficulty) says to call 190 or go to the nearest emergency room. No diagnosis, no medicine, no dose, no hospital list. |
+| EM-4 | The page says that CareLink doesn't replace the emergency services. |
+
 ## Medicines
 
 | # | Requirement |
@@ -143,6 +152,20 @@ Each person documents their own features here.
 | PH-5 | A pharmacist manages only the pharmacies they work in: stock (available, low, out of stock, or removed), the week's hours, and the duties (at most 90 days ahead, at most 24 hours each, never overlapping). Any other pharmacy answers 404. |
 | PH-6 | Nobody signs up as a pharmacist. The admin creates the pharmacy with its first pharmacist account, and can add more pharmacists. Each creation writes an audit row. |
 | PH-7 | A pharmacy's stock doesn't change the medicine's national status (ME-2). Pages say to call before going. Pharmacies, hours and stock are invented, and the pages say so. |
+
+## Stock alerts ("Me prévenir quand il revient")
+
+| ID | Requirement |
+|---|---|
+| SA-1 | Only a patient asks, for themselves, on a medicine page when no pharmacy says it has it. One alert per medicine, 20 waiting alerts at most. Asking twice changes nothing. A visitor sees "Se connecter pour être prévenu"; other roles see no button. |
+| SA-2 | An alert is refused (409) when a pharmacy already has the medicine: the page shows where instead. |
+| SA-3 | "Back" means that any pharmacy of CareLink saves it as available or low. The notice gives the pharmacy's name and city, says to call before going, and opens the medicine's page. The alert then ends. |
+| SA-4 | One notice per alert, even when two pharmacies save at the same moment. |
+| SA-5 | Nobody else sees who is waiting: not the pharmacist, not the admin. |
+| SA-6 | The notice never advises a medicine, another brand or a dose. |
+| SA-7 | Deleting the account deletes its alerts. "Mes traitements" lists the waiting alerts, each with "Ne plus me prévenir". |
+
+The national status of a medicine ("Rupture") doesn't start a notice (PH-7).
 
 ## Treatments
 
