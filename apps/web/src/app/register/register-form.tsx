@@ -8,6 +8,7 @@ import { ErrorBox, Field, SubmitButton } from '@/components/form';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { link } from '@/lib/doctor-theme';
+import { homeOf } from '@/lib/home-of';
 import type { RegisterInput } from '@/lib/types';
 
 type Errors = Partial<
@@ -43,7 +44,7 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) router.replace('/account');
+    if (!loading && user) router.replace(homeOf(user));
   }, [loading, user, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,7 +72,7 @@ export function RegisterForm() {
         phone: String(form.get('phone') ?? '').trim() || undefined,
         role,
       });
-      router.replace('/account');
+      // The effect above then opens the first page.
     } catch (e) {
       setError(
         e instanceof ApiError

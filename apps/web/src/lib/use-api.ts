@@ -26,7 +26,7 @@ export function useApi<T>(path: string) {
 
   function reload() {
     setError(undefined);
-    setAttempt(attempt + 1);
+    setAttempt((count) => count + 1);
   }
   return { data, setData, error, failed: error !== undefined, reload };
 }

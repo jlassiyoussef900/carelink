@@ -21,6 +21,7 @@ import type {
   AppointmentStatus,
   PatientAppointments as Lists,
 } from "@/lib/types";
+import { statusBadge, statusText } from "./status";
 
 const timeZone = "Africa/Tunis";
 
@@ -37,27 +38,10 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   minute: "2-digit",
 });
 
-/** Statuses read the same in both lists, except a request nobody answered. */
-const statusText: Record<AppointmentStatus, string> = {
-  pending: "En attente de confirmation",
-  confirmed: "Confirmé",
-  checked_in: "Arrivé",
-  in_progress: "En consultation",
-  completed: "Terminé",
-  cancelled: "Annulé",
-  no_show: "Absent",
-  rescheduled: "Déplacé",
-};
-
+/** The same words in both lists, except a request nobody answered. */
 function label(status: AppointmentStatus, past: boolean): string {
   return past && status === "pending" ? "Sans réponse" : statusText[status];
 }
-
-const statusStyle: Partial<Record<AppointmentStatus, string>> = {
-  pending: "bg-[#FDEDC0] text-[#5C4300]",
-  confirmed: "bg-[#D8EFEA] text-[#0B5750]",
-  no_show: "bg-red-50 text-red-900",
-};
 
 function explain(error: unknown): string {
   switch (error instanceof ApiError && error.status) {
@@ -308,11 +292,7 @@ function Row({
           </p>
         )}
       </div>
-      <span
-        className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status] ?? "bg-[#EAF0EF] text-[#2F4744]"}`}
-      >
-        {label(status, past)}
-      </span>
+      <span className={statusBadge(status)}>{label(status, past)}</span>
       {nextStatuses.includes("cancelled") && (
         <button
           onClick={() => onCancel(appointment)}

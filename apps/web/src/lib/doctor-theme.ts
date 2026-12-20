@@ -43,6 +43,9 @@ export const goodNotice = `${notice} bg-[#D8EFEA] text-[#0B5750]`;
 export const waitNotice = `${notice} bg-[#FDEDC0] text-[#5C4300]`;
 export const badNotice = `${notice} bg-red-50 text-red-900`;
 
+/** The warm touch: only for what needs the patient now (their turn, today, a dose). */
+export const warm = "bg-[#FBDCCF] text-[#5E2412]";
+
 export const avatar = `${title} grid shrink-0 place-items-center bg-[#D8EFEA] text-[#0B5750]`;
 
 export const initials = (firstName: string, lastName: string) =>
