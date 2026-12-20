@@ -7,6 +7,7 @@ The interface is in French. Each person documents their own screens here.
 Since 2026-12-19 every page is in French and has the same light look (`apps/web/src/lib/doctor-theme.ts`), also on a computer in dark mode: home, login, sign-up and the header included.
 
 - **Header:** the pages of the user's role, and "Notifications" with the number of unread ones, read again on each page.
+- **Login and logout:** after a login, the page asked for before it opens, unless the account has no access to it (`afterLogin` in `lib/home-of.ts`). A logout loads the app again, so nothing of one person stays in the browser's memory for the next: Next.js keeps visited pages, with their forms.
 - **Keyboard and screen readers:** the first Tab shows "Aller au contenu", which jumps over the menus. On sign-up the focus goes to the first wrong field, whose error is read. To move the focus to a message, draw it first with `flushSync`.
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.

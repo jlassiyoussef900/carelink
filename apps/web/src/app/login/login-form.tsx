@@ -7,8 +7,7 @@ import { ErrorBox, Field, SubmitButton } from '@/components/form';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { link } from '@/lib/doctor-theme';
-import { homeOf } from '@/lib/home-of';
-import { safeNext } from '@/lib/safe-next';
+import { afterLogin } from '@/lib/home-of';
 
 export function LoginForm() {
   const { user, loading, login } = useAuth();
@@ -18,24 +17,28 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) router.replace(safeNext(next, homeOf(user)));
+    if (!loading && user) router.replace(afterLogin(user, next));
   }, [loading, user, next, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const form = new FormData(event.currentTarget);
+    const fields = event.currentTarget;
+    const form = new FormData(fields);
     setBusy(true);
     setError(null);
     try {
       // The effect above then opens the next page.
       await login(String(form.get('email')), String(form.get('password')));
+      // Next.js keeps this page in memory: leave nothing for the next person.
+      fields.reset();
     } catch (e) {
       setError(
         e instanceof ApiError
           ? e.message
           : 'Une erreur est survenue. Réessayez dans un instant.',
       );
+    } finally {
       setBusy(false);
     }
   }
