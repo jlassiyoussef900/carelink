@@ -31,6 +31,12 @@
 - Nobody can sign up as a pharmacist: only the admin creates these accounts, and each creation is in the audit log.
 - Pharmacy data says nothing about patients: nothing records who looked for which medicine or pharmacy.
 
+## Stock alerts
+
+- A medicine can reveal an illness, so only the patient sees what they wait for: no route lists the people waiting, the pharmacist who saves the stock learns nothing, and the admin's history and statistics don't count alerts.
+- The routes take the patient from the login, never from the request, and are not open to family members.
+- The notice names only the medicine, the pharmacy and its city; it never advises a medicine, a brand or a dose. Deleting the account deletes the alerts.
+
 ## Waiting room
 
 - A patient only sees their own place. Other patients in the waiting room are counted, never named.

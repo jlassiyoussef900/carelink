@@ -159,6 +159,8 @@ export type Notifications = {
     createdAt: string;
     /** The child it is about; null for the reader's own. */
     person: (PersonName & { patientId: string }) | null;
+    /** The medicine of a `stock_back` notice, to open its page. */
+    medicineId: string | null;
     appointment: {
       id: string;
       startsAt: string;
@@ -675,4 +677,16 @@ export type Expenses = {
   items: Expense[];
   children: { id: string; firstName: string }[];
   documents: { id: string; title: string; category: DocumentCategory }[];
+};
+
+/** `GET /stock-alerts`: the medicines a patient waits for, newest first. */
+export type StockAlert = {
+  createdAt: string;
+  medicine: {
+    id: string;
+    name: string;
+    molecule: string;
+    dosage: string;
+    form: string;
+  };
 };

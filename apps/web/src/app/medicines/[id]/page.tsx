@@ -18,6 +18,7 @@ import type {
 import { OpenBadge } from "../../pharmacies/opening";
 import { MedicineList } from "../medicine-list";
 import { StockBadge } from "../stock-badge";
+import { StockAlertButton } from "./stock-alert-button";
 
 export const metadata: Metadata = { title: "Médicament | CareLink" };
 
@@ -115,12 +116,15 @@ export default async function MedicinePage(
               La liste des pharmacies ne répond pas. Réessayez plus tard.
             </p>
           ) : shown.length === 0 ? (
-            <p className={`mt-3 ${muted}`}>
-              Aucune pharmacie de CareLink ne nous a dit en avoir.{" "}
-              <Link href="/pharmacies?open=true" className={link}>
-                Voir les pharmacies ouvertes
-              </Link>
-            </p>
+            <>
+              <p className={`mt-3 ${muted}`}>
+                Aucune pharmacie de CareLink ne nous a dit en avoir.{" "}
+                <Link href="/pharmacies?open=true" className={link}>
+                  Voir les pharmacies ouvertes
+                </Link>
+              </p>
+              <StockAlertButton medicineId={medicine.id} />
+            </>
           ) : (
             <>
               <ul className="mt-3 divide-y divide-[#DCEBE8]">

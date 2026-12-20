@@ -325,6 +325,19 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
             amountMillimes: 1000,
           },
         });
+        const waited = await tx.medicine.create({
+          data: {
+            name: `Attendu-${crypto.randomUUID()}`,
+            molecule: 'Test',
+            dosage: '1 g',
+            form: 'comprimé',
+            stock: 'out_of_stock',
+            searchText: 'attendu',
+          },
+        });
+        await tx.stockAlert.create({
+          data: { patientId, medicineId: waited.id },
+        });
         await tx.document.create({
           data: {
             patientId,
@@ -382,6 +395,7 @@ describe.skipIf(!process.env.DATABASE_URL)('account', () => {
         expect(await tx.document.count({ where: { patientId } })).toBe(0);
         expect(await tx.treatment.count({ where: { patientId } })).toBe(0);
         expect(await tx.expense.count({ where: { patientId } })).toBe(0);
+        expect(await tx.stockAlert.count({ where: { patientId } })).toBe(0);
         const told = await tx.notification.findMany({
           where: { userId: helper.id },
         });
