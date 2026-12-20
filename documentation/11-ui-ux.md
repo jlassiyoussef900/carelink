@@ -11,6 +11,12 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
 
+## Logo and wrong addresses
+
+- **Logo:** two linked capsules, for the link between people and for the medicine. It is in the header (`components/logo.tsx`) and it is the browser icon (`app/icon.svg`, `favicon.ico` and `apple-icon.png`, which have the same drawing).
+- **"Page introuvable"** (`app/not-found.tsx`): any address that doesn't exist answers 404 in French, with links to the home page and the doctor search. Doctors, medicines and pharmacies keep their own message.
+- Checked on 2026-12-20 with axe at 1280, 390 and 320 px.
+
 ## Home page
 
 `/` shows the whole path, from the appointment to the medicine: a doctor search (specialty and city, sent to `/doctors`), the three steps of an appointment, a medicine search, pharmacies open now or on duty, and the patient's pages. "Vous êtes médecin ?" is only for visitors.
