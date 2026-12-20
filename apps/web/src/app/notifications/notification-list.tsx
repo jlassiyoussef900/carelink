@@ -136,6 +136,7 @@ export function NotificationList() {
               createdAt,
               person,
               appointment,
+              medicineId,
             }) => (
               <li key={id} className="flex items-start gap-3 py-4">
                 <span
@@ -164,6 +165,13 @@ export function NotificationList() {
                   <p className={`text-sm ${muted}`}>
                     Reçue {dateFormat.format(new Date(createdAt))}
                   </p>
+                  {type === "stock_back" && medicineId && (
+                    <p className="mt-1">
+                      <Link href={`/medicines/${medicineId}`} className={link}>
+                        Voir où le trouver
+                      </Link>
+                    </p>
+                  )}
                   {user?.roles.includes("patient") && patientLinks[type] && (
                     <p className="mt-1">
                       <Link
