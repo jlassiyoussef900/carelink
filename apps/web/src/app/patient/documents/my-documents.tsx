@@ -293,6 +293,11 @@ function DocumentCard({
               ` · ${dayText(document.documentDate)}`} ·{" "}
             {kindText(document.mimeType)}, {sizeText(document.sizeBytes)}
           </p>
+          {document.lab && (
+            <p className={`mt-1 text-sm ${muted}`}>
+              Envoyé par {document.lab.name}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <a

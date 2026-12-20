@@ -32,6 +32,8 @@ const listFields = {
   aiReadAt: true,
   textCheckedAt: true,
   createdAt: true,
+  /** Set when a laboratory sent it. */
+  lab: { select: { id: true, name: true } },
 } satisfies Prisma.DocumentSelect;
 
 /** Doctors are shown by name only. */
@@ -117,6 +119,15 @@ export class DocumentsService {
     const owned = await this.own(user, id);
     if (checkedText !== undefined && owned.aiReadAt === null) {
       throw new BadRequestException('Ce document n’a pas de texte lu par l’IA');
+    }
+    if (
+      owned.labId !== null &&
+      rest.category !== undefined &&
+      rest.category !== 'lab_result'
+    ) {
+      throw new BadRequestException(
+        'Un résultat envoyé par un laboratoire reste dans la catégorie « Analyse »',
+      );
     }
     const updated = await this.prisma.document.update({
       where: { id },
@@ -291,7 +302,7 @@ export class DocumentsService {
   private async own(user: AuthUser, id: string) {
     const document = await this.prisma.document.findFirst({
       where: { id, patient: { userId: user.id } },
-      select: { patientId: true, aiReadAt: true },
+      select: { patientId: true, aiReadAt: true, labId: true },
     });
     if (!document) throw new NotFoundException(NOT_FOUND);
     return document;

@@ -223,6 +223,10 @@ erDiagram
 - **Photos:** `photos` holds the bytes, and `users.photo_id` points to it. A new photo gets a new id, which is enough to know whether there is one, without reading it.
 - **Password links:** `password_resets` keeps only the SHA-256 of the token, and a link is deleted when it is used. `users.sessions_valid_from` refuses login tokens issued before a password reset.
 
+## Laboratories (migration `20261219240000_labs`)
+
+`labs` (name, city, address, phone), `lab_staff` (lab, user), `lab_services` (lab, name, price in millimes, delay in days) and `lab_patient_links` (lab, patient, `allowed_at`, `withdrawn_at`: withdrawn, never deleted). `documents.lab_id` says which lab sent a document (set to null if the lab is deleted). New role `lab`, new notification type `lab_result`.
+
 ## Rules enforced by the database
 
 These hold even if the API has a bug or two requests arrive at the same moment.
@@ -242,6 +246,8 @@ These hold even if the API has a bug or two requests arrive at the same moment.
 | `users_login_check` | An email and a password are stored together, or neither |
 | `family_links_open_key`, `family_links_guardian_key` | One open link per patient and helper, one guardian per patient (partial unique indexes) |
 | `family_links_some_access_check`, `_guardian_check`, `_ended_check` | A link opens at least one area; a guardian has all three and is never pending; an ended link has a date |
+| `labs_check`, `lab_services_check`, `lab_services_name_key` | A lab has a name and an address; a price is 0 to 10,000 dinars (kept in millimes), a delay 0 to 60 days; two services of one lab can't have the same name |
+| `lab_patient_links_check`, `documents_lab_check` | A withdrawal comes after the allow; a document sent by a lab is always a lab result |
 
 ### No double-booking
 
@@ -287,6 +293,7 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Secretary | `secretary@carelink.test` (works for Dr Amira and Dr Karim) |
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
+| Laboratory | `labo@carelink.test` (Laboratoire Démo Pasteur, Tunis; Sami allows it, and it sent his invented blood test) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test` |
 
 Sami has a small medical record (asthma and a flu vaccine entered by himself, a penicillin allergy written by Dr Amira) and shares it with Dr Amira.
