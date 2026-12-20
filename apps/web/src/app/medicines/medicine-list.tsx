@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MedicineDrawing } from "@/components/medicine-drawing";
 import { link, muted } from "@/lib/doctor-theme";
 import type { Medicine } from "@/lib/types";
 import { StockBadge } from "./stock-badge";
@@ -11,18 +12,24 @@ export function MedicineList({ medicines }: { medicines: Medicine[] }) {
           key={id}
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4"
         >
-          <div className="min-w-0">
-            <Link
-              href={`/medicines/${id}`}
-              className={`${link} inline-flex min-h-8 items-center text-lg`}
-            >
-              {name} {dosage}
-            </Link>
-            <p className={muted}>
-              {molecule}, {form}
-            </p>
+          <div className="flex min-w-0 items-center gap-4">
+            <MedicineDrawing form={form} />
+            <div className="min-w-0">
+              <Link
+                href={`/medicines/${id}`}
+                className={`${link} inline-flex min-h-8 items-center text-lg`}
+              >
+                {name} {dosage}
+              </Link>
+              <p className={muted}>
+                {molecule}, {form}
+              </p>
+            </div>
           </div>
-          <StockBadge stock={stock} />
+          {/* On phones it goes below: under the text, not the drawing. */}
+          <span className="max-sm:pl-18">
+            <StockBadge stock={stock} />
+          </span>
         </li>
       ))}
     </ul>

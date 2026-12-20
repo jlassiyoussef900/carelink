@@ -17,6 +17,7 @@ The header is one row at every width (`components/site-header.tsx`).
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
 - **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
+- **Profile photo:** a small circle next to the name, on computers in the header and on phones in the menu. Without a photo, only the name.
 - **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
 - **To add a page:** one line in `links`; a patient page goes under "Mon espace" by itself.
 - Checked on 2026-12-20 with axe, menus open and closed, at 1280, 1024, 768, 390 and 320 px, for every role, with a stand-in for the API.
@@ -30,6 +31,8 @@ The header is one row at every width (`components/site-header.tsx`).
 ## Home page
 
 `/` shows the whole path, from the appointment to the medicine: a doctor search (specialty and city, sent to `/doctors`), the three steps of an appointment, a medicine search, pharmacies open now or on duty, and the patient's pages. "Vous êtes médecin ?" is only for visitors.
+
+Light shapes of medicines lie behind the green block (`MedicineBackground`). They are only for the look: hidden from screen readers, and two of them at most on phones.
 
 - States: loading (an empty box of the same size), ready, API down (a short message instead of the search; the rest of the page still works).
 - Every page ends with a footer: university project, invented data, not a replacement for a doctor.
@@ -165,6 +168,8 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 - **Historique**: sentences in French ("Dr … a ouvert un dossier médical"), filters and pages; the focus goes to the result. A new action needs its sentence in `history.tsx`; without one, its code is shown. States: loading, nothing found, end before the start, load failed.
 
 ## Medicines
+
+Each medicine in a list has a drawing of its form: tablet, capsule, spray, or a box for any other form (`components/medicine-drawing.tsx`). Our brands are invented, so a photo of a real product would be wrong; `/medicines` says that a drawing is not the exact look.
 
 | Screen | Path | States |
 |---|---|---|
