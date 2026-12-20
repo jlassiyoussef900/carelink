@@ -11,6 +11,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PasswordService } from '../auth/password.service.js';
 import { isOverlapError, isUniqueError } from '../prisma/errors.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { sendStockBack } from '../stock-alerts/stock-alerts.service.js';
 import { DUTY_WINDOW_MS, openState, toTime, tunisClock } from './opening.js';
 import type {
   CreatePharmacy,
@@ -27,6 +28,8 @@ type Db = Prisma.TransactionClient;
 const DUTY_MAX_DAYS = 90;
 const DUTIES_SHOWN_DAYS = 14;
 const MINUTE_MS = 60_000;
+// Neon can need a few seconds to wake up.
+const TX = { maxWait: 10_000, timeout: 10_000 };
 
 const NOT_FOUND = 'Pharmacie introuvable';
 
@@ -230,18 +233,36 @@ export class PharmaciesService {
     medicineId: string,
     { status }: StockInput,
   ) {
-    await this.assertStaff(this.prisma, user, id);
-    const medicine = await this.prisma.medicine.findUnique({
-      where: { id: medicineId },
-      select: { id: true },
-    });
-    if (!medicine) throw new NotFoundException('Médicament introuvable');
-    return this.prisma.pharmacyStock.upsert({
-      where: { pharmacyId_medicineId: { pharmacyId: id, medicineId } },
-      create: { pharmacyId: id, medicineId, status },
-      update: { status },
-      select: { status: true, updatedAt: true, medicine: medicineFields },
-    });
+    // The stock and the "back in stock" notices are saved together.
+    return this.prisma.$transaction(async (db) => {
+      await this.assertStaff(db, user, id);
+      const medicine = await db.medicine.findUnique({
+        where: { id: medicineId },
+        select: { id: true },
+      });
+      if (!medicine) throw new NotFoundException('Médicament introuvable');
+      const saved = await db.pharmacyStock.upsert({
+        where: { pharmacyId_medicineId: { pharmacyId: id, medicineId } },
+        create: { pharmacyId: id, medicineId, status },
+        update: { status },
+        select: {
+          status: true,
+          updatedAt: true,
+          medicine: medicineFields,
+          pharmacy: {
+            select: { name: true, city: { select: { name: true } } },
+          },
+        },
+      });
+      if (status !== 'out_of_stock') {
+        await sendStockBack(db, medicineId, {
+          name: saved.pharmacy.name,
+          city: saved.pharmacy.city.name,
+        });
+      }
+      const { pharmacy: _pharmacy, ...stock } = saved;
+      return stock;
+    }, TX);
   }
 
   async removeStock(user: AuthUser, id: string, medicineId: string) {

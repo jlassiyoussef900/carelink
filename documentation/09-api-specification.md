@@ -267,6 +267,18 @@ A pharmacy is `{ id, name, address, phone, city, openNow, onDutyNow, closesAt, d
 
 Errors: 400 for a bad parameter or body (two ranges of one day that overlap, a duty already over or more than 90 days ahead, an unknown city), 401 or 403 for the wrong person, 404 for a pharmacy the pharmacist doesn't work in (the same as one that doesn't exist), an unknown medicine or duty, 409 for an overlapping duty or an email already used.
 
+## Stock alerts
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /stock-alerts` | Patient | Their waiting alerts, newest first: `[{ createdAt, medicine: { id, name, molecule, dosage, form } }]` |
+| `PUT /stock-alerts/:medicineId` | Patient | 204, also when it exists already |
+| `DELETE /stock-alerts/:medicineId` | Patient | 204, also when there was none |
+
+Errors: 400 for an id that isn't a UUID, or with `X-Patient-Id` (a family member can't ask for someone else), 401 without login, 403 for another role, 404 for an unknown medicine, 409 when a pharmacy already has it or the patient already waits for 20 medicines.
+
+The notice is a notification of type `stock_back` with `medicineId`, written by `PUT /pharmacies/:id/stock/:medicineId` when the status is `available` or `low`, in the same transaction.
+
 ## Treatments
 
 Patient only (401 without login, 403 for other roles). Another patient's treatment answers 404.

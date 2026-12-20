@@ -1,6 +1,6 @@
 # "Tell me when it's back" (stock alerts)
 
-Youssef, 2026-12-20. From Oumayma's ideas in #29. **Status: to agree (both), nothing is built.**
+Youssef, 2026-12-20. From Oumayma's ideas in #29. **Status: agreed in #60 (Oumayma builds it, any pharmacy, that button text); built in `feature/stock-alerts`.**
 
 ## Why
 
