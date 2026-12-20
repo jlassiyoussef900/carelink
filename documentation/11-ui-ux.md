@@ -211,6 +211,8 @@ The photo stays next to the list, so that the two are easy to compare. At each s
 
 The place is a big number with words ("1er", "Vous êtes le prochain"); the estimate is in its own box and says it is an estimate and how it is calculated. One hidden `role="status"` sentence sums up the place, so screen readers read it again only when it changes. The page reloads every 30 seconds. "Mes rendez-vous" links to it for an appointment where the patient has arrived. Checked with axe at 1280, 390 and 320 px.
 
+Look (2026-12-20): the place is the largest thing on the page, with the estimated wait beside it. A line shows the doctor, the people before, "Vous" and the number of people after; with more than three before, the first ones become "+9". It is only a drawing: the same facts are in words below it, and other patients are never named. The warm colour appears only for the next patient and for "C'est votre tour". Checked with axe in six situations, at 1280 and 390 px, and at 320 px for the fullest ones, with a stand-in for the API.
+
 ## Notifications: links
 
 On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices). Checked with axe at 1280, 390 and 320 px.
