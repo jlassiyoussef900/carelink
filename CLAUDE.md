@@ -17,17 +17,17 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Groups 1 and 2 up to row 15, and the new design (#51 to #59), are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
+1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
 2. Try the whole app by hand, on your phone too: above all the new design, the account and the expenses.
 3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English, unless the professor asks for another language. Ask the professor about the format, the length, the language, the date, and how to declare the use of AI.
 4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. `feature/stock-alerts` ("Tell me when it's back"): the design is in #60. Agree with Oumayma on it and on who builds it, before any code. Then "Reserve my medicine", only if the alerts are merged by the evening of 21 December. No other feature planned: testing, the report and the demo come first.
+5. Oumayma builds `feature/stock-alerts` (agreed in #60 on 2026-12-20): don't change the stock or medicines tables meanwhile, and review it first when it is ready. "Reserve my medicine" only if it is merged by the evening of 21 December. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Everything up to #59 is merged; #42, #43 and #51 to #59 were reviewed and merged by Oumayma on 2026-12-20. **Now: answer #60** (design of the stock alerts: who builds it?).
-2. `feature/multi-doctor-calendar` (row 17), only if time is left. Start it from an up-to-date `main`: the secretary's desk changed in #58. Building stops on the evening of 22 December.
+1. Everything up to #60 is merged; #42, #43 and #51 to #60 were reviewed and merged by Oumayma on 2026-12-20. **Now: build `feature/stock-alerts`** (row 18) from `documentation/specs/2026-12-20-stock-alerts-design.md`, to be merged by the evening of 21 December.
+2. Then `feature/multi-doctor-calendar` (row 17), only if time is left. Start it from an up-to-date `main`: the secretary's desk changed in #58. Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -257,7 +257,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
-| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | To agree | todo |
+| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | todo |
 
 ### Future features (unless time is left)
 
@@ -301,11 +301,11 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-20, Youssef, the new design (#51 to #59) and `docs/after-design`
 - Decided by Youssef: a calm look with warm touches (`warm` in `doctor-theme.ts`), used only for what needs someone now. **Only the app is in French; the repository, the documents and the report are in English.**
 - Done: home page and footer; logo, icons and a French page for wrong addresses; patient home page `/patient`; menus in one row, with one button on phones (a new patient page is one line in `site-header.tsx`, a doctor page one line in `staff-nav.tsx`); doctor search, waiting room, medical record by year, doctor's dashboard with the current patient first (also the secretary's desk); README with screenshots. No API change, no migration. Doc 11.
-- Also: #42 and #43 merged by Oumayma, then `npm run db:deploy` and `npm run db:seed` on the shared database. Design of the stock alerts in #60.
+- Also: #42 and #43 merged by Oumayma, then `npm run db:deploy` and `npm run db:seed` on the shared database. Design of the stock alerts in #60, agreed: Oumayma builds it, any pharmacy counts, and the button is "Me prévenir quand il revient".
 - Checked on `main` after #59: build, lint, 164 unit and 356 e2e tests on a temporary Neon branch (`test-final-main`, expires 25 December). One full run lost two test processes (doc 12); the next one passed. In a headless browser with a stand-in for the API: the pages of the new design, with axe and the width down to 320 px.
 - For width checks on phone sizes: compare `scrollWidth` with the width you set, not with `innerWidth`, which grows with the page, so the check can never fail.
-- Stopped at: nothing in review except #60 and older documentation PRs. The app was not tried on a real phone yet.
-- Next: **Oumayma** answers #60 and tries the AI with a real key. **Youssef** tries the app by hand, then the report.
+- Stopped at: only older documentation PRs are open. The app was not tried on a real phone yet.
+- Next: **Oumayma** builds `feature/stock-alerts` and tries the AI with a real key. **Youssef** tries the app by hand, then the report.
 
 ### 2026-12-19 (late night), Youssef, `feature/expenses`
 - Done: row 15. Table `expenses` and the document category `invoice` (migration `20261220090000_expenses`, with checks). `GET`, `POST`, `PUT` and `DELETE /expenses`, for the patient only; page `/patient/expenses` ("Mes dépenses"): totals of the year, reimbursement followed by hand, "Pour qui ?" for the children of the family feature (Youssef's choice), invoice from "Mes documents". A child's profile with expenses can't be deleted; deleting the account deletes the expenses. Demo: four expenses and an invoice for Sami. Spec in `documentation/specs`; docs 03, 06, 09, 10, 11 and 13.
