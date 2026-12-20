@@ -1,12 +1,13 @@
 import Form from "next/form";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { consultationText, languageText } from "@/lib/doctor-labels";
+import { card, field, link, primaryButton } from "@/lib/doctor-theme";
 import type { City, Specialty } from "@/lib/types";
 import { byGovernorate } from "./by-governorate";
 import { type SearchFilters, sortText, withinText } from "./search-params";
 
-const fieldClass =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700";
+const fieldClass = `${field} mt-1 block w-full font-normal`;
 
 /** A list of fixed choices; the first one means "no filter". */
 function Choice({
@@ -23,7 +24,7 @@ function Choice({
   value: string;
 }) {
   return (
-    <label className="block text-sm font-medium">
+    <label className="block font-semibold">
       {label}
       <select name={name} defaultValue={value} className={fieldClass}>
         <option value="">{any}</option>
@@ -46,6 +47,12 @@ export function SearchForm({
   specialties: Specialty[];
   cities: City[];
 }) {
+  const moreFilters = Boolean(
+    filters.within ||
+    filters.consultationType ||
+    filters.language ||
+    filters.sort,
+  );
   return (
     // A GET form: the filters go into the URL. `key` makes the fields show the
     // new URL's values after each search instead of keeping what was typed.
@@ -53,9 +60,9 @@ export function SearchForm({
       action="/doctors"
       key={JSON.stringify(filters)}
       role="search"
-      className="mt-6 space-y-4 rounded-xl border border-slate-200 p-5"
+      className={`${card} grid gap-4 sm:p-5`}
     >
-      <label className="block text-sm font-medium">
+      <label className="block font-semibold">
         Nom du médecin
         <input
           type="search"
@@ -67,8 +74,8 @@ export function SearchForm({
         />
       </label>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <label className="block font-semibold">
           Spécialité
           <select
             name="specialtyId"
@@ -84,7 +91,7 @@ export function SearchForm({
           </select>
         </label>
 
-        <label className="block text-sm font-medium">
+        <label className="block font-semibold">
           Ville
           <select
             name="cityId"
@@ -106,45 +113,60 @@ export function SearchForm({
             ))}
           </select>
         </label>
-
-        <Choice
-          label="Disponibilité"
-          name="within"
-          any="Toutes les dates"
-          choices={withinText}
-          value={filters.within}
-        />
-        <Choice
-          label="Type de consultation"
-          name="consultationType"
-          any="Tous les types"
-          choices={consultationText}
-          value={filters.consultationType}
-        />
-        <Choice
-          label="Langue parlée"
-          name="language"
-          any="Toutes les langues"
-          choices={languageText}
-          value={filters.language}
-        />
-        <Choice
-          label="Trier par"
-          name="sort"
-          any="Nom"
-          choices={sortText}
-          value={filters.sort}
-        />
       </div>
 
-      <div className="flex items-center gap-4">
+      {/* Closed fields are still sent, so no filter is lost. */}
+      <details open={moreFilters} className="group">
+        <summary className={`${link} flex min-h-11 cursor-pointer items-center gap-1`}>
+          Plus de filtres
+          <Icon
+            name="chevron"
+            className="size-4 group-open:rotate-180 motion-safe:transition-transform"
+          />
+        </summary>
+        <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <Choice
+            label="Disponibilité"
+            name="within"
+            any="Toutes les dates"
+            choices={withinText}
+            value={filters.within}
+          />
+          <Choice
+            label="Type de consultation"
+            name="consultationType"
+            any="Tous les types"
+            choices={consultationText}
+            value={filters.consultationType}
+          />
+          <Choice
+            label="Langue parlée"
+            name="language"
+            any="Toutes les langues"
+            choices={languageText}
+            value={filters.language}
+          />
+          <Choice
+            label="Trier par"
+            name="sort"
+            any="Nom"
+            choices={sortText}
+            value={filters.sort}
+          />
+        </div>
+      </details>
+
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          className="rounded-lg bg-teal-700 px-4 py-2.5 font-medium text-white hover:bg-teal-800"
+          className={primaryButton}
         >
           Rechercher
         </button>
-        <Link href="/doctors" className="text-sm text-slate-600 underline">
+        <Link
+          href="/doctors"
+          className={`${link} inline-flex min-h-11 items-center`}
+        >
           Effacer
         </Link>
       </div>

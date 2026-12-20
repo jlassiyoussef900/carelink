@@ -68,6 +68,8 @@ The form tells the doctor, before they save, that changing the licence number or
 
 A GET form with the filters in the address: name, specialty, city grouped by governorate, free time, consultation type, language and order. Each result card shows the next free time ("Prochain créneau : lundi 21 décembre à 09:00") and opens the public profile, which shows the languages and consultation types, and how a home visit is arranged. It needs JavaScript: the results arrive after the page and are hidden without it (checked on 2026-12-19).
 
+Since 2026-12-20 the page has the same look as the others. The filters are beside the results on a computer and above them on a phone, where free time, consultation type, language and order are under "Plus de filtres"; that part opens by itself when one of them is used. The whole card can be clicked, but screen readers hear the link as the doctor's name only. Checked with axe at 1280, 768, 390 and 320 px.
+
 The page cleans the address before calling the API: bad ids or page numbers are dropped, and a name search longer than 5 words or 100 characters is shortened, so a hand-edited link never shows an error.
 
 Known limit: after a search the form is redrawn with the new values, so the keyboard focus goes back to the top of the page, as with a classic form submit.
