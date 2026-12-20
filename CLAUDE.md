@@ -204,12 +204,12 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
 | 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
+| 7 | `feature/home-page` (new home page with searches, footer on every page) | Youssef | in review |
+| 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones; after #43) | Youssef | todo |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
 | 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
-| 7 | `feature/home-page` (new home page with searches, footer on every page) | Youssef | in review |
-| 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones; after #43) | Youssef | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |
