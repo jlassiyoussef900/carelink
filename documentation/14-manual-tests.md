@@ -27,6 +27,11 @@ A result is `Pass` only when the expected page or state was visible in the brows
 | Opened `/abc` | A French 404 page instead of Next.js' default page | `/abc` showed "Page introuvable", with links to the home page and doctor search | Pass |
 | Opened `/register` at 390 px | The account form fits on a phone | The patient/doctor form loaded and the page had no horizontal overflow | Pass |
 | Checked the home page at 390 px | The layout fits the phone viewport | `documentElement.scrollWidth` was 375 and `clientWidth` was 375 | Pass |
+| Opened `/doctors` | The public doctor search loads | The page title and h1 were "Trouver un médecin" | Pass |
+| Opened `/medicines` | The public medicine search loads | The page title and h1 were "Médicaments" and "Trouvez votre médicament" | Pass |
+| Opened `/pharmacies` | The public pharmacy search loads | The page title and h1 were "Pharmacies" and "Trouver une pharmacie" | Pass |
+| Opened `/labs` | The public laboratory search loads | The page title and h1 were "Laboratoires" and "Laboratoires d'analyses" | Pass |
+| Opened `/urgence` | The public emergency page loads | The page title and h1 were "Urgence" | Pass |
 
 ## New account
 
