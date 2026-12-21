@@ -9,7 +9,7 @@
 | 2. The idea | Youssef | To write (doc 01 is empty) |
 | 3. Who it helps | Youssef | To write |
 | 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
-| 5. What CareLink does | Each their features | Ready in doc 03, to shorten |
+| 5. What CareLink does | Each their features | Oumayma's part written, with three pictures (21 December); Youssef's marked *To write* |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
 | 7. Architecture | Oumayma | First text, 21 December |
 | 8. Design patterns | Oumayma | First text, 21 December |
@@ -60,17 +60,57 @@
 
 ## 5. What CareLink does
 
-*Writer: each person their own features. Source: doc 03 (the rules are numbered there).*
+*Writer: each person their own features. Source: doc 03, where each rule has a number (shown here in brackets). Oumayma's features are written (21 December); Youssef adds his under "Youssef" in each group.*
 
-One short paragraph and one screenshot each:
+**Before anything else:** every person, doctor, pharmacy, laboratory, medicine stock and price in CareLink is invented. CareLink never diagnoses, prescribes or changes a dose: a dose is always the patient's own text, copied from their prescription, and every page about medicines says to ask the pharmacist.
 
-- **Finding and booking:** search with filters and next free time, booking, moving, cancelling, reminders, notice when a time is freed.
-- **At the clinic:** check-in, waiting list, place in the queue with an estimated wait, calendar, days off, notes and follow-ups.
-- **Health information:** medical record shared by the patient, documents, family access.
-- **Medicines:** search, stock, other brands of the same molecule, pharmacies and duties, treatments with reminders, prescription scan.
-- **Platform:** accounts, verification of doctors, administration.
+### Finding and booking
 
-Say clearly: all people, stocks and pharmacies are invented, and CareLink never diagnoses, prescribes or changes a dose.
+**Oumayma.** A doctor writes their profile (licence number, specialty, city, address, presentation) and is hidden from patients until the administrator verifies it (DP-1, DP-2). They set their usual week, with working periods and the length of an appointment, and patients see the free times, always in Tunis time (AV-1, AV-6). The day before an appointment and again on the day, the patient gets a reminder; the first one asks them to cancel if they can't come. When a confirmed time comes free more than an hour ahead, the doctor's patients booked later get a notice and can move their appointment closer, without being told who cancelled (RM-1 to RM-3).
+
+**Youssef.** *To write: the search with its filters and the next free time, booking, moving and cancelling an appointment, "Mes rendez-vous".*
+
+### At the clinic
+
+**Oumayma.** An appointment follows one set of steps, a state machine: pending, confirmed, arrived, in consultation, completed, or cancelled, absent or moved (AL-1). The doctor or their secretary confirms a request and checks the patient in, but only the doctor starts and ends the consultation (AL-2). Confirming one request for a time closes the others, and those patients are told (DD-6).
+
+The doctor's dashboard shows the requests to answer, the appointments of the day with only the steps possible now, and the waiting room (DD-1 to DD-5). A doctor adds their secretaries, and a secretary can work for several doctors (SE-1, SE-2): the front desk shows the day and the waiting list in order of arrival (SE-4), and "Calendrier du cabinet" shows the week of all their doctors on one page, with only the patient's name, the time and the status (SE-7, SE-8).
+
+Once they have arrived, the patient sees their place in the queue and an **estimated** wait, always called an estimate and explained: the real length of today's consultations once there are two (WR-1, WR-2). The other patients are counted, never named. They are told when they are next, and when it's their turn (WR-3, WR-4).
+
+The doctor also has a week calendar, days off that patients can no longer book, private notes on a consultation that nobody else reads, and a list of follow-ups (CA-1 to CA-4).
+
+![Sami in the waiting room: his place, the patients ahead, and how the estimate is calculated](images/report-waiting-room.png)
+
+**Youssef.** *To write, if any of his features belong here.*
+
+### Health information
+
+**Oumayma.** A patient keeps their documents (PDF or photo, 5 MB at most) with a name, a category and a date, and shares one with a doctor they have seen; the doctor loses access as soon as it is withdrawn, and every opening by a doctor is recorded (DO-1 to DO-4). On request, an AI copies the text of a document; it stays marked "Lu par l’IA : à vérifier" until the patient checks it (DO-5).
+
+Laboratories have their own accounts, created by the administrator. A patient allows a laboratory, which can then send them a result: it lands in their documents, marked "Envoyé par …", and the laboratory can't open it again (LB-1 to LB-5).
+
+**Youssef.** *To write: the medical record shared by the patient, the family (children and relatives), health expenses.*
+
+### Medicines
+
+This is what makes CareLink different: the path doesn't stop at the appointment.
+
+**Oumayma.** Anyone can search a medicine by brand or molecule, see its stock, and find the other brands with exactly the same molecule, dosage and form, those in stock first, always with "ask your pharmacist before changing" (ME-1 to ME-4). "Où le trouver" lists the pharmacies that say they have it (PH-4).
+
+Pharmacies can be searched by city, "open now" and "on duty" (*de garde*), with their hours and their duties for the next two weeks (PH-1 to PH-3). A pharmacist manages only their own pharmacy: stock, hours and duties (PH-5). When no pharmacy has a medicine, a patient can press "Me prévenir quand il revient", and gets one notice as soon as a pharmacy has it again, even if two pharmacies save it at the same moment (SA-1 to SA-4).
+
+A patient copies their treatments from the prescription; CareLink reminds them of each dose, lets them mark it taken or missed, and warns when 5 days or fewer are left, with the stock of the medicine and whether another brand is in stock (TR-1 to TR-8). A photo of a prescription can be read by an AI, which copies the names and dosages; the patient always checks the list against the paper, and nothing is saved (PS-1 to PS-5).
+
+![A treatment almost finished, out of stock, with another brand in stock](images/report-treatments.png)
+
+![A medicine with its other brands and the pharmacies that have it](images/report-medicine.png)
+
+### Platform
+
+**Oumayma.** A public "Urgence" page, linked from every page, calls 190 (SAMU), 198 (Protection civile) and 197 (Police) in one touch, lists the warning signs, and says that CareLink doesn't replace the emergency services (EM-1 to EM-4).
+
+**Youssef.** *To write: accounts (sign-up, login, forgotten password, photo, deleting an account), verification of doctors, administration and its statistics.*
 
 ## 6. How it is used
 
