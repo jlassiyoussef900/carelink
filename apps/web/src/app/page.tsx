@@ -1,15 +1,14 @@
 import Form from "next/form";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { PageMotion } from "@/components/motion";
 import { Reveal } from "@/components/reveal";
 import { field, muted, page, title } from "@/lib/doctor-theme";
-import { type Photo, photos } from "@/lib/photos";
+import { art, artBackground } from "@/lib/art";
 import { DoctorSearch, DoctorSearchLoading } from "./home/doctor-search";
 import { ForDoctors } from "./home/for-doctors";
-import { LiveDemo } from "./home/live-demo";
 import { StepsShowcase } from "./home/steps-showcase";
 
 const section = "mx-auto max-w-6xl px-4 sm:px-6";
@@ -20,157 +19,143 @@ const lightButton =
 const ghostButton =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/50 px-5 font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:border-white hover:bg-white/10";
 
-/** A photo tile of the mosaic: the photo, a shade, the words and an arrow. */
+/** A tile of the mosaic: the illustration above, the words below. */
 function Tile({
   href,
   name,
   text,
-  photo,
+  image,
   className = "",
   big = false,
 }: {
   href: string;
   name: string;
   text: string;
-  photo: Photo;
+  image: StaticImageData;
   className?: string;
   big?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className={`group relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-[28px] p-6 text-white sm:p-7 ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-[28px] border border-[#E3E1D9] bg-white transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#0B6E4F] hover:shadow-[0_24px_48px_-24px_rgb(15_30_27/0.35)] ${className}`}
     >
-      <Image
-        src={photo.src}
-        alt=""
-        fill
-        sizes={
-          big
-            ? "(min-width: 1024px) 560px, 100vw"
-            : "(min-width: 1024px) 280px, 100vw"
-        }
-        placeholder="blur"
-        className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-      />
-      <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#06261C]/90 via-[#06261C]/30 to-transparent" />
       <span
-        className={`${title} ${big ? "text-4xl sm:text-5xl" : "text-3xl"} leading-tight`}
+        className={`${artBackground} relative block min-h-44 flex-1 overflow-hidden`}
       >
-        {name}
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes={
+            big
+              ? "(min-width: 1024px) 560px, 100vw"
+              : "(min-width: 1024px) 280px, 100vw"
+          }
+          placeholder="blur"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
       </span>
-      <span className="mt-2 max-w-sm text-[#E3EEE6]">{text}</span>
-      <span
-        aria-hidden="true"
-        className="absolute top-5 right-5 grid size-11 place-items-center rounded-full bg-white/90 text-[#0A3B2C] transition-transform duration-300 group-hover:-rotate-45"
-      >
-        <Icon name="chevron" className="size-5 -rotate-90" />
+      <span className="flex items-end justify-between gap-4 p-6">
+        <span>
+          <span
+            className={`${title} block ${big ? "text-4xl" : "text-2xl"} leading-tight`}
+          >
+            {name}
+          </span>
+          <span className={`mt-1 block ${muted}`}>{text}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#E8F1EA] text-[#0A3B2C] transition-[background-color,color,rotate] duration-300 group-hover:-rotate-45 group-hover:bg-[#0B6E4F] group-hover:text-white"
+        >
+          <Icon name="chevron" className="size-5 -rotate-90" />
+        </span>
       </span>
     </Link>
   );
 }
-
-const tunisia = [
-  {
-    name: "En français",
-    text: "Toute l’application, avec les dates et les montants en dinars comme ici.",
-  },
-  {
-    name: "Pharmacies de garde",
-    text: "Celles de votre ville, ce soir et cette nuit, avec leur numéro.",
-  },
-  {
-    name: "190 · 198 · 197",
-    text: "Les numéros d’urgence à un geste, sur chaque page.",
-  },
-  {
-    name: "Suivi CNAM",
-    text: "Vos dépenses de santé et ce qui reste à envoyer, notés par vous.",
-  },
-];
 
 const patientPages = [
   {
     href: "/patient/record",
     name: "Dossier médical",
     text: "Allergies, vaccins et consultations. Vous choisissez quels médecins le voient.",
-    icon: "record",
+    image: art.record,
   },
   {
     href: "/patient/documents",
     name: "Documents",
     text: "Vos analyses et ordonnances au même endroit, à partager avec un médecin.",
-    icon: "document",
+    image: art.lab,
   },
   {
     href: "/patient/treatments",
     name: "Traitements",
     text: "Un rappel pour chaque prise, et une alerte avant la fin de la boîte.",
-    icon: "pill",
+    image: art.treatments,
   },
   {
     href: "/patient/family",
     name: "Famille",
     text: "Gérez le suivi de vos enfants, ou aidez un proche qui vous donne accès.",
-    icon: "family",
+    image: art.family,
   },
-] as const;
+];
 
 export default function Home() {
   return (
     <main className={page}>
-      {/* First view: Sidi Bou Saïd under the glass header, the promise, the app at work. */}
-      <section className="relative isolate -mt-[4.5rem] flex sm:-mt-[4.75rem] min-h-[100svh] flex-col justify-end overflow-hidden pt-32 text-white">
-        <div data-hero-photo className="absolute inset-0 -z-10">
-          <Image
-            src={photos.sidiBouSaid.src}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            placeholder="blur"
-            className="object-cover"
-          />
-        </div>
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(6_38_28/0.92)_10%,rgb(6_38_28/0.55)_55%,rgb(6_38_28/0.15))]" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-[#06261C] to-transparent" />
-
-        <div className={`${section} w-full pb-14`}>
-          <div className="grid items-end gap-12 lg:grid-cols-[1.25fr_1fr]">
-            <div>
-              <h1
-                className={`line-up ${title} text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[5.4rem]`}
-              >
+      {/* First view: the promise and the search, beside the booking illustration. */}
+      <section className="pt-10 pb-4 sm:pt-16">
+        <div
+          className={`${section} grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14`}
+        >
+          <div>
+            <h1
+              className={`line-up ${title} text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[4.8rem]`}
+            >
+              <span>
+                <span>Du rendez-vous</span>
+              </span>{" "}
+              <span>
                 <span>
-                  <span>Du rendez-vous</span>
-                </span>{" "}
-                <span>
-                  <span>
-                    au <em className="text-[#8FD3B0]">médicament,</em>
-                  </span>
-                </span>{" "}
-                <span>
-                  <span>tout au même endroit.</span>
+                  au <em className="text-[#0B6E4F]">médicament,</em>
                 </span>
-              </h1>
-              <p className="rise mt-6 max-w-xl text-lg text-[#E3EEE6] sm:text-xl [animation-delay:300ms]">
-                Trouvez un médecin vérifié en Tunisie, suivez votre tour en
-                salle d’attente, et trouvez vos médicaments.
-              </p>
-            </div>
-            <div className="rise hidden lg:block [animation-delay:450ms]">
-              <LiveDemo />
-            </div>
+              </span>{" "}
+              <span>
+                <span>tout au même endroit.</span>
+              </span>
+            </h1>
+            <p
+              className={`rise mt-6 max-w-xl text-lg sm:text-xl ${muted} [animation-delay:300ms]`}
+            >
+              Trouvez un médecin vérifié, suivez votre tour en salle d’attente,
+              et trouvez vos médicaments. Pas besoin de compte pour chercher.
+            </p>
           </div>
-          <div className="rise mt-10 [animation-delay:550ms]">
-            <Suspense fallback={<DoctorSearchLoading />}>
-              <DoctorSearch />
-            </Suspense>
+          <div
+            className={`rise ${artBackground} relative aspect-[3/2] overflow-hidden rounded-[36px] border border-[#E3E1D9] [animation-delay:400ms]`}
+          >
+            <Image
+              src={art.hero}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 540px, 100vw"
+              placeholder="blur"
+              className="object-cover"
+            />
           </div>
+        </div>
+        <div className={`${section} rise mt-10 [animation-delay:550ms]`}>
+          <Suspense fallback={<DoctorSearchLoading />}>
+            <DoctorSearch />
+          </Suspense>
         </div>
       </section>
 
-      {/* Everything CareLink does, as a mosaic of photos. */}
+      {/* Everything CareLink does, as a mosaic. */}
       <section
         aria-labelledby="parcours"
         className={`${section} py-20 sm:py-28`}
@@ -184,14 +169,14 @@ export default function Home() {
             d’application.
           </p>
         </div>
-        <div className="mt-12 grid auto-rows-[17rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid auto-rows-[minmax(20rem,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Reveal className="sm:col-span-2 lg:row-span-2">
             <Tile
               big
               href="/doctors"
               name="Trouver un médecin"
               text="Des médecins vérifiés, leur prochain créneau libre, les langues parlées."
-              photo={photos.consultation}
+              image={art.doctor}
               className="h-full"
             />
           </Reveal>
@@ -200,7 +185,7 @@ export default function Home() {
               href="/medicines"
               name="Médicaments"
               text="Le stock, et les autres marques avec la même molécule."
-              photo={photos.medicines}
+              image={art.medicines}
               className="h-full"
             />
           </Reveal>
@@ -209,7 +194,7 @@ export default function Home() {
               href="/pharmacies?duty=true"
               name="Pharmacies"
               text="Ouvertes maintenant ou de garde."
-              photo={photos.pharmacistShelves}
+              image={art.pharmacy}
               className="h-full"
             />
           </Reveal>
@@ -218,7 +203,7 @@ export default function Home() {
               href="/labs"
               name="Laboratoires"
               text="Analyses, prix et délais."
-              photo={photos.labTubes}
+              image={art.lab}
               className="h-full"
             />
           </Reveal>
@@ -227,7 +212,7 @@ export default function Home() {
               href="/patient/family"
               name="Toute la famille"
               text="Le suivi de vos enfants, et l’aide à un parent qui vous donne accès."
-              photo={photos.hands}
+              image={art.family}
               className="h-full"
             />
           </Reveal>
@@ -256,7 +241,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How booking works, with a photo that follows the steps. */}
+      {/* How booking works, with an illustration that follows the steps. */}
       <section
         aria-labelledby="etapes"
         className="bg-[#ECEBE6]/60 py-20 sm:py-28"
@@ -271,59 +256,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Made for Tunisia: a gallery of the country, and what that changes. */}
-      <section
-        aria-labelledby="tunisie"
-        className={`${section} py-20 sm:py-28`}
-      >
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
-          <div>
-            <h2 id="tunisie" data-split className={sectionTitle}>
-              Pensé pour <em>la Tunisie</em>
-            </h2>
-            <p className={`mt-4 max-w-md text-lg ${muted}`}>
-              Pas une application traduite : les pharmacies de garde, les
-              numéros d’urgence et la CNAM font partie du parcours.
-            </p>
-            <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {tunisia.map(({ name, text }) => (
-                <div key={name} className="border-t border-[#0F1E1B] pt-4">
-                  <dt className={`${title} text-2xl`}>{name}</dt>
-                  <dd className={`mt-1 ${muted}`}>{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div
-            aria-hidden="true"
-            className="grid h-[34rem] grid-cols-6 grid-rows-6 gap-3 sm:h-[40rem]"
-          >
-            {[
-              [photos.medinaDoor, "col-span-3 row-span-4", 0.6],
-              [photos.blueStreet, "col-span-3 row-span-3", 1],
-              [photos.faience, "col-span-3 row-span-3", 1.4],
-              [photos.medinaLane, "col-span-3 row-span-2", 0.8],
-            ].map(([photo, place, speed]) => (
-              <div
-                key={(photo as Photo).alt}
-                data-speed={speed as number}
-                className={`relative overflow-hidden rounded-[24px] ${place as string}`}
-              >
-                <Image
-                  src={(photo as Photo).src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 320px, 50vw"
-                  placeholder="blur"
-                  className="scale-110 object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Medicines: the pharmacist, a real stock card, and the search. */}
+      {/* Medicines: an illustration, a stock card from the demo data, and the search. */}
       <section
         aria-labelledby="medicaments"
         className="relative isolate overflow-hidden bg-[#0A3B2C] text-white"
@@ -332,10 +265,12 @@ export default function Home() {
           className={`${section} grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-2`}
         >
           <div className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[32px]">
+            <div
+              className={`${artBackground} relative aspect-[3/2] overflow-hidden rounded-[32px]`}
+            >
               <Image
-                src={photos.pharmacistAdvice.src}
-                alt={photos.pharmacistAdvice.alt}
+                src={art.medicines}
+                alt=""
                 fill
                 sizes="(min-width: 1024px) 560px, 100vw"
                 placeholder="blur"
@@ -432,16 +367,25 @@ export default function Home() {
           </p>
         </div>
         <ul className="grid gap-4 sm:grid-cols-2">
-          {patientPages.map(({ href, name, text, icon }, index) => (
+          {patientPages.map(({ href, name, text, image }, index) => (
             <Reveal as="li" key={href} delay={index * 90}>
               <Link
                 href={href}
                 className="group flex h-full flex-col rounded-[28px] border border-[#E3E1D9] bg-white p-7 transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#0B6E4F] hover:shadow-[0_20px_40px_-20px_rgb(15_30_27/0.3)]"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#E8F1EA] text-[#08513A] transition-colors duration-300 group-hover:bg-[#0B6E4F] group-hover:text-white">
-                  <Icon name={icon} className="size-6" />
+                <span
+                  className={`${artBackground} relative -mx-7 -mt-7 mb-2 block aspect-[3/2] overflow-hidden rounded-t-[28px]`}
+                >
+                  <Image
+                    src={image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw"
+                    placeholder="blur"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
                 </span>
-                <span className={`${title} mt-6 text-3xl`}>{name}</span>
+                <span className={`${title} mt-4 text-3xl`}>{name}</span>
                 <span className={`mt-2 ${muted}`}>{text}</span>
               </Link>
             </Reveal>
@@ -449,34 +393,37 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* Closing band: Tunis, and the two ways to start. */}
+      {/* Closing band: the two ways to start. */}
       <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="relative isolate overflow-hidden rounded-[36px] px-6 py-24 text-white sm:px-12 sm:py-32">
-          <div data-hero-photo className="absolute inset-0 -z-10">
-            <Image
-              src={photos.tunisClock.src}
-              alt=""
-              fill
-              sizes="100vw"
-              placeholder="blur"
-              className="object-cover"
-            />
-          </div>
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(6_38_28/0.9),rgb(6_38_28/0.35))]" />
-          <div className="mx-auto max-w-6xl">
-            <p
-              className={`${title} max-w-3xl text-5xl leading-[1.02] sm:text-7xl`}
+        <div className="relative isolate overflow-hidden rounded-[36px] bg-[#0A3B2C] px-6 py-20 text-white sm:px-12 sm:py-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p
+                className={`${title} max-w-3xl text-5xl leading-[1.02] sm:text-7xl`}
+              >
+                Prenez soin de vous,{" "}
+                <em className="text-[#8FD3B0]">simplement.</em>
+              </p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Link href="/doctors" className={lightButton}>
+                  Trouver un médecin
+                </Link>
+                <Link href="/register" className={ghostButton}>
+                  Créer un compte
+                </Link>
+              </div>
+            </div>
+            <div
+              className={`${artBackground} relative hidden aspect-[3/2] overflow-hidden rounded-[28px] lg:block`}
             >
-              Prenez soin de vous,{" "}
-              <em className="text-[#8FD3B0]">simplement.</em>
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/doctors" className={lightButton}>
-                Trouver un médecin
-              </Link>
-              <Link href="/register" className={ghostButton}>
-                Créer un compte
-              </Link>
+              <Image
+                src={art.waitingRoom}
+                alt=""
+                fill
+                sizes="460px"
+                placeholder="blur"
+                className="object-cover"
+              />
             </div>
           </div>
         </div>

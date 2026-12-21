@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import Image from "next/image";
-import { photos } from "@/lib/photos";
+import { art, artBackground } from "@/lib/art";
 import { LogoMark } from "./logo";
 import {
   badNotice,
@@ -25,30 +25,29 @@ export function FormCard({
     >
       <div
         aria-hidden="true"
-        className="relative isolate m-3 hidden overflow-hidden rounded-[36px] p-12 text-white lg:flex lg:flex-col lg:justify-between"
+        className={`${artBackground} m-3 hidden flex-col overflow-hidden rounded-[36px] border border-[#E3E1D9] lg:flex`}
       >
-        <Image
-          src={photos.medinaDoor.src}
-          alt=""
-          fill
-          priority
-          sizes="50vw"
-          placeholder="blur"
-          className="-z-10 object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(6_38_28/0.95)_15%,rgb(6_38_28/0.2)_60%,rgb(6_38_28/0.35))]" />
-        <span className="grid size-16 place-items-center rounded-2xl bg-white/90">
-          <LogoMark className="size-10" />
-        </span>
-        <div>
-          <p className={`${title} max-w-md text-5xl leading-[1.05]`}>
+        <div className="px-12 pt-12">
+          <LogoMark className="size-12" />
+          <p className={`${title} mt-8 max-w-md text-5xl leading-[1.05]`}>
             Votre suivi médical,{" "}
-            <em className="text-[#8FD3B0]">entre vos mains.</em>
+            <em className="text-[#0B6E4F]">entre vos mains.</em>
           </p>
-          <p className="mt-4 max-w-sm text-[#E3EEE6]">
+          <p className="mt-4 max-w-sm text-[#4A5753]">
             Rendez-vous, traitements, documents et salle d’attente, au même
             endroit.
           </p>
+        </div>
+        <div className="relative min-h-80 flex-1">
+          <Image
+            src={art.signIn}
+            alt=""
+            fill
+            priority
+            sizes="45vw"
+            placeholder="blur"
+            className="object-contain object-bottom mix-blend-multiply"
+          />
         </div>
       </div>
       <div className="flex items-center justify-center px-4 py-12 sm:px-8">

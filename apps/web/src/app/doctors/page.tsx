@@ -7,7 +7,7 @@ import { DoctorCard } from "./doctor-card";
 import { SearchForm } from "./search-form";
 import { readFilters, toQueryString } from "./search-params";
 import { PageIntro } from "@/components/page-intro";
-import { photos } from "@/lib/photos";
+import { art } from "@/lib/art";
 
 export const metadata: Metadata = { title: "Trouver un médecin | CareLink" };
 
@@ -28,7 +28,7 @@ export default async function DoctorSearchPage(props: PageProps<"/doctors">) {
 
   return (
     <>
-      <PageIntro photo={photos.consultation}>
+      <PageIntro art={art.doctor}>
         <h1 className={pageTitle}>Trouver un médecin</h1>
         <p className={`mt-2 text-lg ${muted}`}>
           Tous les médecins affichés ont été vérifiés.

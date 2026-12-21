@@ -3,29 +3,29 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { muted, title } from "@/lib/doctor-theme";
-import { photos } from "@/lib/photos";
+import { art, artBackground } from "@/lib/art";
 
 const steps = [
   {
     name: "Choisissez un créneau",
     text: "Comparez les médecins par spécialité, ville, langue et premier créneau libre. Pas besoin de compte pour chercher.",
-    photo: photos.motherChild,
+    photo: art.hero,
   },
   {
     name: "Le médecin confirme",
     text: "Vous recevez une notification. Vous pouvez ensuite déplacer ou annuler le rendez-vous, et un rappel arrive la veille.",
-    photo: photos.grandfather,
+    photo: art.doctorConfirms,
   },
   {
     name: "Suivez votre tour",
     text: "Une fois au cabinet, voyez votre place dans la file et une estimation de l’attente, sans rester debout à l’accueil.",
-    photo: photos.reception,
+    photo: art.waitingRoom,
   },
 ];
 
 /**
- * The three steps beside a photo that changes as the reader reaches each
- * step. On phones each step has its own photo.
+ * The three steps beside an illustration that changes as the reader reaches each
+ * step. On phones each step has its own illustration.
  */
 export function StepsShowcase() {
   const [active, setActive] = useState(0);
@@ -50,12 +50,12 @@ export function StepsShowcase() {
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
       <div
         aria-hidden="true"
-        className="relative hidden overflow-hidden rounded-[32px] lg:sticky lg:top-28 lg:block lg:h-[34rem] lg:self-start"
+        className={`${artBackground} relative hidden overflow-hidden rounded-[32px] border border-[#E3E1D9] lg:sticky lg:top-28 lg:block lg:h-[26rem] lg:self-start`}
       >
         {steps.map(({ photo }, index) => (
           <Image
-            key={photo.author + index}
-            src={photo.src}
+            key={index}
+            src={photo}
             alt=""
             fill
             sizes="(min-width: 1024px) 560px, 100vw"
@@ -65,13 +65,13 @@ export function StepsShowcase() {
             }`}
           />
         ))}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6 pt-24">
+        <div className="absolute inset-x-0 bottom-0 p-6">
           <p className="flex gap-2">
             {steps.map(({ name }, index) => (
               <span
                 key={name}
                 className={`h-1.5 rounded-full transition-all duration-500 ${
-                  index === active ? "w-12 bg-white" : "w-6 bg-white/45"
+                  index === active ? "w-12 bg-[#0B6E4F]" : "w-6 bg-[#0B6E4F]/25"
                 }`}
               />
             ))}
@@ -91,9 +91,11 @@ export function StepsShowcase() {
               index === active ? "lg:bg-white" : ""
             }`}
           >
-            <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-3xl lg:hidden">
+            <div
+              className={`${artBackground} relative mb-6 aspect-[3/2] overflow-hidden rounded-3xl lg:hidden`}
+            >
               <Image
-                src={photo.src}
+                src={photo}
                 alt=""
                 fill
                 sizes="100vw"

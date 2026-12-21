@@ -7,7 +7,7 @@ import { PharmacyCard } from "./pharmacy-card";
 import { SearchForm } from "./search-form";
 import { readFilters, toQueryString } from "./search-params";
 import { PageIntro } from "@/components/page-intro";
-import { photos } from "@/lib/photos";
+import { art } from "@/lib/art";
 
 export const metadata: Metadata = { title: "Pharmacies | CareLink" };
 
@@ -42,7 +42,7 @@ export default async function PharmaciesPage(props: PageProps<"/pharmacies">) {
 
   return (
     <>
-      <PageIntro photo={photos.pharmacistShelves}>
+      <PageIntro art={art.pharmacy}>
         <h1 className={pageTitle}>Trouver une pharmacie</h1>
         <p className={`mt-2 text-lg ${muted}`}>
           Ouverte maintenant, de garde cette nuit, ou qui a votre médicament.

@@ -6,7 +6,7 @@ import { Greeting } from "@/components/greeting";
 import { Icon, type IconName } from "@/components/icons";
 import { PageIntro } from "@/components/page-intro";
 import { card, cardTitle, muted, waitNotice } from "@/lib/doctor-theme";
-import { photos } from "@/lib/photos";
+import { art } from "@/lib/art";
 import type {
   Notifications,
   PatientAppointments,
@@ -60,7 +60,7 @@ export function PatientHome() {
 
   return (
     <>
-      <PageIntro photo={photos.sidiBouSaid}>
+      <PageIntro art={art.hero}>
         <Greeting />
         <p className={`mt-1 text-lg first-letter:uppercase ${muted}`}>
           {todayFormat.format(now)}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { PageIntro } from "@/components/page-intro";
 import { muted, pageTitle } from "@/lib/doctor-theme";
-import { photos } from "@/lib/photos";
+import { art } from "@/lib/art";
 import type { MedicineSearchResult } from "@/lib/types";
 import { MedicineList } from "./medicine-list";
 import { MedicineSearchForm } from "./search-form";
@@ -31,7 +31,7 @@ export default async function MedicinesPage(props: PageProps<"/medicines">) {
 
   return (
     <>
-      <PageIntro photo={photos.medicines}>
+      <PageIntro art={art.medicines}>
         <h1 className={pageTitle}>Trouvez votre médicament</h1>
         <p className={`mt-3 text-lg ${muted}`}>
           Voyez s’il est disponible. S’il manque, voyez les autres marques avec

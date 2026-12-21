@@ -76,46 +76,6 @@ export function PageMotion() {
             scrollTrigger: { trigger: art, start: "top 30%", scrub: true },
           });
         });
-
-        // Big photos: a slow zoom and drift while they scroll away.
-        gsap.utils
-          .toArray<HTMLElement>("[data-hero-photo]")
-          .forEach((photo) => {
-            gsap.fromTo(
-              photo,
-              { scale: 1.08, yPercent: -4 },
-              {
-                scale: 1,
-                yPercent: 6,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: photo.parentElement,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          });
-
-        // Gallery photos move at their own speed.
-        gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((tile) => {
-          const speed = Number(tile.dataset.speed) || 1;
-          gsap.fromTo(
-            tile.firstElementChild,
-            { yPercent: -6 * speed },
-            {
-              yPercent: 6 * speed,
-              ease: "none",
-              scrollTrigger: {
-                trigger: tile,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            },
-          );
-        });
       });
     },
     { dependencies: [pathname], revertOnUpdate: true },
