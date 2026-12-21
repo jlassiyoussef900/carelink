@@ -5,7 +5,7 @@
 
 | Section | Writer (proposed) | Content so far |
 |---|---|---|
-| 1. Summary | Both, last | To write |
+| 1. Summary | Both, last | First text by Youssef (21 Dec), to read by Oumayma |
 | 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
 | 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
 | 4. Existing solutions | Youssef | First text (21 Dec), from the public pages read that day; ApothiCare not loaded |
@@ -19,14 +19,16 @@
 | 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 14. Limits and future | Both | First text by Oumayma, 21 December |
-| 15. Conclusion | Both, last | To write |
+| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" to write by each |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
 
 ## 1. Summary
 
-*Writer: both, once the rest is written. Half a page.*
+CareLink is a web platform that follows a patient through the whole path of care in Tunisia: finding a verified doctor, booking a time, waiting at the clinic, keeping a medical record and documents, following a treatment, finding the medicine in a pharmacy, and tracking what the care cost. It also gives doctors, secretaries, pharmacists, laboratories and an administrator the tools for their part of that path.
 
-- What CareLink is, in two sentences; the problem; what works today; what makes it different; what we learned.
+The problem it answers is that these steps are separate today: booking by phone, waiting without knowing how long, papers that get lost, and medicines that are hard to find. Several Tunisian sites already help with finding a doctor and booking (section 4); what we did not see on them is the part after the consultation, which is where CareLink adds the most: medicine stock and alerts, treatment reminders, the place in the waiting room, and laboratory results sent to the patient.
+
+Everything described in this report works today, with invented data: 8 roles, 43 pages, 35 database tables, and 164 unit and 371 API tests (21 December). Two rules hold everywhere: **the patient decides who sees their health information**, and **CareLink never diagnoses, prescribes or changes a dose**. It is a university project, not a product: it isn't deployed, and the real medicines, pharmacies and the link with the CNAM are future work (section 14).
 
 ## 2. The idea
 
@@ -663,9 +665,26 @@ From the master brief and our comparison with Tunisian health sites. They need o
 
 ## 15. Conclusion
 
-*Writer: both, last. Half a page.*
+### What works
 
-- What works, what we would do differently, what each of us learned.
+In eight days we built the whole path of section 2, for eight roles, on one application and one database, with the rules that matter checked in three places: the page, the API and the database. The features that make CareLink different, around medicines and the waiting room, work together with the appointments instead of beside them, and the privacy rules (the patient's choice, the audit log, what each role can't see) are part of every feature rather than added at the end.
+
+### What we would do differently
+
+*Proposed by Youssef from the session logs; change freely.*
+
+- **Agree on the shared rules on day one.** The language of the app (French), the validation style and the look were decided after several features were built, and changing them later cost a full day of fixes.
+- **Test the real AI early.** The prescription scan was built and tested with a stand-in, and the real test came last, when the account had no credit left.
+- **Give each person their own database from the start.** One shared database made every migration a careful moment; local or temporary databases came later and removed the problem.
+- **Keep pull requests independent.** Several features were built on top of each other's unmerged branches, so one delay held back the next.
+- **Automate tests of the pages,** not only of the API: the browser checks were thorough but done by hand.
+
+### What we learned
+
+*Each of us writes a few lines here, in our own words.*
+
+- **Youssef:** *to write.*
+- **Oumayma:** *to write.*
 
 ## Appendix A. Demo
 
@@ -680,9 +699,11 @@ From the master brief and our comparison with Tunisian health sites. They need o
 | 5 | Dr Amira | Start and complete Sami's consultation, write the summary | Only the doctor can do this |
 | 6 | Dr Amira | Confirm one of the two requests for 10:00 | The other is closed and that patient is told |
 | 7 | Sami | Record with the new summary, then "Ma famille" and Lina | The patient decides who sees what |
-| 8 | Sami | Treatment out of stock, other brand, pharmacy | What makes CareLink different |
+| 8 | Sami | Treatment out of stock, other brand, pharmacy; then Salbudemo, which no pharmacy has: « Me prévenir quand il revient » | What makes CareLink different |
+| 8b | Pharmacist | Save Salbudemo in the stock; Sami gets « Voir où le trouver » | One notice, at once |
 | 9 | Sami | *If it was tried with the real AI:* photo of a made-up prescription, check what was read, see the stock | The AI only reads; the patient checks |
-| 10 | Admin | Verify Dr Rania, then find them in the search | Doctors are checked before patients see them |
+| 10 | Admin | Verify Dr Rania, then find them in the search; show « Statistiques » | Doctors are checked before patients see them; no patient is named |
+| 11 | Visitor | The « Urgence » link in the footer: 190, 198, 197 | CareLink never delays an emergency |
 
 **Prepare it:**
 
@@ -696,8 +717,8 @@ From the master brief and our comparison with Tunisian health sites. They need o
 
 ## Before we hand it in
 
-- [ ] Docs 01, 02, 04 and 05 filled, or removed from the list if the report covers them
-- [ ] Format, length, language and date asked by the professor
+- [x] Docs 01, 02, 04 and 05 filled (21 December)
+- [ ] Format: Markdown in the repository, and a PDF made from it on the 24th (our choice, 20 December)
 - [ ] Every figure counted again, every outside claim with its source and date
 - [ ] Screenshots show only demo accounts
 - [ ] Demo rehearsed twice, with the time measured
