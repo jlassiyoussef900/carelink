@@ -288,16 +288,6 @@ function ExpenseCard({
           </p>
         );
       })()}
-      {expense.status === "to_send" && (() => {
-        const deadline = cnamDeadline(expense.spentOn);
-        return (
-          <p className={`mt-2 text-sm ${muted}`}>
-            {deadline < today()
-              ? `Le délai de ${CNAM_DAYS} jours est passé depuis le ${dayText(deadline)}`
-              : `À envoyer à la CNAM au plus tard le ${dayText(deadline)}`}
-          </p>
-        );
-      })()}
       {error && (
         <p role="alert" className={`mt-3 ${badNotice}`}>
           {error}
