@@ -27,9 +27,10 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. #64 `feature/stock-alerts` (row 18) and #65 `feature/emergency-page` (row 19) were reviewed and merged by Youssef on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
-2. #66 `feature/multi-doctor-calendar` (row 17) was merged by Youssef on 2026-12-21; you reviewed and merged #67 (`fix/hand-testing`). In review, waiting for Youssef: `fix/calendar-week-loading` (note 1 of the #66 review). Building stops on the evening of 22 December.
-3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
+1. Everything up to #67 is merged (#64, #65 and #66 reviewed and merged by Youssef on 2026-12-20 and 21; #67, Youssef's hand-testing fixes, also merged). The shared database has every migration (checked on 2026-12-21). #66 had two small notes: the old week stays on screen while the next loads (fixed in #69, merged by Youssef on 2026-12-21), and the hidden doctors are forgotten on reload.
+2. #69 `fix/calendar-week-loading` was reviewed and merged by Youssef on 2026-12-21 (Khalil's #71 was closed). Building stops on the evening of 22 December.
+3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, approved and merged by Youssef on 2026-12-21). Still to do: recount the figures and update section 14 on the 23rd.
+4. The AI test (scan and document reading): the key is in Oumayma's `.env.local` and is accepted, but the Anthropic account has no credit yet (every call answers "credit balance is too low"), so it was postponed (2026-12-21). Ready to run once there is credit: five invented prescriptions in handwriting fonts (clear, messy, crossed out and smudged, an instruction written to the AI, a shopping list) and an invented lab report. Then commit the images, the script and the results together. Already seen: without the AI, the scan and the reading answer the French "n’est pas disponible" message, and nothing breaks. Also test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -301,6 +302,17 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Oumayma, `docs/report-oumayma`
+- Done: first text of report sections 7 (architecture), 8 (design patterns), 9 (database) and 11 (interface and accessibility), from docs 06, 07, 08 and 11. Figures counted again on 21 December: 35 tables, 16 migrations, 120 API routes, 43 pages (after #66). The code in section 8 is copied from `transitions.ts`.
+- Also: a second Claude session rebuilt the stock alerts without seeing that #64 was already merged; that copy was never pushed and is deleted. The waiting-room e2e tests fail between midnight and about 02:00 in Tunis on any branch (they put "today's" appointments up to 100 minutes in the past); run them again in the day.
+- Not done: the scan with the real AI. The key is accepted, but the Anthropic account has no credit ("credit balance is too low"); the test is prepared and postponed. Without the AI, both features answer "n’est pas disponible" in French, as they should.
+- Stopped at: PR open, documentation only. Diagrams and the picture are marked *Insert* in the text.
+- Later: `main` merged in (#66, #67, #38); section 14 of the report no longer lists the secretary's calendar as not built.
+- Later: the five diagrams of section 9 (every one of the 35 tables, by topic; doc 06 has the columns) and the before-and-after picture of section 11 (`documentation/images/report-dashboard-*.png`: Dr Amira's dashboard just before #10 and today, both built from git and run on a temporary Neon branch with the demo data of the same day). The posted PR is #72; #69 is kept and Khalil was asked to close #71 (comments on #68 and #71).
+- Later: first text of report section 14 (limits, CareLink and the CNAM, group 2 not built, every future feature with what it needs, next steps by feature), from `CLAUDE.md`, the "Not built" part of each spec and docs 07 and 10. Reviewed #70 (CNAM date, Khalil): works, changes requested (« au plus tard le », `CNAM_DAYS` in both sentences, the CNAM source, the description).
+- Later: Oumayma's features in report section 5, grouped as in the outline, with the rule numbers of doc 03 and three pictures with the demo data (waiting room, treatments, a medicine; `documentation/images/report-*.png`). Youssef's part of each group is marked *To write*.
+- Next: **Youssef** reads sections 5, 7, 8, 9, 11 and 14 (#72), writes his part of 5, and reviews #69. **Oumayma**: the AI key test when there is credit.
 
 ### 2026-12-21, Oumayma, `fix/calendar-week-loading`
 - Done: reviewed and merged #67 (`fix/hand-testing`). Then note 1 of Youssef's #66 review: while another week loads, "Calendrier du cabinet" shows "Chargement…" instead of the old week under the new title (the data is used only when `weekStart` is the Monday of the asked week, `mondayOf` in `doctor/calendar/dates.ts`). The week buttons now count the weeks themselves (`otherWeek`), so they stay usable while loading and the keyboard focus stays on them. Note 2 (the doctors shown are forgotten on reload) stays as it is, as agreed. No API change, no migration. Doc 11.
