@@ -19,7 +19,7 @@
 | 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 14. Limits and future | Both | First text by Oumayma, 21 December |
-| 15. Conclusion | Both, last | Draft (21 Dec); Youssef's "What we learned" written, Oumayma's to write |
+| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" written by each |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
 
 ## 1. Summary
@@ -689,7 +689,11 @@ Working with branches, pull requests and reviews taught me that the review is wh
 
 Using an AI assistant made us much faster, but it did not decide anything for us. I still had to choose what to build, check that what it wrote matched what I wanted, and test it in the browser myself, as I did during the power cut. When it was wrong, it was usually confidently wrong, so I learned to verify claims against the code. If I started again, I would agree on the shared choices (the language, the look, the validation) on the first day, because changing them later cost us a full day.
 
-**Oumayma.** *To write.*
+**Oumayma.** I built the part of CareLink that I think makes it different: the medicines, the treatments, the pharmacies and the stock alerts. The hardest thing was not the code but deciding where the application must stop. A patient can follow a treatment, mark a dose as taken and be told when a medicine is back, but CareLink never chooses or changes a dose, and the prescription scan only reads: the patient checks what it found. Writing these limits down first made every later choice easier.
+
+Building the appointment lifecycle as a state machine taught me to think in states and allowed steps instead of buttons. It also showed me that two people clicking at the same moment is a normal case, not a rare one: confirming two requests for one time at once could leave both open, and only a test with real connections proved it and proved the fix. Privacy worked the same way. A secretary sees the week of every doctor she works for, but never the reason of a day off or a note, and that rule had to be checked in the service, not only hidden on the page.
+
+I also learned how much the small things count. Checking each page with the keyboard, at phone width and with an accessibility tool found problems I would never have seen with the mouse. Reviewing Youssef's and Khalil's pull requests, and having mine reviewed, taught me to explain my choices clearly and to test someone else's work instead of trusting the description. If I started again, I would test with the real AI service early, because the account had no credit when the test finally came, and I would keep each pull request independent, so one waiting review never blocks the next.
 
 ## Appendix A. Demo
 
