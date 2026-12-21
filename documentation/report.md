@@ -6,8 +6,8 @@
 | Section | Writer (proposed) | Content so far |
 |---|---|---|
 | 1. Summary | Both, last | To write |
-| 2. The idea | Youssef | To write (doc 01 is empty) |
-| 3. Who it helps | Youssef | To write |
+| 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
+| 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
 | 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
 | 5. What CareLink does | Each their features | Ready in doc 03, to shorten |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
@@ -30,25 +30,46 @@
 
 ## 2. The idea
 
-*Writer: Youssef. Sources: master brief, sections 1 to 3.*
+### The problem
 
-- The problem: booking by phone, waiting without knowing how long, papers that get lost, medicines that are hard to find.
-- The answer: one place for the whole path. Find a doctor, book, wait, keep the documents, follow the treatment, find the medicine.
-- Why Tunisia first: cities and governorates, French, on-duty pharmacies.
-- Every figure about the problem needs a source that one of us has opened. Without a source, present it as our observation.
+In Tunisia, seeing a doctor usually starts with a phone call. The patient calls the clinic, sometimes several times, to find a free time. On the day, they wait in a full waiting room without knowing how long it will take. Afterwards, the prescription, the analysis results and the invoices are pieces of paper that are easy to lose between two visits. Then the medicine may be missing: the patient goes from pharmacy to pharmacy to find one that has it, pays for it, and sends the papers to the CNAM to be reimbursed later.
+
+These are our own observations and those of the people around us, not measurements. Each step already has its tools: doctor directories, booking sites, lists of on-duty pharmacies. But they are separate, so nobody keeps the whole picture except the patient, on paper.
+
+### Our answer
+
+CareLink puts the whole path of a patient in one place:
+
+1. **Find** a verified doctor by specialty, city, language or next free time.
+2. **Book** a time; the doctor or the secretary confirms it, and reminders follow.
+3. **Arrive and wait:** the secretary checks the patient in, and the patient sees their place in the queue with an estimated wait.
+4. **After the consultation:** the doctor's summary goes into the patient's medical record, next to their documents and analysis results.
+5. **Treatment:** the patient follows their medicines, with intake and refill reminders.
+6. **Find the medicine:** its stock, the other brands of the same molecule, and the pharmacies that have it, open or on duty; or a notice when it is back.
+7. **Expenses:** what was paid and what the CNAM has reimbursed.
+
+Two rules hold everywhere. **The patient decides who sees their health information:** a doctor reads a record only after the patient shares it, and the patient can take it back. **CareLink never diagnoses, prescribes or changes a dose:** it organises what the patient and the doctors write, and anything read by AI is marked as such and checked by the patient.
+
+### Why Tunisia first
+
+The product is built around how care works here: cities grouped by governorate, on-duty pharmacies, a French interface, amounts in dinars, CNAM reimbursements followed by hand, and an emergency page with the Tunisian numbers (190, 198, 197). Arabic is planned but not built.
+
+CareLink is a university project, built between 15 and 24 December 2026. Every person, medicine, stock and pharmacy in it is invented.
 
 ## 3. Who it helps
 
-*Writer: Youssef. Sources: master brief, section 4; doc 03.*
-
 | Who | What CareLink changes for them |
 |---|---|
-| Patient | Finds a verified doctor and a free time, knows their place in the queue, keeps their record, documents and treatments together |
-| Family | A parent manages a child's profile; an adult opens chosen areas to someone they trust, and can take it back |
-| Doctor | Requests, calendar, days off, private notes and follow-ups in one place |
-| Secretary | Check-in and waiting list for the doctors they work with |
-| Pharmacist | Publishes stock, hours and duties |
-| Administrator | Verifies doctors, manages accounts, with every change recorded |
+| **Visitor** (no account) | Searches doctors, medicines, pharmacies and laboratories, and finds the emergency numbers |
+| **Patient** | Finds a verified doctor and a free time without calling; knows their place in the queue; keeps their record, documents, treatments and expenses in one place; finds where a medicine is in stock, or is told when it is back |
+| **Family** | A parent manages a child's profile; an adult opens chosen areas (appointments, treatments, record) to someone they trust, who must accept, and can take it back at any time |
+| **Doctor** | Answers requests, sees the week, sets days off, writes private notes and follow-ups, and reads a patient's record only when the patient shares it |
+| **Secretary** | Confirms and moves appointments, checks patients in, runs the waiting list, and sees the week of every doctor they work for |
+| **Pharmacist** | Publishes the stock, the opening hours and the on-duty days of their pharmacy |
+| **Laboratory** | Publishes its analyses with price and delay, and sends a result straight into the record of a patient who allowed it |
+| **Administrator** | Verifies doctors before patients see them, manages accounts, pharmacies and laboratories, and reads the statistics and the history of changes |
+
+Each role sees only what it needs. A secretary sees names, times and statuses, never a record, a note or the reason of a day off. A laboratory sees only the name and date of birth of the patients who allowed it. The administrator manages the platform but cannot open anyone's medical record, and the history of changes never says which patient was concerned.
 
 ## 4. Existing solutions
 
