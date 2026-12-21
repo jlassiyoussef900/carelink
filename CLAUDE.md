@@ -18,17 +18,19 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Youssef (`jlassiyoussef900`):**
 1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
-2. Try the whole app by hand, on your phone too: above all the new design, the account and the expenses.
-3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English, unless the professor asks for another language. Ask the professor about the format, the length, the language, the date, and how to declare the use of AI.
-4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. Oumayma builds `feature/stock-alerts` (agreed in #60 on 2026-12-20): don't change the stock or medicines tables meanwhile, and review it first when it is ready. "Reserve my medicine" only if it is merged by the evening of 21 December. No other feature planned: testing, the report and the demo come first.
+2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
+3. ~~Review #66~~ **done**: approved and merged on 2026-12-21.
+4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
+5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
+6. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. #64 `feature/stock-alerts` (row 18) and #65 `feature/emergency-page` (row 19) were reviewed and merged by Youssef on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
-2. In review, waiting for Youssef: #66 `feature/multi-doctor-calendar` (row 17, no migration). Answer the review. Building stops on the evening of 22 December.
-3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
+1. Everything up to #67 is merged (#64, #65 and #66 reviewed and merged by Youssef on 2026-12-20 and 21; #67, Youssef's hand-testing fixes, also merged). The shared database has every migration (checked on 2026-12-21). #66 had two small notes: the old week stays on screen while the next loads (fixed in #69, merged by Youssef on 2026-12-21), and the hidden doctors are forgotten on reload.
+2. #69 `fix/calendar-week-loading` was reviewed and merged by Youssef on 2026-12-21 (Khalil's #71 was closed). Building stops on the evening of 22 December.
+3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, approved and merged by Youssef on 2026-12-21). Still to do: recount the figures and update section 14 on the 23rd.
+4. The AI test (scan and document reading): the key is in Oumayma's `.env.local` and is accepted, but the Anthropic account has no credit yet (every call answers "credit balance is too low"), so it was postponed (2026-12-21). Ready to run once there is credit: five invented prescriptions in handwriting fonts (clear, messy, crossed out and smudged, an instruction written to the AI, a shopping list) and an invented lab report. Then commit the images, the script and the results together. Already seen: without the AI, the scan and the reading answer the French "n’est pas disponible" message, and nothing breaks. Also test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
@@ -57,7 +59,7 @@ Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21)
 - **Accessibility:** a loading text has `role="status"`; a button stays a `<button type="button">`; buttons and links are at least 44 px high (`min-h-11`); don't rely on colour alone.
 - **Before each push:** `npm run build -w web` and `npm run lint -w web` must pass. Then check the page in the browser at full width and at 390 px wide (phone), with no sideways scrolling.
 - **Commits:** small, from your own account, like `feat: ...`, `fix: ...`, `docs: ...`. Open the pull request with the template; tick a box only if you really did it. Youssef or Oumayma reviews and merges, never you.
-- **Building stops on the evening of 22 December.** Tasks 1 and 2 must have their pull request by then; after that, only tests and docs.
+- **Building stops on the evening of 22 December.** Task 2 must be merged by then; after that, only tests and docs.
 
 1. ~~`feature/not-found-page`~~ **done before you started**: the French page for a wrong address (`apps/web/src/app/not-found.tsx`) was built by Youssef in `feature/logo-and-not-found`. Nothing to do.
 
@@ -68,11 +70,7 @@ Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21)
    - **Test** (needs the database: log in as Sami, doc 06): an expense « À envoyer » shows the date, an old one shows « est passé », one marked « Envoyé » or « Remboursé » shows nothing; then build, lint, and the phone width.
    - **Docs:** one line in `documentation/11-ui-ux.md` under "Mes dépenses", and row 20 of the plan table: owner Khalil, `in review`.
 
-3. **`fix/calendar-week-loading` (by the evening of 22 December).** From Youssef's review of #66: on the secretary's « Calendrier du cabinet » (`/secretary/calendar`), after « Semaine suivante » the old week stays on screen, with its title, until the new one arrives. Change **only** `apps/web/src/app/secretary/calendar/cabinet-week.tsx`.
-   - Add a small function in that file: `mondayOf(day: string): string`, the Monday of the week of a day `YYYY-MM-DD`, in UTC: `const d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10);`.
-   - In `CabinetWeek`: `const loading = !data || data.weekStart !== mondayOf(week);`. While `loading`: the title is « Semaine » (not the old date), the three week buttons are disabled, and the place of the days shows the existing « Chargement… » text (`role="status"`) instead of the old days. Keep everything else as it is: the empty message, the error with « Réessayer », and the « Médecins affichés » boxes.
-   - **Test** as `secretary@carelink.test` (doc 06): next week, previous week, « Cette semaine »; with Chrome's DevTools, Network set to "Slow 4G", the old week must no longer show while loading. Build and lint.
-   - **Docs:** one line in `documentation/11-ui-ux.md` under the secretary's calendar. Oumayma built the page: ask her to review it.
+3. ~~`fix/calendar-week-loading`~~ **done by Oumayma** in #69 (merged on 2026-12-21). Nothing to do; #71 is closed.
 
 4. **`docs/manual-tests` (23 December).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
 
@@ -244,7 +242,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
-| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Khalil | todo |
+| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Oumayma (#69) | done |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
 | 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
@@ -289,7 +287,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
-| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | in review |
+| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | todo |
@@ -337,14 +335,40 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
 - Stopped at: PR open, waiting for Oumayma's review.
 - Also: decided by Youssef: the report and the use cases (doc 05) are written by Youssef and Oumayma only; Khalil's use-case task is removed.
-- Next: **Khalil** does tasks 2 and 3 by the evening of 22 December, then the manual tests. **Youssef** or **Oumayma** reviews his PRs quickly.
+- Later: after Oumayma's review, task 3 (the calendar fix) is removed: she did it in #69, merged on 2026-12-21, and Khalil's #71 is closed.
+- Next: **Khalil**: #70 (CNAM date) is approved by Youssef and waits for Oumayma; #73 (manual tests) must be redone by hand (Youssef's review).
+
+### 2026-12-21, Oumayma, `docs/report-oumayma`
+- Done: first text of report sections 7 (architecture), 8 (design patterns), 9 (database) and 11 (interface and accessibility), from docs 06, 07, 08 and 11. Figures counted again on 21 December: 35 tables, 16 migrations, 120 API routes, 43 pages (after #66). The code in section 8 is copied from `transitions.ts`.
+- Also: a second Claude session rebuilt the stock alerts without seeing that #64 was already merged; that copy was never pushed and is deleted. The waiting-room e2e tests fail between midnight and about 02:00 in Tunis on any branch (they put "today's" appointments up to 100 minutes in the past); run them again in the day.
+- Not done: the scan with the real AI. The key is accepted, but the Anthropic account has no credit ("credit balance is too low"); the test is prepared and postponed. Without the AI, both features answer "n’est pas disponible" in French, as they should.
+- Stopped at: PR open, documentation only. Diagrams and the picture are marked *Insert* in the text.
+- Later: `main` merged in (#66, #67, #38); section 14 of the report no longer lists the secretary's calendar as not built.
+- Later: the five diagrams of section 9 (every one of the 35 tables, by topic; doc 06 has the columns) and the before-and-after picture of section 11 (`documentation/images/report-dashboard-*.png`: Dr Amira's dashboard just before #10 and today, both built from git and run on a temporary Neon branch with the demo data of the same day). The posted PR is #72; #69 is kept and Khalil was asked to close #71 (comments on #68 and #71).
+- Later: first text of report section 14 (limits, CareLink and the CNAM, group 2 not built, every future feature with what it needs, next steps by feature), from `CLAUDE.md`, the "Not built" part of each spec and docs 07 and 10. Reviewed #70 (CNAM date, Khalil): works, changes requested (« au plus tard le », `CNAM_DAYS` in both sentences, the CNAM source, the description).
+- Later: Oumayma's features in report section 5, grouped as in the outline, with the rule numbers of doc 03 and three pictures with the demo data (waiting room, treatments, a medicine; `documentation/images/report-*.png`). Youssef's part of each group is marked *To write*.
+- Next: **Youssef** reads sections 5, 7, 8, 9, 11 and 14 (#72), writes his part of 5, and reviews #69. **Oumayma**: the AI key test when there is credit.
+
+### 2026-12-21, Oumayma, `fix/calendar-week-loading`
+- Done: reviewed and merged #67 (`fix/hand-testing`). Then note 1 of Youssef's #66 review: while another week loads, "Calendrier du cabinet" shows "Chargement…" instead of the old week under the new title (the data is used only when `weekStart` is the Monday of the asked week, `mondayOf` in `doctor/calendar/dates.ts`). The week buttons now count the weeks themselves (`otherWeek`), so they stay usable while loading and the keyboard focus stays on them. Note 2 (the doctors shown are forgotten on reload) stays as it is, as agreed. No API change, no migration. Doc 11.
+- Checked: web build and lint, and in headless Chrome as the demo secretary at 1280 and 390 px with a slowed API: "Chargement…" during the load, the right week after, the focus on "Semaine suivante", no sideways scrolling.
+- Stopped at: PR open, waiting for Youssef.
+- Next: **Youssef** reviews. **Oumayma** tries the AI with a real key, then the report.
+
+### 2026-12-21, Youssef, `fix/hand-testing`
+- Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
+- Checked: web build and lint, 164 unit tests. The e2e tests were not run again: the API didn't change.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Later: reviewed #66 (371 e2e tests pass on a temporary Neon branch), approved and merged it; `main` merged in.
+- Next: **Oumayma** reviews. **Youssef** writes his report sections.
 
 ### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
 - Done: row 17, no migration. `GET /secretary/calendar?week=` (`doctor-calendar/secretary-calendar.*`): the Monday-to-Sunday week of every doctor who added the secretary, with each doctor's hours, days off and appointments (time, patient name, status). A day off is only "Congé": the doctor's reason, the notes, the follow-ups and the record never reach a secretary (brief 5.3). Page `/secretary/calendar`, "Calendrier du cabinet" in the header: one block per doctor in each day, "Médecins affichés" to hide one, read-only; the actions stay on "Accueil du cabinet". Docs 03 (SE-7, SE-8), 09, 11 and 13.
 - Checked: build, lint, 164 unit and 362 e2e tests (6 new) on a local PostgreSQL 16 database with the demo data, and in headless Chrome as the demo secretary (two doctors): weeks, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
 - Stopped at: PR #66 open, waiting for Youssef's review.
 - Later: #64 and #65 were merged by Youssef; `main` merged in (no code conflict).
-- Next: **Youssef** reviews this one. **Oumayma** tries the AI with a real key, then the report.
+- Later: reviewed and merged by Youssef (#66, 2026-12-21), with two small notes (the old week stays on screen while the next loads; the hidden doctors are forgotten on reload).
+- Next: **Oumayma** tries the AI with a real key, then the report.
 
 ### 2026-12-20 (night), Oumayma, `feature/emergency-page`
 - Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.

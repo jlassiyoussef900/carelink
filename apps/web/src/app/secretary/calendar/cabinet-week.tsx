@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dayText, timeText, today } from "@/app/doctor/calendar/dates";
+import {
+  dayText,
+  mondayOf,
+  otherWeek,
+  timeText,
+  today,
+} from "@/app/doctor/calendar/dates";
 import { LoadProblem } from "@/components/load-problem";
 import {
   card,
@@ -37,7 +43,13 @@ export function CabinetWeek() {
   const [week, setWeek] = useState(today);
   const [hidden, setHidden] = useState<string[]>([]);
   const calendar = useApi<SecretaryWeek>(`/secretary/calendar?week=${week}`);
-  const data = calendar.data;
+  // While another week loads, the old one is still in `calendar.data`: it
+  // isn't shown, so the title never names the wrong week. The week buttons
+  // stay usable meanwhile, so the keyboard focus stays on them.
+  const data =
+    calendar.data?.weekStart.slice(0, 10) === mondayOf(week)
+      ? calendar.data
+      : undefined;
   const now = today();
 
   if (calendar.failed) return <LoadProblem onRetry={calendar.reload} />;
@@ -61,8 +73,7 @@ export function CabinetWeek() {
           <button
             type="button"
             className={secondaryButton}
-            disabled={!data}
-            onClick={() => data && setWeek(data.previousWeek)}
+            onClick={() => setWeek(otherWeek(week, -1))}
           >
             Semaine précédente
           </button>
@@ -76,8 +87,7 @@ export function CabinetWeek() {
           <button
             type="button"
             className={secondaryButton}
-            disabled={!data}
-            onClick={() => data && setWeek(data.nextWeek)}
+            onClick={() => setWeek(otherWeek(week, 1))}
           >
             Semaine suivante
           </button>

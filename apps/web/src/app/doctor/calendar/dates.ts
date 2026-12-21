@@ -39,3 +39,17 @@ export function momentDayText(moment: string) {
 export function today() {
   return new Date().toLocaleDateString("en-CA", zone);
 }
+
+/** The Monday of a day's week, YYYY-MM-DD (the weeks start on Monday). */
+export function mondayOf(date: string) {
+  const day = new Date(date.slice(0, 10) + "T12:00:00Z");
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+}
+
+/** The Monday of the week before (-1) or after (+1) a day's week. */
+export function otherWeek(date: string, weeks: number) {
+  const monday = new Date(mondayOf(date) + "T12:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() + 7 * weeks);
+  return monday.toISOString().slice(0, 10);
+}

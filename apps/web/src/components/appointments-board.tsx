@@ -110,14 +110,25 @@ function doneText(
 }
 
 /** Requests that the API closes when this one is confirmed. */
-function countRivals(request: Appointment, requests: Appointment[]): number {
+function rivalsOf(request: Appointment, requests: Appointment[]) {
   const time = Date.parse;
   return requests.filter(
     (other) =>
       other.id !== request.id &&
       time(other.startsAt) < time(request.endsAt) &&
       time(other.endsAt) > time(request.startsAt),
-  ).length;
+  );
+}
+
+/** Said with "confirmé": these requests leave the list at the same moment. */
+function closedText(rivals: Appointment[]): string {
+  if (rivals.length === 0) return "";
+  const names = new Intl.ListFormat("fr").format(
+    rivals.map(({ patient }) => `${patient.firstName} ${patient.lastName}`),
+  );
+  return rivals.length === 1
+    ? ` La demande de ${names} pour la même heure a été refusée, et le patient a été prévenu.`
+    : ` Les demandes de ${names} pour la même heure ont été refusées, et les patients ont été prévenus.`;
 }
 
 /** These can't be undone and are bad news for the patient, so ask first. */
@@ -198,6 +209,8 @@ export function AppointmentsBoard({
     ) {
       return;
     }
+    const rivals =
+      status === "confirmed" ? rivalsOf(appointment, data?.requests ?? []) : [];
     setBusyId(appointment.id);
     setError(undefined);
     setDone("");
@@ -214,7 +227,7 @@ export function AppointmentsBoard({
     await load();
     setBusyId(undefined);
     if (worked) {
-      setDone(doneText(appointment, status));
+      setDone(doneText(appointment, status) + closedText(rivals));
       // The button that was pressed is gone: keep the keyboard in this list.
       const list = appointment.status === "pending" ? requestsTitle : dayTitle;
       list.current?.focus({ preventScroll: true });
@@ -386,7 +399,7 @@ export function AppointmentsBoard({
                   <RequestRow
                     key={request.id}
                     appointment={request}
-                    rivals={countRivals(request, data.requests)}
+                    rivals={rivalsOf(request, data.requests).length}
                     {...actions}
                   />
                 ))}
@@ -538,8 +551,8 @@ function RequestRow({
       {rivals > 0 && nextStatuses.includes("confirmed") && (
         <p className={`mt-3 ${waitNotice}`}>
           {rivals === 1
-            ? "Une autre demande pour cette heure. Elle sera annulée si vous confirmez celle-ci."
-            : `${rivals} autres demandes pour cette heure. Elles seront annulées si vous confirmez celle-ci.`}
+            ? "Une autre demande pour cette heure. Elle sera refusée si vous confirmez celle-ci."
+            : `${rivals} autres demandes pour cette heure. Elles seront refusées si vous confirmez celle-ci.`}
         </p>
       )}
       <Actions {...props} wide />
