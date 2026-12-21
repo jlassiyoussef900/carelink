@@ -333,6 +333,14 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-21, Youssef, `docs/report-youssef`
+- Done: report sections 2 (the idea), 3 (who it helps), 4 (existing solutions), 10 (security and privacy, with a table of the other quality goals) and 12 (tests), and Youssef's features in section 5, with three new screenshots (`family.png`, `expenses.png`, `admin-insights.png`). Oumayma's features in section 5 are marked in italics, with what to write. Doc 02 (competitors) written: the public pages of Med.tn, DabaDoc, TabibNet and Tobba read on 2026-12-21; ApothiCare didn't load. Doc 12: the last test run (164 unit, 371 e2e).
+- Note: the leftovers of hand testing on the shared database were removed by Youssef on 2026-12-21 (Sami's and the lab's photos, the "peau" allergy, two uploaded PDFs in Sami's documents; `youssef@secret.com` suspended). `npm run db:seed` doesn't remove such data: check before the demo.
+- Also: reviewed #69 (approved, merged), #72 (approved, `main` merged in, merged: the CNAM 60 days now cited from the CNAM's page in section 14), #70 (approved; Oumayma's old request still blocks it) and #73 (changes requested: the rows must be things Khalil really did in the app). `main` merged into this branch: section 5 keeps Oumayma's layout, with Youssef's paragraphs in her "Youssef" slots.
+- Later: sections 6 (three stories: Ines sees a doctor, Sami helps Lina, Sami finds his medicine), 13 (team, process, the lab review that found a race, five decisions, how we used AI: declared honestly, every PR and most commits say so), the summary (1) and a draft of the conclusion (15); docs 01, 04 and 05 written; the demo has the stock alert, the statistics and the Urgence page.
+- Stopped at: PR #74 open, waiting for Oumayma's review. Only "What we learned" (section 15) is left to write, by each of us in our own words, then the numbers on the 23rd and the PDF on the 24th.
+- Next: **Oumayma** reviews #74 (above all story 3 and section 13). **Both** write "What we learned", rehearse the demo on the 22nd or 23rd.
+
 ### 2026-12-21, Youssef, `docs/khalil-copilot-tasks`
 - Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
 - Stopped at: PR open, waiting for Oumayma's review.
