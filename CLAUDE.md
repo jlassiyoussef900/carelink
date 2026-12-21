@@ -72,7 +72,9 @@ Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21)
 
 3. ~~`fix/calendar-week-loading`~~ **done by Oumayma** in #69 (merged on 2026-12-21). Nothing to do; #71 is closed.
 
-4. **`docs/manual-tests` (23 December).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
+**Decided by Youssef and Oumayma on 2026-12-21:** #70 is merged once Oumayma approves it. #73 must be redone by hand (the 8 points of Youssef's review) by **22 December, 20:00**, or it is closed. No other task after these two.
+
+4. **`docs/manual-tests` (by 22 December, 20:00).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
 
 The report and the use cases (doc 05) are written by Youssef and Oumayma only (decided by Youssef on 2026-12-21). Your manual tests (task 4) are one of their sources.
 
