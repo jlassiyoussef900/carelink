@@ -207,7 +207,7 @@ Sami follows a treatment that his doctor prescribed.
 
 1. **The treatment.** In « Traitements », Sami copies the treatment from his prescription: the medicine, his dose as written by the doctor, the times, the number of units. CareLink never chooses or changes a dose. It reminds him of each dose, and he marks it taken or missed.
 2. **Almost finished.** When 5 days or fewer are left, CareLink warns him and sends one notification. The warning says that the medicine is out of stock, and that another brand with exactly the same molecule, dosage and form is in stock.
-3. **The other brand.** On the medicine's page, Sami sees the other brands, those in stock first, with « Demandez conseil à votre pharmacien » before any change.
+3. **The other brand.** On the medicine's page, Sami sees the other brands, those in stock first, with « Demandez à votre pharmacien avant de changer ».
 4. **Where to find it.** « Où le trouver » lists the pharmacies that have it, and he can keep only those open now or on duty (*de garde*).
 5. **When nobody has it.** For a medicine that no pharmacy has, Sami presses « Me prévenir quand il revient ». As soon as a pharmacy saves it in its stock, he gets one notification, with « Voir où le trouver ».
 
