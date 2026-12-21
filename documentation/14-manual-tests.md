@@ -2,110 +2,109 @@
 
 Date: 2026-12-21
 
-Browser: Chromium-based integrated browser, with desktop and 390 px phone-width checks
+Branch: `docs/manual-tests` (PR #73)
 
-Demo password: `CareLink123!` (public fake demo accounts)
+Browser: Chromium (Google Chrome), desktop viewport and a 390 px phone viewport
 
-The app was running locally at `http://localhost:3000` with the API at `http://localhost:4000/api` and connected to the shared Neon production branch.
+Demo password: `CareLink123!` (fake demo accounts)
 
-## Test environment
+The app was running locally at `http://localhost:3000` with the API at `http://localhost:4000/api` and connected to the shared Neon demo branch. No database migration or seed command was run during these tests. Only the fake demo accounts were used; the new-account form was opened but not submitted, so no account or fake-data change was added during testing.
 
-- Desktop checks used the page at a full browser viewport, where the layout could span the normal multi-column screens.
-- Phone checks used a 390 px-wide viewport. The home page reported 375 px of document and viewport width, so no horizontal overflow was observed.
-- Tests used the fake demo accounts only. The new-account form was opened but not submitted, so no account or fake-data change was added during testing.
-- PR branch checks used the running local app after switching branches. No database migration or seed command was run during these tests.
+## How the results were recorded
 
-## Evidence convention
+Each check was run in a real browser. A check is marked `Pass` only when the expected page or state was visible and matched the requirement. Amounts are shown the way the app displays them (for example `30 000,000 DT`).
 
-A result is `Pass` only when the expected page or state was visible in the browser and matched the tested requirement. It is `Blocked` when authentication or an external service prevented the check. A problem gets an issue only when it is reproduced on `main` and is observable to another person with the steps.
+The eight scenarios from the review were run end to end. After testing, the demo was returned to a clean state: Sami's expenses are back to the four seed entries and Ines's test booking was cancelled, so no upcoming appointment remains.
 
-## Visitor
+## 1. Booking, confirmation, move and cancellation (Ines)
 
-| What I did | What I expected | What happened | Result |
-|---|---|---|---|
-| Opened the home page | Public searches and links for doctors, medicines and pharmacies | The home page loaded with specialty/city search, medicine search, pharmacy links and the public emergency link | Pass |
-| Opened `/abc` | A French 404 page instead of Next.js' default page | `/abc` showed "Page introuvable", with links to the home page and doctor search | Pass |
-| Opened `/register` at 390 px | The account form fits on a phone | The patient/doctor form loaded and the page had no horizontal overflow | Pass |
-| Checked the home page at 390 px | The layout fits the phone viewport | `documentElement.scrollWidth` was 375 and `clientWidth` was 375 | Pass |
-| Opened `/doctors` | The public doctor search loads | The page title and h1 were "Trouver un médecin" | Pass |
-| Opened `/medicines` | The public medicine search loads | The page title and h1 were "Médicaments" and "Trouvez votre médicament" | Pass |
-| Opened `/pharmacies` | The public pharmacy search loads | The page title and h1 were "Pharmacies" and "Trouver une pharmacie" | Pass |
-| Opened `/labs` | The public laboratory search loads | The page title and h1 were "Laboratoires" and "Laboratoires d'analyses" | Pass |
-| Opened `/urgence` | The public emergency page loads | The page title and h1 were "Urgence" | Pass |
-
-## New account
+Account: `ines@carelink.test`. Doctor: Dr Amira Demo-Trabelsi.
 
 | What I did | What I expected | What happened | Result |
 |---|---|---|---|
-| Opened `/register` | A patient or doctor account can be created | The form loaded with patient/doctor choices, name, email, phone, password and password confirmation fields | Pass |
-| Did not submit the form | No invented account should be added during manual testing | The form was not submitted; no demo data was changed | Pass |
+| Opened Dr Amira's profile and booked a free slot on Tuesday 22 December 2026 at 09:00 | A pending request is created and the patient is told the doctor must confirm it | The page showed "Demande envoyée. Le Dr Amira Demo-Trabelsi doit la confirmer." | Pass |
+| The secretary logged in, opened the 22 December board and confirmed Ines's request | The appointment becomes confirmed | The board card read "Ines Demo-Bouzid, Mardi 22 décembre, 09:00 à 09:30, Confirmer/Refuser"; after confirming, the appointment was confirmed | Pass |
+| Ines opened Mes rendez-vous | The confirmed appointment is listed with the actions to move or cancel it | The card showed "Mardi 22 décembre 2026, 09:00 à 09:30, Confirmé" with Annuler and Déplacer | Pass |
+| Ines clicked Déplacer, chose 09:30 and requested the move | A move request is created and the patient is told the appointment stays as it is until the cabinet accepts | The page showed the new slots and "Votre rendez-vous reste prévu tant que le cabinet n'a pas accepté la nouvelle heure"; the move request was submitted | Pass |
+| Ines cancelled the appointment | The cancellation is confirmed and the appointment leaves the upcoming list | The dialog said "Annuler le rendez-vous avec Dr Amira Demo-Trabelsi, mardi 22 décembre 2026 à 09:00"; after confirming, the appointment was cancelled and Mes rendez-vous showed "Aucun rendez-vous à venir" | Pass |
+| Ines opened Notifications | A notification about the appointment is visible | The notifications page showed a message about the Amira appointment | Pass |
+| Cleanup | The demo should not keep test bookings | The test booking was cancelled and no upcoming Amira appointment remained. Earlier cancelled 22 December entries remain in the history from previous test runs | Pass |
 
-## Patient
+## 2. Sami expenses: invalid amount, add, edit and delete
 
-Account: `sami@carelink.test`
-
-| What I did | What I expected | What happened | Result |
-|---|---|---|---|
-| Logged in | Redirect to the patient home page | Redirected to `/patient`, with "Bonjour Sami" | Pass |
-| Checked the patient home | Next appointment, doses, notifications and quick links | It showed tomorrow's confirmed appointment, 4 doses, 11 unread notifications, treatments and quick links | Pass |
-| Opened `/patient/expenses` | Expense totals and four Sami expenses | It showed 2026 totals, the add form and 4 expense cards | Pass |
-| Checked a `to_send` expense on PR #70 | A 60-day CNAM deadline appears | The Lina consultation showed "À envoyer à la CNAM avant le 14 février 2027" | Pass |
-| Checked sent, refused and reimbursed expenses on PR #70 | No CNAM deadline line for other statuses | No deadline line appeared on those cards | Pass |
-
-## Doctor
-
-Account: `dr.amira@carelink.test`
+Account: `sami@carelink.test`. Seed state: four expenses (16 December Lina consultation 60,000 DT À envoyer; 10 December analyses 30,000 DT Envoyé; 23 October medicines 23,450 DT Refusé; 21 October consultation 50,000 DT Remboursé with 35,000 DT received).
 
 | What I did | What I expected | What happened | Result |
 |---|---|---|---|
-| Logged in | Redirect to the doctor dashboard | Redirected to `/doctor/dashboard`, with "Bonjour Dr Demo-Trabelsi" | Pass |
-| Checked today's board | Today's appointments, requests and waiting room | It showed Sami and Ines confirmed, 2 pending requests, 2 unread notifications and an empty waiting room | Pass |
+| Opened Mes dépenses | The four seed expenses and the totals are shown | The page showed four cards and the 2026 totals | Pass |
+| Submitted the amount `abc` | The invalid amount is rejected and no expense is added | A validation alert was shown and the card count stayed at 4 | Pass |
+| Added 25,000 DT with the payee "Cabinet test Khalil" | A new expense card is created | The count went from 4 to 5; the new card read "Consultation 21 décembre 2026 · Cabinet test Khalil 25 000,000 DT À envoyer" | Pass |
+| Edited that card to 30,000 DT | The amount is saved on the same card | The card showed "30 000,000 DT" after the edit | Pass |
+| Deleted the test card | The card is removed and the demo returns to the seed state | The count went from 5 back to 4 | Pass |
+| Cleanup | No test expense should remain | The count was 4, matching the four seed entries | Pass |
 
-## Secretary
+Note: an expense added through the form displays its amount with a space as the thousands separator and three decimals (`30 000,000 DT`), while seed entries display `60,000 DT`. This is a formatting inconsistency, not a failure of the checked flow.
 
-Account: `secretary@carelink.test`
+## 3. Family "Pour qui ?" on Rendez-vous
 
-| What I did | What I expected | What happened | Result |
-|---|---|---|---|
-| Logged in | Redirect to the front desk | Redirected to `/secretary`, with a doctor selector for Dr Amira and Dr Karim | Pass |
-| Checked today's board | The selected doctor's appointments and requests | It showed confirmed appointments, 2 pending requests and an empty waiting room | Pass |
-| Opened `/secretary/calendar` on `main` | The current and next weeks render | The 21-27 December 2026 week showed both doctors and appointments; the next week could be opened | Pass |
-| Changed to next week on PR #71 with a delayed API response | The old title/cards do not stay visible while loading | The title changed to "Semaine", all week buttons disabled, and "Chargement…" replaced the day cards | Pass |
-
-## Pharmacist
-
-Account: `pharmacie@carelink.test`
+Account: `sami@carelink.test`.
 
 | What I did | What I expected | What happened | Result |
 |---|---|---|---|
-| Logged in | Redirect to the pharmacy management page | Redirected to `/pharmacy` as Pharmacie Centrale | Pass |
-| Checked stock, hours and duties | Stock controls, weekly hours and on-duty periods | Stock rows, 8 opening-hour groups, and one duty were visible | Pass |
+| Opened Mes rendez-vous and changed the "Pour qui ?" selector from Moi to Lina | The page switches to Lina's context and shows the related prompt | The page showed the "agissez pour Lina" prompt/context | Pass |
 
-## Laboratory
+## 4. Medicine search and "Où le trouver" (Sami)
 
-Account: `labo@carelink.test`
-
-| What I did | What I expected | What happened | Result |
-|---|---|---|---|
-| Logged in | Redirect to the laboratory page | Redirected to `/lab` as Laboratoire Démo Pasteur | Pass |
-| Checked patients, results and analyses | Send controls and existing results | Sami appeared as the authorized patient, 2 results were listed, and 4 analyses were editable | Pass |
-
-## Admin
-
-Account: `admin@carelink.test`
+Account: `sami@carelink.test`.
 
 | What I did | What I expected | What happened | Result |
 |---|---|---|---|
-| Logged in | Redirect to administration | Redirected to `/admin` | Pass |
-| Checked doctor, user and creation controls | Pending doctor, users and creation forms | Dr Rania appeared in the pending list, 22 users appeared across 2 pages, and secretary/specialty/city forms were visible | Pass |
+| Opened /medicines and searched `amoxicilline` | Matching medicines are listed | The results included Amoxidemo 1 g, Moxifict 1 g and Amoxitest 1 g | Pass |
+| Opened a real result (Amoxidemo 1 g, not the scanner page) | The medicine detail page opens | The detail page loaded for Amoxidemo 1 g | Pass |
+| Checked the "Où le trouver" section | Pharmacy locations and availability are shown | The section showed Pharmacie Centrale Tunis (open, low stock) and the city search | Pass |
+
+## 5. Admin: find Dr Rania to verify
+
+Account: `admin@carelink.test`.
+
+| What I did | What I expected | What happened | Result |
+|---|---|---|---|
+| Opened /admin and selected the "À vérifier" tab | Pending doctors are listed with an action to verify | Dr Rania appeared in the pending list and a "Vérifier" button was present (not clicked) | Pass |
+
+## 6. Phone at 390 px
+
+| What I did | What I expected | What happened | Result |
+|---|---|---|---|
+| Ran the doctor search and booking flow at 390 px | No horizontal overflow | On /doctors, `scrollWidth - clientWidth` was 0 px; the booking box also had 0 px overflow | Pass |
+
+## 7. PR #70 CNAM deadline check (branch)
+
+PR #70 was not merged into `main` when these tests ran, so this check was made on the PR branch.
+
+| What I did | What I expected | What happened | Result |
+|---|---|---|---|
+| Checked a `to_send` Lina expense | A 60-day CNAM deadline appears | The card showed "À envoyer à la CNAM avant le 14 février 2027" | Pass |
+| Checked sent, refused and reimbursed expenses | No CNAM deadline line for those statuses | No deadline line appeared on those cards | Pass |
+
+## Other smoke checks
+
+| What I did | What I expected | What happened | Result |
+|---|---|---|---|
+| Opened `/abc` | A French 404 page instead of the Next.js default | "/abc" showed "Page introuvable" with links to the home page and doctor search | Pass |
+| Opened `/register` at 390 px | The account form fits on a phone | The patient/doctor form loaded with no horizontal overflow | Pass |
+| Opened `/doctors`, `/medicines`, `/pharmacies`, `/labs` and `/urgence` | Each public page loads with its expected heading | The pages loaded with their expected titles and headings | Pass |
+| Opened the patient home as Sami | The home shows the next appointment, doses, notifications and quick links | The patient home loaded with those sections | Pass |
+| Opened the doctor dashboard as Dr Amira | Today's board, requests and notifications are shown | The dashboard loaded with the expected board and notifications | Pass |
+| Opened the secretary board | The doctor selector and the selected doctor's appointments/requests are shown | The board loaded with the expected appointments and requests | Pass |
+| Opened the pharmacist page | Stock, hours and on-duty controls are shown | The page loaded with stock rows, opening hours and a duty | Pass |
+| Opened the laboratory page | Patients, results and analyses are shown | The page loaded with the authorized patient, results and editable analyses | Pass |
+| Opened the admin page | Doctor, user and creation controls are shown | The page loaded with the pending doctor, users and creation forms | Pass |
 
 ## Problems found
 
-No application defect was found during these browser tests.
+No application defect was reproduced on `main` during these tests.
 
-The following items were status checks rather than runtime defects:
+- The CNAM deadline check (section 7) was run on the PR #70 branch because PR #70 was not merged into `main` at test time.
+- The stale-week loading row from PR #71 was removed from this report per the review; PR #71 was not merged, so no claim is made about it here.
 
-- PR #70 was not merged into `main`, so the CNAM deadline only appeared while testing the PR branch.
-- PR #71 was not merged into `main`, so the stale-week loading fix only appeared while testing the PR branch.
-
-No GitHub issue was opened because no problem was reproduced on `main`.
+No GitHub issue was opened because no failure was reproduced on `main`.
