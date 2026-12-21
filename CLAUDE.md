@@ -39,7 +39,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 5, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Before starting:* follow "First-time setup". Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, do task 5, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
 Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21). Give Copilot this file and the task you are doing, and read every change it makes before you commit: you must be able to explain each line to the professor.
 
