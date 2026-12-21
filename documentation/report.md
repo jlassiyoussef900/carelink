@@ -10,14 +10,14 @@
 | 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
 | 4. Existing solutions | Youssef | First text (21 Dec), from the public pages read that day; ApothiCare not loaded |
 | 5. What CareLink does | Each their features | Both parts written (21 Dec), with eight pictures |
-| 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
+| 6. How it is used | Both | First text by Youssef (21 Dec), story 3 to check by Oumayma; doc 05 filled |
 | 7. Architecture | Oumayma | First text, 21 December |
 | 8. Design patterns | Oumayma | First text, 21 December |
 | 9. Database | Oumayma | First text and diagrams, 21 December |
 | 10. Security and privacy | Youssef | First text (21 Dec), to read by Oumayma; the quality table can fill doc 04 |
 | 11. Interface and accessibility | Oumayma | First text and picture, 21 December |
 | 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
-| 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
+| 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 14. Limits and future | Both | First text by Oumayma, 21 December |
 | 15. Conclusion | Both, last | To write |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
@@ -170,13 +170,46 @@ A patient copies their treatments from the prescription; CareLink reminds them o
 
 ## 6. How it is used
 
-*Writer: both. Sources: docs 03 and 11. This text also fills doc 05.*
+Three stories show how the features of section 5 work together. They use the demo accounts (doc 06), so anyone can follow them. Doc 05 lists the user stories of each role.
 
-Three stories, each with its steps and screenshots:
+### Story 1: Ines sees a doctor
 
-1. **A patient sees a doctor:** search, request, confirmation, check-in, waiting room, consultation, summary in the record.
-2. **A parent helps a child:** child profile, booking for the child, notification to the parent.
-3. **A patient finds a medicine:** treatment almost finished, notice, other brand, pharmacy that has it.
+Ines wants to see a doctor this week.
+
+1. **Search.** On the home page, without logging in, she searches for a doctor in her city. Each result shows the doctor's next free time, and she sorts by the earliest one.
+2. **Request.** On Dr Amira's page she chooses Thursday at 9:30. She is asked to log in, comes back to the same page, and sends the request. It shows as « Demande à confirmer » in « Mes rendez-vous ».
+3. **Confirmation.** At the clinic, the secretary sees the request on « Accueil du cabinet » and confirms it. Ines gets a notification. If another patient had asked for the same time, that request is closed and that patient is told.
+4. **Reminders.** The day before and again on the morning, Ines is reminded of the appointment; the first reminder asks her to cancel if she can't come, so the time can go to someone else.
+5. **Arrival.** On Thursday the secretary checks her in. On her phone, Ines sees her place in the queue, the number of patients ahead (never their names) and an estimated wait, always called an estimate.
+6. **Her turn.** She is told when she is next, then when Dr Amira starts the consultation.
+7. **After.** Ines has shared her medical record with Dr Amira. After the consultation, Dr Amira writes a short summary with a follow-up date. Ines reads it in « Mon dossier », marked as written by Dr Amira, next to what she wrote herself.
+
+![The waiting room on a phone: third in line, about 40 minutes](images/phone-waiting-room.png)
+
+### Story 2: Sami helps his daughter Lina
+
+Sami's daughter Lina is 8. She has no account; Sami manages everything for her.
+
+1. **Lina's profile.** In « Ma famille », Sami creates a profile for Lina and confirms that he is her legal guardian. Lina can't log in: she has no email and no password.
+2. **Booking for Lina.** On a doctor's page, the booking box asks « Pour qui ? ». Sami chooses Lina, and the request is in Lina's name.
+3. **Notifications.** When the clinic confirms, the notification reaches Sami, with Lina's name, since Lina has no account.
+4. **Lina's pages.** On « Rendez-vous », « Traitements » or « Dossier médical », Sami switches « Pour qui ? » to Lina. Each page says clearly whose information it shows.
+5. **The cost.** Sami notes the consultation in « Mes dépenses », marked « pour Lina », with the status « À envoyer », and follows the CNAM refund himself.
+6. **Help for an adult.** Ines, a relative, asks Sami to help with her appointments and treatments, but not her record. She opens those two areas to him; Sami accepts. Ines can take them back at any time, and the history says that Sami acted, not Ines.
+
+![Ma famille: Lina's profile, and Ines who lets Sami help](images/family.png)
+
+### Story 3: Sami finds his medicine
+
+Sami follows a treatment that his doctor prescribed.
+
+1. **The treatment.** In « Traitements », Sami copies the treatment from his prescription: the medicine, his dose as written by the doctor, the times, the number of units. CareLink never chooses or changes a dose. It reminds him of each dose, and he marks it taken or missed.
+2. **Almost finished.** When 5 days or fewer are left, CareLink warns him and sends one notification. The warning says that the medicine is out of stock, and that another brand with exactly the same molecule, dosage and form is in stock.
+3. **The other brand.** On the medicine's page, Sami sees the other brands, those in stock first, with « Demandez conseil à votre pharmacien » before any change.
+4. **Where to find it.** « Où le trouver » lists the pharmacies that have it, and he can keep only those open now or on duty (*de garde*).
+5. **When nobody has it.** For a medicine that no pharmacy has, Sami presses « Me prévenir quand il revient ». As soon as a pharmacy saves it in its stock, he gets one notification, with « Voir où le trouver ».
+
+![A treatment almost finished, out of stock, with another brand in stock](images/report-treatments.png)
 
 ## 7. Architecture
 
@@ -513,13 +546,49 @@ No automatic tests of the web pages themselves (only the browser checks), no tes
 
 ## 13. How we worked
 
-*Writer: both. Sources: `CLAUDE.md`, doc 13, the pull requests.*
+### The team
 
-- Who built what (the plan tables in `CLAUDE.md`).
-- One branch per feature, one pull request, reviewed by the other person. Show one review that found a real bug.
-- **Exception to mention if asked:** PR #4 was merged by its author, without a review.
-- Five important decisions and why (doc 13).
-- **How we used AI:** we each worked with Claude, which wrote code, tests and documentation; we chose, tried and reviewed. The commits say so. *Check what the professor asks to declare.*
+CareLink was built by Youssef Jlassi and Oumayma Ben Taher from 15 to 22 December 2026, with the report and the demo on the 23rd and 24th. Mohamed Khalil Saddem joined on 19 December; he worked on testing and one small feature.
+
+| Person | What they built |
+|---|---|
+| **Youssef** | Login and accounts, doctor search and its filters, booking, « Mes rendez-vous », moving appointments, medical record, family, health expenses, administration and its statistics, the new look of the site (home pages, menus, the patient's home), the README |
+| **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the architecture documents |
+| **Khalil** | The CNAM deadline in « Mes dépenses » (#70), the manual test report (#73), and his name in the README (#38) |
+
+On 21 December, `main` had 228 commits (127 by Youssef, 98 by Oumayma, 3 by Khalil) and 65 merged pull requests. *Count again on the 23rd.*
+
+### How we organised the work
+
+- **One branch per feature, one pull request, reviewed by another person.** Nobody merges their own work without a review: since 19 December GitHub refuses any change to `main` without a pull request and an approval, administrators included. All branches are kept, so the history of each feature stays visible.
+- **One shared file, `CLAUDE.md`,** at the root of the repository: the plan with an owner and a status for each feature, "next tasks" for each person, requests between us, and a session log where each work session ends with what was done, where it stopped and what comes next. Each of us read it at the start of every session.
+- **One shared database** on Neon, with strict rules: only one person changes the schema at a time, every change is a migration in a pull request, and nobody accepts a reset. Tests ran on temporary copies of the database.
+- **A plan ordered by need** (decided on 17 December): what makes CareLink useful first, then the rest. What didn't fit is listed in section 14.
+- Khalil had read access only, and worked from his own copy (fork) of the repository, with written step-by-step tasks.
+
+### A review that found a real bug
+
+When Oumayma built the laboratories (#39), a laboratory could send a result to a patient who had allowed it. In the review, Youssef noticed the order of two steps: the code checked the permission first, and locked the patient's row after. If the patient withdrew the permission, or deleted their account, at that very moment, the result could still be sent. Oumayma reversed the order, so the patient is locked before the check, and added a test that runs both actions at the same moment on two real database connections. The test fails with the old order and passes with the new one.
+
+Reviews also caught smaller things: a build that failed on one page (#14), a migration error (#25), messages still in English, and focus lost for keyboard users. **One exception:** pull request #4, on the first day, was merged by its author without a review.
+
+### Five decisions and why
+
+| Decision | Why |
+|---|---|
+| **One application split into modules,** not microservices (15 December) | Two people, nine days: one program to run and test, but each of us in our own modules (section 7) |
+| **The database refuses double bookings** (15 December) | The code alone can't stop two requests arriving at the same moment; a database constraint can (section 9) |
+| **A booking is a request the clinic confirms** (17 December) | Doctors keep control of their day, and several patients may ask for one time |
+| **The patient decides who sees their record** (18 December) | Health information belongs to the patient: being a doctor opens nothing (section 10) |
+| **The final product, not only the minimum** (17 December) | The minimum was ready early; we built the rest of the brief in order of need instead of stopping |
+
+More than 100 decisions, each with its reason, are in doc 13.
+
+### How we used AI
+
+We each worked with an AI assistant. Youssef and Oumayma used **Claude Code** (Anthropic), and Khalil used **GitHub Copilot**. The assistant wrote most of the code, the tests and the documentation, from our instructions. **We decided** what to build, the rules and the design; **we reviewed** every pull request, often asking for changes; and **we tested** each feature in the browser. Every pull request made with Claude Code says so in its description, and most commits name Claude as co-author.
+
+We kept the same rule inside CareLink: the AI that reads a prescription or a document only copies text, which the patient checks, and it never diagnoses or advises.
 
 ## 14. Limits and future
 
