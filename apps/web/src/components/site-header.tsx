@@ -28,6 +28,11 @@ const links: { href: string; text: string; role?: Role }[] = [
   { href: "/admin", text: "Administration", role: "admin" },
   { href: "/doctor/dashboard", text: "Mes consultations", role: "doctor" },
   { href: "/secretary", text: "Accueil du cabinet", role: "secretary" },
+  {
+    href: "/secretary/calendar",
+    text: "Calendrier du cabinet",
+    role: "secretary",
+  },
 ];
 const icons: Partial<Record<string, IconName>> = {
   "/doctors": "calendar",
