@@ -56,7 +56,7 @@ const icons: Partial<Record<string, IconName>> = {
 };
 
 const barItem =
-  "inline-flex min-h-11 items-center gap-1 rounded-[10px] px-2.5 text-sm hover:bg-[#E6F5F1] aria-[current=page]:font-semibold aria-[current=page]:text-[#0B5750] aria-[current=page]:underline aria-[current=page]:underline-offset-8";
+  "inline-flex min-h-11 items-center gap-1 rounded-[10px] px-2.5 text-sm transition-colors duration-200 hover:bg-[#E6F5F1] aria-[current=page]:font-semibold aria-[current=page]:text-[#0B5750] aria-[current=page]:underline aria-[current=page]:underline-offset-8";
 const groupTitle = "px-3 pt-4 pb-1 text-sm text-[#2F524C]";
 
 type MenuLink = { href: string; text: string };
@@ -64,7 +64,7 @@ type MenuLink = { href: string; text: string };
 export function SiteHeader() {
   const { loading } = useAuth();
   return (
-    <header className="relative border-b border-[#DCEBE8] bg-white">
+    <header className="sticky top-0 z-30 border-b border-[#DCEBE8]/80 bg-white/85 backdrop-blur-md backdrop-saturate-150">
       <nav
         aria-label="Menu principal"
         className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5"
@@ -190,7 +190,7 @@ function Menu() {
             </Link>
             <Link
               href="/register"
-              className="ml-1 inline-flex min-h-11 items-center rounded-[10px] bg-[#0F766E] px-4 text-sm font-semibold text-white hover:bg-[#0B5750]"
+              className="ml-1 inline-flex min-h-11 items-center rounded-[10px] bg-[#0F766E] bg-[linear-gradient(180deg,#0F766E,#0B6760)] px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_14px_-6px_rgb(11_87_80/0.6)] transition-[background,box-shadow,transform] duration-200 hover:bg-[#0B5750] hover:bg-none motion-safe:active:scale-[0.97]"
             >
               Créer un compte
             </Link>
