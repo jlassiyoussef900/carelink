@@ -39,7 +39,13 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, do task 5, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Work from a fork.* You can read the repository but not push to it, so your branches live in your own copy:
+1. Once: on https://github.com/jlassiyoussef900/carelink click **Fork** (owner: `khalilsaddem4-hash`, keep "Copy the main branch only" ticked). Then clone **your fork**, not the original: `git clone https://github.com/khalilsaddem4-hash/carelink.git && cd carelink`, and add the original as `upstream`: `git remote add upstream https://github.com/jlassiyoussef900/carelink.git`. Check with `git remote -v`: `origin` is your fork, `upstream` is the original.
+2. Before each task, bring your `main` up to date with the original: `git checkout main && git pull upstream main && git push origin main`. Then `git checkout -b <branch>`.
+3. Push the branch to your fork: `git push -u origin <branch>`. Open the pull request **into `jlassiyoussef900/carelink`, base `main`** (GitHub offers it after the push, or `gh pr create --repo jlassiyoussef900/carelink --base main`). Tick "Allow edits by maintainers", so Youssef or Oumayma can fix a small thing.
+4. If the review asks for changes, commit on the same branch and `git push` again: the pull request updates itself. If `main` moved meanwhile: `git pull upstream main` on your branch, fix any conflict, push.
+
+*Before starting:* follow "First-time setup", but clone your fork as in step 1 above. Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, do task 5, which needs no database. For each task: step 2 above. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
 Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21). Give Copilot this file and the task you are doing, and read every change it makes before you commit: you must be able to explain each line to the professor.
 
