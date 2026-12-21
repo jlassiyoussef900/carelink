@@ -19,7 +19,7 @@
 | 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 14. Limits and future | Both | First text by Oumayma, 21 December |
-| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" to write by each |
+| 15. Conclusion | Both, last | Draft (21 Dec); Youssef's "What we learned" written, Oumayma's to write |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
 
 ## 1. Summary
@@ -683,8 +683,13 @@ In eight days we built the whole path of section 2, for eight roles, on one appl
 
 *Each of us writes a few lines here, in our own words.*
 
-- **Youssef:** *to write.*
-- **Oumayma:** *to write.*
+**Youssef.** The biggest technical lesson for me was that some rules can't be kept by the code alone. Two patients can ask for the same time at the same moment, and both checks pass before either is saved; only a rule in the database itself stops the double booking. I saw the same kind of problem again when I reviewed the laboratory feature: checking the patient's permission first and locking the record after left a small gap, and a test with two real connections proved it. Since then I look at the order of steps, not only at the steps.
+
+Working with branches, pull requests and reviews taught me that the review is where most problems are found. It is also slower than I expected, so a feature is not finished when the code works but when someone else has read it. Sharing one database made us careful: one wrong command could have deleted both our work, so we wrote the rules down in the CLAUDE.md file and followed them.
+
+Using an AI assistant made us much faster, but it did not decide anything for us. I still had to choose what to build, check that what it wrote matched what I wanted, and test it in the browser myself, as I did during the power cut. When it was wrong, it was usually confidently wrong, so I learned to verify claims against the code. If I started again, I would agree on the shared choices (the language, the look, the validation) on the first day, because changing them later cost us a full day.
+
+**Oumayma.** *To write.*
 
 ## Appendix A. Demo
 
