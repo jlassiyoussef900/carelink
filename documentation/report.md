@@ -14,7 +14,7 @@
 | 7. Architecture | Oumayma | Ready in doc 07 |
 | 8. Design patterns | Oumayma | Ready in doc 08 |
 | 9. Database | Oumayma | Ready in doc 06 |
-| 10. Security and privacy | Youssef | Ready in doc 10; the other quality goals to write (doc 04 is empty) |
+| 10. Security and privacy | Youssef | First text (21 Dec), to read by Oumayma; the quality table can fill doc 04 |
 | 11. Interface and accessibility | Oumayma | Ready in doc 11 |
 | 12. Tests | Youssef | Doc 12, to complete |
 | 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
@@ -129,14 +129,48 @@ Three stories, each with its steps and screenshots:
 
 ## 10. Security and privacy
 
-*Writer: Youssef. Source: doc 10. The other quality goals fill doc 04.*
+CareLink holds health information, so we treated security as part of every feature, not as a final step. The detailed rules, route by route, are in doc 10; this section gives the principles and how they are built.
 
-- Passwords, sessions, limits on tries, forgotten password.
-- Role **and** ownership are checked on every private route.
-- A doctor reads a record only after the patient shares it, and each reading is recorded.
-- Family access: an adult chooses the areas and the family member accepts; it can be withdrawn at any time. A child has no account, so the parent confirms being the guardian. The history says who really acted.
-- What leaves CareLink: the photo of a prescription or the document to read goes to an AI service, only when the user asks, and the pages say so.
-- Don't write that CareLink complies with the law or is approved: nobody checked that.
+### Accounts and sessions
+
+- **Passwords** are hashed with argon2id, which is slow on purpose, so a stolen hash is expensive to crack. The hash never leaves the API.
+- **Sessions** are a signed token, valid 24 hours, kept in an `httpOnly` cookie that JavaScript cannot read. The roles are read from the database on every request, not from the token, so suspending an account takes effect at once.
+- **Limits on tries:** 5 logins, 10 sign-ups and 5 family invitations a minute from one address. A wrong email and a wrong password give the same answer in about the same time, so nobody can test which emails have an account.
+- **Forgotten password:** the link works once, for 30 minutes; the database keeps only a fingerprint of it, and a new password closes every open session. Since CareLink sends no real emails, the messages appear on a test page that only the developer's own computer can open.
+- **Nobody chooses a professional role at sign-up.** Doctors are verified by the administrator before patients can see them; secretary, pharmacist and laboratory accounts are created by the administrator, and each creation is recorded.
+
+### Role and ownership on every private route
+
+Every private route checks two things: **the role** (only a doctor can answer a request) and **the ownership** (only *this* doctor, for *their* appointment). The role is checked before the route runs; the ownership is checked in the service, when the data is read. Someone who has no right to a record gets the same "not found" answer as for a record that doesn't exist, so the answer reveals nothing. Every request body is validated, and unknown fields are refused.
+
+### Health information belongs to the patient
+
+- **Medical record:** being a doctor opens nothing. The patient shares their record with a doctor they have seen, and can withdraw it at any time. Every reading by a doctor and every change is written in an audit log, in the same transaction, so there is no access without its line. Entries are never overwritten: a correction adds a new line and keeps the old one.
+- **Documents** follow the same rule, one document at a time.
+- **What each role does not see:** a secretary sees names, times and statuses, never a record, a note or the reason of a doctor's day off. A laboratory sees only the name and date of birth of the patients who allowed it, and cannot open a result again once sent. The administrator has no route to records, and the history they read never names the patient concerned, because a patient's name next to a doctor's already says who consults whom.
+- **Sensitive by nature:** treatments, expenses and the medicines a patient waits for can reveal an illness, so only the patient sees them (and, for treatments, the family members they allow). Nothing records who searched for which medicine or pharmacy.
+
+### Family access
+
+An adult chooses each area they open to a family member (appointments, treatments, record); all are closed at first, the other person must accept, and either can end it at any time, with effect from the next request. While acting for someone, a helper has only the rights of a patient, even if they are a doctor or an administrator. A child's profile has no email and no password, so nobody can log in as a child; the parent confirms being the guardian. The audit log names who really acted.
+
+### What leaves CareLink
+
+Only one thing: when the patient asks for it, the photo of a prescription or a document is sent to an AI service (Claude, by Anthropic) to read its text. The page says so before sending. What the AI read is marked as such and stays "to check" until the patient confirms it; CareLink never diagnoses, prescribes or changes a dose. Everything else stays in our database, which holds only invented data. No secret is in the repository.
+
+### What we do not claim
+
+We did not check CareLink against Tunisian law on health data, and it is not approved by any authority. Known limits: a copied session token stays valid until it expires (no logout everywhere); emails are not verified; being a child's guardian is declared, not checked against a document; inviting a relative by email shows whether that email has a patient account.
+
+### Other quality goals
+
+| Goal | How CareLink meets it |
+|---|---|
+| **Reliability** | The database itself refuses two accepted appointments of one doctor at the same time, overlapping days off and duties; the rules that matter run in transactions and are tested with requests sent at the same moment |
+| **Maintainability** | One TypeScript application split into modules, validation in one style (Zod), automatic lint and type checks, and a test for each important rule (section 12) |
+| **Usability and accessibility** | One language (French) and one look on every page, phone and computer, keyboard use and announced messages, checked with axe at three widths (section 11) |
+| **Performance** | Fast enough for a demo: most pages answer at once; a login takes about a quarter of a second, on purpose, because of the password hashing |
+| **Honesty of the data** | Every estimate is called an estimate, every text read by AI is marked, and every person and stock is invented |
 
 ## 11. Interface and accessibility
 
