@@ -302,6 +302,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-21, Youssef, `docs/report-youssef`
+- Done: report sections 2 (the idea), 3 (who it helps), 4 (existing solutions), 10 (security and privacy, with a table of the other quality goals) and 12 (tests), and Youssef's features in section 5, with three new screenshots (`family.png`, `expenses.png`, `admin-insights.png`). Oumayma's features in section 5 are marked in italics, with what to write. Doc 02 (competitors) written: the public pages of Med.tn, DabaDoc, TabibNet and Tobba read on 2026-12-21; ApothiCare didn't load. Doc 12: the last test run (164 unit, 371 e2e).
+- Note: the demo account Sami has a profile photo that looks like a real person, uploaded during testing; it is hidden in the screenshots. Remove it before the demo ("Mon compte").
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews, and fills her parts of section 5. **Both** write sections 6, 13, 14, then 1 and 15.
+
 ### 2026-12-21, Youssef, `fix/hand-testing`
 - Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
 - Checked: web build and lint, 164 unit tests. The e2e tests were not run again: the API didn't change.
