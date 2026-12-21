@@ -16,7 +16,7 @@
 | 9. Database | Oumayma | Ready in doc 06 |
 | 10. Security and privacy | Youssef | First text (21 Dec), to read by Oumayma; the quality table can fill doc 04 |
 | 11. Interface and accessibility | Oumayma | Ready in doc 11 |
-| 12. Tests | Youssef | Doc 12, to complete |
+| 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
 | 14. Limits and future | Both | Listed below |
 | 15. Conclusion | Both, last | To write |
@@ -182,11 +182,29 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 
 ## 12. Tests
 
-*Writer: Youssef. Source: doc 12.*
+We tested at three levels. Every pull request says which of them were run, and the reviewer checks it.
 
-- Unit tests for the rules, e2e tests of the API on a real PostgreSQL database, checks in the browser.
-- On 19 December: 160 unit tests and 319 e2e tests. *Count again on the 23rd.*
-- Two stories: the two bookings sent at the same moment, and the search that failed when a doctor was deleted meanwhile.
+| Level | What it checks | How many (21 December) |
+|---|---|---|
+| **Unit tests** | The rules on their own, without a database: which status can follow which, free times, opening hours, waiting estimates, refills | 164 tests in 25 files |
+| **API tests (end to end)** | Real HTTP requests to the API, on a real PostgreSQL database: who may call a route, what is refused, what the database keeps | 371 tests in 32 files |
+| **Browser checks** | Each new page, by hand and in a headless browser, at three widths (1280, 390 and 320 pixels), with the keyboard and the axe accessibility checker | Each feature, before its pull request |
+
+*Count again on the 23rd.*
+
+**How the API tests use the database.** Almost every test runs inside a transaction that is cancelled at the end, so it leaves nothing behind and the tests can share one database. Since the cancelled transactions leave nothing behind, we first ran them on the shared Neon database; later, to work in parallel, on a database on our own computer or a temporary copy of the Neon database (a Neon branch). The tests that need two connections at the same moment commit their rows with a unique tag and delete them afterwards.
+
+**What we test first.** The rules where a mistake would hurt someone: two patients must never get the same time; a doctor without the patient's permission must not read a record; a secretary must not see a doctor's notes; a family member must not do more than the patient allowed. For each, there is a test that tries what should be refused and checks that it is.
+
+### Two stories
+
+**Two bookings at the same moment.** A patient could send the same request twice, for example by clicking twice on a slow connection. Each request checked that the patient had no other appointment at that time, found none, and was saved: two requests for one time. We wrote a test that sends both at exactly the same moment on two real connections; without a fix, it got two successes in 4 runs out of 4. The fix locks the patient's row during the check, so the second request waits, sees the first, and is refused (409). On top of that, the database itself refuses two accepted appointments of one doctor that overlap, whatever the code does. Oumayma later found the same kind of race when two requests for one time are confirmed at the same moment, and fixed it the same way: a test sends three confirmations at once, 20 times, and always gets one success and two refusals.
+
+**The search that failed now and then.** The doctor search sometimes answered with an error, and only when the whole test suite ran at once. The cause: the database library reads a doctor's profile first, then the account in a separate query. When another test deleted a doctor between the two, the profile had no account any more, and the search answered with an error. The search now leaves such a doctor out, and a unit test checks it. The bug was real, not only in the tests: it could happen to a visitor the moment an account is deleted.
+
+### What we did not test
+
+No automatic tests of the web pages themselves (only the browser checks), no test with a real screen reader, and no load test with many users at once. The prescription scan and the document reading were tested with a stand-in for the AI service.
 
 ## 13. How we worked
 
