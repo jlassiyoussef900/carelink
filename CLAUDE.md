@@ -8,7 +8,7 @@ Three people build this project, each on their own computer and GitHub account (
 |---|---|---|
 | Youssef | `jlassiyoussef900` | Co-founder / developer |
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
-| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and use cases |
+| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and small fixes |
 
 Deadline: **24 December 2026** (university project).
 
@@ -45,7 +45,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 3. Push the branch to your fork: `git push -u origin <branch>`. Open the pull request **into `jlassiyoussef900/carelink`, base `main`** (GitHub offers it after the push, or `gh pr create --repo jlassiyoussef900/carelink --base main`). Tick "Allow edits by maintainers", so Youssef or Oumayma can fix a small thing.
 4. If the review asks for changes, commit on the same branch and `git push` again: the pull request updates itself. If `main` moved meanwhile: `git pull upstream main` on your branch, fix any conflict, push.
 
-*Before starting:* follow "First-time setup", but clone your fork as in step 1 above. Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, do task 5, which needs no database. For each task: step 2 above. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Before starting:* follow "First-time setup", but clone your fork as in step 1 above. Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, set up your fork and read docs 03 and 11 to know the app. For each task: step 2 above. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
 Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21). Give Copilot this file and the task you are doing, and read every change it makes before you commit: you must be able to explain each line to the professor.
 
@@ -76,7 +76,7 @@ Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21)
 
 4. **`docs/manual-tests` (23 December).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
 
-5. `docs/use-cases` (22 December, evening, if #50 is not merged): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+The report and the use cases (doc 05) are written by Youssef and Oumayma only (decided by Youssef on 2026-12-21). Your manual tests (task 4) are one of their sources.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -246,7 +246,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
 | 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
-| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
+| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |
@@ -336,6 +336,7 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 ### 2026-12-21, Youssef, `docs/khalil-copilot-tasks`
 - Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
 - Stopped at: PR open, waiting for Oumayma's review.
+- Also: decided by Youssef: the report and the use cases (doc 05) are written by Youssef and Oumayma only; Khalil's use-case task is removed.
 - Next: **Khalil** does tasks 2 and 3 by the evening of 22 December, then the manual tests. **Youssef** or **Oumayma** reviews his PRs quickly.
 
 ### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
