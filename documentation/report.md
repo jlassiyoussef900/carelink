@@ -688,7 +688,7 @@ In eight days we built the whole path of section 2, for eight roles, on one appl
 
 ## Appendix A. Demo
 
-*About 10 minutes. One person presents, the other clicks; change halfway. Accounts: doc 06, "Demo accounts".*
+*About 10 minutes. One person presents, the other clicks; change halfway. Accounts: doc 06, "Demo accounts". What to click and say at each step, with a picture of each: `documentation/demo-script.md`. Rehearsed on 21 December on a copy of the database: every step works.*
 
 | # | Who | Show | Point to make |
 |---|---|---|---|
@@ -711,7 +711,9 @@ In eight days we built the whole path of section 2, for eight roles, on one appl
 - Rehearse as often as you like, then run `npm run db:seed` again: it removes every appointment between a demo patient and a demo doctor, with its summary. Use only the demo accounts. Another account with a confirmed appointment at a demo time (9:00 or 9:30 with Dr Amira, for example) would make the command fail, and one at 10:00 would block step 6.
 - The demo data puts Sami in the waiting room only on a weekday. The 24th is a Thursday.
 - **Step 6 only works before 10:00.** Later, the app rightly refuses to confirm a time that has passed. If the demo is after 10:00, prepare two requests for the same time on the next day, from Walid and Nour.
-- Use two browsers (or a private window), so that two people stay logged in.
+- Log in to each account in its own window before starting, and keep them open: logins are limited to 5 a minute, and the demo uses 8 accounts.
+- The seed doesn't remove what someone added by hand while testing: check that Sami has no photo and no extra entry in his record or documents.
+- Confirming a request when another asks for the same time opens the browser's "OK" box; whoever clicks presses OK.
 - Load every page once before starting: the database sleeps when nobody uses it, and the first answer is slow.
 - Plan B without internet: a recorded video of the same steps, and the screenshots.
 
