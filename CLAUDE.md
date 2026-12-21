@@ -28,7 +28,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 *Now*
 1. #64 `feature/stock-alerts` (row 18) and #65 `feature/emergency-page` (row 19) were reviewed and merged by Youssef on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
-2. #66 `feature/multi-doctor-calendar` (row 17) was reviewed and merged by Youssef on 2026-12-21, with two small notes in the review (none blocking). #67 (`fix/hand-testing`, Youssef) waits for your review. Building stops on the evening of 22 December.
+2. #66 `feature/multi-doctor-calendar` (row 17) was merged by Youssef on 2026-12-21; you reviewed and merged #67 (`fix/hand-testing`). In review, waiting for Youssef: `fix/calendar-week-loading` (note 1 of the #66 review). Building stops on the evening of 22 December.
 3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -301,6 +301,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Oumayma, `fix/calendar-week-loading`
+- Done: reviewed and merged #67 (`fix/hand-testing`). Then note 1 of Youssef's #66 review: while another week loads, "Calendrier du cabinet" shows "Chargement…" instead of the old week under the new title (the data is used only when `weekStart` is the Monday of the asked week, `mondayOf` in `doctor/calendar/dates.ts`). The week buttons now count the weeks themselves (`otherWeek`), so they stay usable while loading and the keyboard focus stays on them. Note 2 (the doctors shown are forgotten on reload) stays as it is, as agreed. No API change, no migration. Doc 11.
+- Checked: web build and lint, and in headless Chrome as the demo secretary at 1280 and 390 px with a slowed API: "Chargement…" during the load, the right week after, the focus on "Semaine suivante", no sideways scrolling.
+- Stopped at: PR open, waiting for Youssef.
+- Next: **Youssef** reviews. **Oumayma** tries the AI with a real key, then the report.
 
 ### 2026-12-21, Youssef, `fix/hand-testing`
 - Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
