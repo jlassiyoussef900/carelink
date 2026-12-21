@@ -29,7 +29,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 *Now*
 1. Everything up to #67 is merged (#64, #65 and #66 reviewed and merged by Youssef on 2026-12-20 and 21; #67, Youssef's hand-testing fixes, also merged). The shared database has every migration (checked on 2026-12-21). #66 had two small notes: the old week stays on screen while the next loads (fixed in #69, waiting for review), and the hidden doctors are forgotten on reload.
 2. #69 `fix/calendar-week-loading`: waiting for Youssef's review. #68 (Youssef) gives the same fix to Khalil: one of the two must go. Building stops on the evening of 22 December.
-3. The report: first text of sections 7, 8, 9 and 11 in `docs/report-oumayma` (2026-12-21). Still to do: the five ER diagrams of section 9 and the before-and-after picture of section 11; your features in 5; recount the figures on the 23rd.
+3. The report: sections 7, 8, 9 and 11 are written, with the five diagrams and the before-and-after picture (PR #72, waiting for Youssef). Still to do: your features in 5; recount the figures on the 23rd.
 4. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -309,7 +309,8 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Not done: the scan with a real AI key (no key in `.env.local` yet).
 - Stopped at: PR open, documentation only. Diagrams and the picture are marked *Insert* in the text.
 - Later: `main` merged in (#66, #67, #38); section 14 of the report no longer lists the secretary's calendar as not built.
-- Next: **Youssef** reads the four sections and reviews #69. **Oumayma**: the AI key test, then the diagrams.
+- Later: the five diagrams of section 9 (every one of the 35 tables, by topic; doc 06 has the columns) and the before-and-after picture of section 11 (`documentation/images/report-dashboard-*.png`: Dr Amira's dashboard just before #10 and today, both built from git and run on a temporary Neon branch with the demo data of the same day). The posted PR is #72; #69 is kept and Khalil was asked to close #71 (comments on #68 and #71).
+- Next: **Youssef** reads the four sections (#72) and reviews #69. **Oumayma**: the AI key test, then her features in section 5.
 
 ### 2026-12-21, Youssef, `fix/hand-testing`
 - Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.

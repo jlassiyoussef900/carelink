@@ -13,9 +13,9 @@
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
 | 7. Architecture | Oumayma | First text, 21 December |
 | 8. Design patterns | Oumayma | First text, 21 December |
-| 9. Database | Oumayma | First text, 21 December; diagrams to insert |
+| 9. Database | Oumayma | First text and diagrams, 21 December |
 | 10. Security and privacy | Youssef | Ready in doc 10; the other quality goals to write (doc 04 is empty) |
-| 11. Interface and accessibility | Oumayma | First text, 21 December; picture to insert |
+| 11. Interface and accessibility | Oumayma | First text and picture, 21 December |
 | 12. Tests | Youssef | Doc 12, to complete |
 | 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
 | 14. Limits and future | Both | Listed below |
@@ -190,7 +190,7 @@ const transitions: Transition[] = [
 
 The database is PostgreSQL 18 on Neon, used through Prisma 7. On 21 December it has 35 tables and 16 migrations. Every change of the schema is a migration, reviewed in a pull request, and only one person changes the schema at a time, because we share one database.
 
-**The diagram, by topic.** The full diagram is in doc 06; on paper it is split into five parts:
+**The diagram, by topic.** 35 tables don't fit on one page, so the diagram is split into five parts:
 
 | Topic | Main tables |
 |---|---|
@@ -200,7 +200,92 @@ The database is PostgreSQL 18 on Neon, used through Prisma 7. On 21 December it 
 | Medicines | `medicines`, `treatments`, `treatment_intakes`, `stock_alerts` |
 | Places | `pharmacies`, `pharmacy_hours`, `pharmacy_duties`, `pharmacy_stock`, `labs`, `lab_services` |
 
-*Insert the five diagrams here, drawn from the `erDiagram` of doc 06.*
+Each diagram shows the tables of one topic and the links between them. A table of another topic (such as `users` or `patient_profiles`) appears again where a link needs it. Columns are in doc 06.
+
+**1. Accounts**
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : has
+    users ||--o| patient_profiles : "may be"
+    users ||--o| doctor_profiles : "may be"
+    users |o--o| photos : shows
+    users ||--o{ password_resets : asks
+    users |o--o{ audit_logs : performs
+    users ||--o{ doctor_secretaries : "works as secretary"
+    doctor_profiles ||--o{ doctor_secretaries : "is helped by"
+    users ||--o{ family_links : "helps through"
+    patient_profiles ||--o{ family_links : "is helped through"
+    cities |o--o{ patient_profiles : "lives in"
+    cities ||--o{ doctor_profiles : "works in"
+    specialties ||--o{ doctor_profiles : practises
+```
+
+**2. Appointments**
+
+```mermaid
+erDiagram
+    doctor_profiles ||--o{ availabilities : "works during"
+    doctor_profiles ||--o{ doctor_time_off : "is away during"
+    doctor_profiles ||--o{ appointments : gives
+    patient_profiles ||--o{ appointments : books
+    appointments |o--o| appointments : "rescheduled from"
+    appointments ||--o| consultation_notes : "has a private note"
+    doctor_profiles ||--o{ consultation_notes : writes
+    users ||--o{ notifications : receives
+    appointments |o--o{ notifications : "is about"
+```
+
+**3. Health information**
+
+```mermaid
+erDiagram
+    patient_profiles ||--o{ medical_entries : "has in their record"
+    users |o--o{ medical_entries : writes
+    appointments |o--o{ medical_entries : "summarised in"
+    medical_entries |o--o| medical_entries : corrects
+    patient_profiles ||--o{ record_shares : shares
+    doctor_profiles ||--o{ record_shares : "is shown"
+    patient_profiles ||--o{ documents : owns
+    documents ||--|| document_contents : "bytes in"
+    documents ||--o{ document_shares : "is shared by"
+    doctor_profiles ||--o{ document_shares : "is shown"
+    patient_profiles ||--o{ expenses : pays
+    patient_profiles |o--o{ expenses : "is the child of"
+    documents |o--o{ expenses : "is the invoice of"
+```
+
+**4. Medicines**
+
+```mermaid
+erDiagram
+    patient_profiles ||--o{ treatments : takes
+    medicines |o--o{ treatments : "is linked to"
+    treatments ||--o{ treatment_intakes : "has doses marked"
+    patient_profiles ||--o{ stock_alerts : "waits for"
+    medicines ||--o{ stock_alerts : "is awaited in"
+    medicines |o--o{ notifications : "is back in"
+    medicines ||--o{ pharmacy_stock : "is stocked as"
+```
+
+**5. Pharmacies and laboratories**
+
+```mermaid
+erDiagram
+    cities ||--o{ pharmacies : "is in"
+    pharmacies ||--o{ pharmacy_hours : "opens during"
+    pharmacies ||--o{ pharmacy_duties : "is on duty during"
+    pharmacies ||--o{ pharmacy_stock : has
+    pharmacies ||--o{ pharmacy_staff : employs
+    users ||--o{ pharmacy_staff : "works as pharmacist"
+    cities ||--o{ labs : "is in"
+    labs ||--o{ lab_services : offers
+    labs ||--o{ lab_staff : employs
+    users ||--o{ lab_staff : "works at a lab"
+    labs ||--o{ lab_patient_links : "is allowed by"
+    patient_profiles ||--o{ lab_patient_links : allows
+    labs |o--o{ documents : "sends results as"
+```
 
 **Choices worth explaining**
 
@@ -262,7 +347,13 @@ Dates are stored in UTC and always shown in Tunis time. All the data is invented
 
 **How it was checked.** With axe-core, the keyboard and a headless browser, at 1280, 390 and 320 px, each page when it was built (doc 11 lists the dates). **It was not checked with a real screen reader**, and not by people with disabilities.
 
-*Insert one "before and after" picture: the doctor's dashboard before #10 and after #58 (screenshots of demo accounts only).*
+**Before and after.** Dr Amira's dashboard on the same day, with the same demo data: on the left, the version of 17 December, before the new look of the doctor pages (#10); on the right, the version of 21 December, after the new design (#51 to #59). The current patient comes first, the waiting room and the requests are beside the day, and every page shares the menu, the colours and the footer with the emergency number.
+
+| Before (17 December) | After (21 December) |
+|---|---|
+| ![The doctor's dashboard on 17 December](images/report-dashboard-before.png) | ![The doctor's dashboard on 21 December](images/report-dashboard-after.png) |
+
+*Both screenshots use only invented demo accounts, at 1280 px wide. "Confirmer" is missing on both because the requested time, 10:00, had already passed.*
 
 ## 12. Tests
 
