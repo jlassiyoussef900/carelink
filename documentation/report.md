@@ -9,7 +9,7 @@
 | 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
 | 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
 | 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
-| 5. What CareLink does | Each their features | Ready in doc 03, to shorten |
+| 5. What CareLink does | Each their features | Youssef's parts written (21 Dec); Oumayma's marked in italics; 3 screenshots to add |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
 | 7. Architecture | Oumayma | Ready in doc 07 |
 | 8. Design patterns | Oumayma | Ready in doc 08 |
@@ -81,17 +81,53 @@ Each role sees only what it needs. A secretary sees names, times and statuses, n
 
 ## 5. What CareLink does
 
-*Writer: each person their own features. Source: doc 03 (the rules are numbered there).*
+CareLink has eight roles (section 3) and 43 pages (21 December). This section shows its features by group, one paragraph each; the exact rules are numbered in doc 03. **All people, medicines, stocks and pharmacies are invented**, and **CareLink never diagnoses, prescribes or changes a dose.**
 
-One short paragraph and one screenshot each:
+### 5.1 Finding and booking
 
-- **Finding and booking:** search with filters and next free time, booking, moving, cancelling, reminders, notice when a time is freed.
-- **At the clinic:** check-in, waiting list, place in the queue with an estimated wait, calendar, days off, notes and follow-ups.
-- **Health information:** medical record shared by the patient, documents, family access.
-- **Medicines:** search, stock, other brands of the same molecule, pharmacies and duties, treatments with reminders, prescription scan.
-- **Platform:** accounts, verification of doctors, administration.
+**Doctor search (Youssef).** Anyone can search, without an account, by name, specialty and city, and filter by language, consultation type (at the clinic or at home) and free time (today, within 3 or 7 days). Only doctors verified by the administrator appear. Each result shows the doctor's next free time within 14 days, the same as on their booking page, and the list can be sorted by the earliest one. The filters are in the page address, so a search can be shared or bookmarked.
 
-Say clearly: all people, stocks and pharmacies are invented, and CareLink never diagnoses, prescribes or changes a dose.
+![Doctor search with filters and the next free time](images/doctor-search.png)
+
+**Booking (Youssef).** A patient chooses one of the free times on the doctor's page; a visitor is sent to the login page and back. The booking is a request: the doctor or their secretary confirms it. Several patients may ask for the same time, but only one can be confirmed, and the others are told the time went to someone else. A patient can't hold two appointments at the same time, even by sending two requests at the same moment (section 12).
+
+**Moving and cancelling (Youssef).** "Mes rendez-vous" lists the coming appointments, soonest first, and the history. A patient can cancel, or move an appointment to another free time of the same doctor. **A confirmed time is kept until the move is accepted:** the move is a new request, and the old time is given up only when the clinic confirms the new one, in the same transaction. The doctor or the secretary can also move an appointment at once, and the patient is told.
+
+*Oumayma: weekly availability and free times; reminders the day before and on the day; the notice to other patients when a time is freed.*
+
+### 5.2 At the clinic
+
+*Oumayma: the doctor's dashboard (requests, today's appointments, the steps of a consultation); the secretary's desk (check-in, waiting list); the waiting room with the place in the queue and an estimated wait; the doctor's calendar, days off, private notes and follow-ups; the secretary's calendar for several doctors. Screenshot: `images/phone-waiting-room.png` or `images/doctor-dashboard.png`.*
+
+### 5.3 Health information
+
+**Medical record (Youssef).** A patient keeps their conditions, allergies and vaccinations on one timeline, grouped by year, and each entry says who wrote it: the patient, or the doctor by name. Nothing is overwritten: a correction keeps the old version. A doctor sees the record only after the patient shares it with them, and can then add entries and write a summary of each completed consultation, with a follow-up date, which the patient reads in their record. The patient can withdraw the share at any time, and every reading is recorded.
+
+![Medical record: one timeline, with who wrote each entry](images/medical-record.png)
+
+**Family (Youssef).** A parent creates a profile for a child, who has no account, and does everything for them: book, follow treatments, keep the record. An adult can also open chosen areas (appointments, treatments, record) to a relative they trust, who must accept; the patient can change or end it at any time. On every patient page, "Pour qui ?" chooses the person, and the page always says whose information it shows. A child's notifications reach the parent.
+
+*Screenshot to add: "Ma famille" with Lina's profile (Sami, demo data).*
+
+*Oumayma: documents (upload, categories, sharing one with a doctor, text read by AI marked "to check"); laboratories (a patient allows a lab, which sends a result into their documents).*
+
+### 5.4 Medicines
+
+*Oumayma: medicine search, stock and other brands of the same molecule; pharmacies, hours and on-duty days; treatments with intake and refill reminders; "Me prévenir quand il revient"; the prescription scan. Screenshot: a medicine page with "Où le trouver".*
+
+### 5.5 Money, account and platform
+
+**Health expenses (Youssef).** In "Mes dépenses", a patient notes what they paid for care: date, type, amount in dinars, who was paid, and the invoice from their documents. They follow the CNAM reimbursement by hand (to send, sent, reimbursed, refused) and see, for each year, what they paid, what came back and what is left. An expense can be for a child. Only the patient sees it, and the page says that CareLink sends nothing to the CNAM.
+
+*Screenshot to add: "Mes dépenses" with Sami's four expenses.*
+
+**Account (Youssef).** Sign-up and login by email, a forgotten-password link (shown on a test page, since no real email is sent), a profile photo, and the deletion of a patient account: the identity is erased, and what doctors wrote stays under "Compte supprimé".
+
+**Administration (Youssef).** The administrator verifies each doctor, with their licence number, before patients can see them, and can withdraw it later. They find and suspend accounts, create the secretary, pharmacy and laboratory accounts, and add specialties and cities. A statistics page shows accounts by role and appointments by result and by day over 7, 30 or 90 days, and the history of sensitive actions, which never names the patient concerned. Every change made by the administrator is recorded.
+
+*Screenshot to add: `/admin/insights`.*
+
+*Oumayma: the "Urgence" page (190, 198, 197 and the warning signs).*
 
 ## 6. How it is used
 
