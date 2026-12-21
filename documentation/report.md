@@ -18,7 +18,7 @@
 | 11. Interface and accessibility | Oumayma | First text and picture, 21 December |
 | 12. Tests | Youssef | Doc 12, to complete |
 | 13. How we worked | Both | `CLAUDE.md`, doc 13, the pull requests |
-| 14. Limits and future | Both | Listed below |
+| 14. Limits and future | Both | First text by Oumayma, 21 December |
 | 15. Conclusion | Both, last | To write |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
 
@@ -375,12 +375,74 @@ Dates are stored in UTC and always shown in Tunis time. All the data is invented
 
 ## 14. Limits and future
 
-*Writer: both. Sources: "Future features" in `CLAUDE.md`, "Limits we accept" in doc 07, docs 10 and 13.*
+*Writer: both (first text by Oumayma, 21 December). Sources: "Future features" in `CLAUDE.md`, the "Not built" part of each spec in `documentation/specs`, "Limits we accept" in doc 07, docs 10 and 13. Update it on the 23rd: what gets merged by then leaves this section.*
 
-- **Limits:** invented data; no real emails (they go to a test page); one API process; inviting a relative by email shows whether the account exists; a family member can't open the documents.
-- **To confirm on the 23rd:** whether the prescription scan and the document reading were tried with the real AI. Until then, write that only a stand-in was tested.
-- **Not built (group 2):** clinics and Arabic. Update this if one gets built.
-- **Later:** real medicine and pharmacy data, teleconsultation, payments, CNAM, health data exchange.
+### What CareLink is not
+
+CareLink is a university project. **Every person, doctor, pharmacy, laboratory, stock and price in it is invented.** It doesn't diagnose, prescribe or change a dose, and it doesn't replace a doctor or the emergency services (the "Urgence" page sends people to 190, 198 and 197). It isn't deployed: it runs on our computers, with one shared test database.
+
+### Limits of what is built
+
+| Area | Limit | Why we accept it now |
+|---|---|---|
+| Data | All data is invented; real medicines, prices and pharmacies wait until after the project (decided on 19 December) | Real health data needs permissions and checks we can't do in nine days |
+| Emails | No email is really sent: password links appear on a test page (`/dev/outbox`) | A real sending service needs an account and a domain |
+| AI | The prescription scan and the document reading were only tested with a stand-in. The real test is ready, but the Anthropic account had no credit on 21 December. Without the AI, both answer "n’est pas disponible" in French, as they should | *Update this if the real test is done by the 23rd* |
+| Running | One API process: events and the login limits live in its memory | Several copies would need a shared store (Redis, for example) |
+| Sessions | Logging out clears the cookie, but a copied token stays valid until it expires (24 hours). No email verification | Refresh tokens with revocation are the next step |
+| Family | Inviting a relative by email shows whether a patient account exists. Being a child's legal guardian is declared, not checked against a document. The guardian keeps access after the child turns 18. One guardian per child | Checking a guardian needs official documents; handing a profile over at 18 needs its own design |
+| Family | A family member can't open the documents, the stock alerts or the expenses of someone they help | These areas came after the family feature |
+| Accessibility | Checked with axe, the keyboard and three screen widths, but never with a real screen reader or by people with disabilities | Time |
+| Search | Free times are calculated, not stored | Fine for hundreds of doctors; with many more, the next free time should be stored |
+| Secretary's calendar | Hidden doctors are shown again after a reload | Small, noted in the review of #66 |
+
+### CareLink and the CNAM
+
+"Mes dépenses" is **the patient's own notebook**: they write down what they paid and follow their claim by hand (« À envoyer », « Envoyé », « Remboursé », « Refusé »). The CNAM never sees it, and nothing is sent to it.
+
+So CareLink can't be used to cheat the CNAM: a wrong amount only misleads the patient. The real claim stays outside CareLink, on the official paper form (*bulletin de soins*), which the doctor fills in, stamps and signs, and which the pharmacist completes, with the price stickers of the medicines, the prescription and the invoices. The CNAM checks it against what it knows: the registered doctors and pharmacies, the official prices, and whether the patient is insured. *To check against an official CNAM source before the report is handed in, and to cite it.*
+
+What CareLink adds is a reminder: an expense « À envoyer » shows the last day to send it, 60 days after the care (PR #70, Khalil; the 60 days are still to be checked with an official CNAM source). What it doesn't do: no notice before the deadline (it would need a new notification type), no amount the CNAM should pay back, and no online claim.
+
+**An online link to the CNAM** (sending the claim, following the refund) is a future feature. It would need the CNAM as a real partner, professionals identified with electronic signatures so that a claim can be trusted without paper, and the law and security work that comes with health and payment data. Until then, the patient can follow a refund on the CNAM's own services.
+
+### Planned but not built (group 2 of the plan)
+
+| Feature | What | Why not |
+|---|---|---|
+| Clinics and hospitals (row 13) | Clinic accounts: profile, doctors, departments, staff | Time; the doctor, secretary, pharmacy and laboratory accounts came first |
+| Arabic (row 16) | The whole app in Arabic, right to left | Every page would need a second text and a mirrored layout; French was finished first |
+
+### Future features
+
+From the master brief and our comparison with Tunisian health sites. They need outside services, real partners or careful medical-safety work; the brief itself puts most of them "after validation".
+
+| Feature | What it would do | What it needs |
+|---|---|---|
+| Teleconsultation | Video consultations with the doctor | A video service, consent, and rules for remote medicine |
+| Online payment | Pay the consultation when booking | A payment provider and a merchant account |
+| CNAM link | Send a claim and follow the refund online | The CNAM as a partner (see above) |
+| Health data exchange (FHIR) | Send a record to a hospital or another app | A standard format and partners who read it; our record maps easily to FHIR |
+| Sign-up by phone | Sign up with an SMS code instead of an email | An SMS provider |
+| WhatsApp alerts | Reminders and "your medicine is back" on WhatsApp, with no health detail in the message (rule WA-2, agreed) | A Meta business account, an approved message template, and real phone numbers, which our test database must not hold |
+| Blood donation | Donors by blood group and governorate, calls from the transfusion centre when a group is missing | New tables and pages, more health data to protect, and the CNTS as a partner |
+| Health assistant (AI) | Answers general health questions | Careful medical-safety work: it must never diagnose |
+| Map of doctors and pharmacies | Find the nearest one on a map | A map service and real addresses |
+| Public hospitals | Departments and appointments in public hospitals | Partners in the public health system |
+| Vaccine calendar | The vaccines due for a child, with reminders | The official Tunisian calendar, checked by a doctor |
+| Questions to a doctor | A patient asks a short question in writing | Rules on who answers, and on responsibility |
+| Reserve a medicine | Ask a pharmacy to keep a medicine aside | Pharmacies that agree, and what happens if nobody comes |
+| Biometric unlock | Open the app with a fingerprint or the face | The mobile app |
+| Mobile app | A phone app on the same API (optional in the plan) | Time; the website already works on phones |
+
+### Smaller next steps, by feature
+
+- **Medicines and stock alerts:** choose a city or one pharmacy for the alert, alerts for a child or a relative, a notice by email or SMS.
+- **Laboratories:** booking and opening hours, results as values (not only files), a family member allowing a lab for someone else.
+- **Expenses:** the amount the CNAM should pay back, reading an invoice with AI, reminders, exports, family members helping.
+- **Family:** documents for a family member, two parents for one child, a caregiver for a child, handing the profile over at 18.
+- **Account:** changing the email address, deleting a professional account, handing a child's profile to someone else.
+- **Administration:** renaming or deleting specialties and cities, abuse reports.
 
 ## 15. Conclusion
 
