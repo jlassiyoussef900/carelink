@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { DoorArt } from "./illustrations";
 import { LogoMark } from "./logo";
 import { TilePattern } from "./tile-pattern";
 import {
@@ -29,6 +30,7 @@ export function FormCard({
         <TilePattern id="tiles-account" className="tiles-move -z-10" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#0A3B2C_10%,transparent_70%)]" />
         <LogoMark className="size-14" />
+        <DoorArt className="art-sway mx-auto w-full max-w-xs" />
         <div>
           <p className={`${title} max-w-md text-5xl leading-[1.05]`}>
             Votre suivi médical,{" "}

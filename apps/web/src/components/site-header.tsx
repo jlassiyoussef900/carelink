@@ -200,7 +200,7 @@ function Menu() {
 
       <Disclosure
         className="lg:hidden"
-        buttonClass="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#7D8A84] px-4 font-medium transition-colors hover:border-[#0F1E1B] hover:bg-white"
+        buttonClass="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#7D8A84] px-3 sm:px-4 font-medium transition-colors hover:border-[#0F1E1B] hover:bg-white"
         panelClass="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[#E3E1D9] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(15_30_27/0.14)]"
         label={(open) => (
           <>

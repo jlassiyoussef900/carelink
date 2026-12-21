@@ -160,3 +160,42 @@ body {
     56px 56px,
     100% 100%;
 }
+
+/* Fraunces: soft corners on every title, and a lively italic. */
+[class*="--font-display"] {
+  font-variation-settings:
+    "SOFT" 70,
+    "WONK" 0;
+}
+[class*="--font-display"] em,
+[class*="--font-display"].italic,
+[class*="--font-display"] .italic {
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+}
+
+/* Lenis smooth scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* The door on the sign-in panel sways a little, like in a breeze. */
+@media (prefers-reduced-motion: no-preference) {
+  .art-sway {
+    animation: sway 7s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes sway {
+  to {
+    transform: translateY(-6px) rotate(-0.6deg);
+  }
+}

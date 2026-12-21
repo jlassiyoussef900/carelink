@@ -6,6 +6,8 @@ import type { City, Medicine, PharmacySearchResult } from "@/lib/types";
 import { PharmacyCard } from "./pharmacy-card";
 import { SearchForm } from "./search-form";
 import { readFilters, toQueryString } from "./search-params";
+import { PharmacyArt } from "@/components/illustrations";
+import { PageIntro } from "@/components/page-intro";
 
 export const metadata: Metadata = { title: "Pharmacies | CareLink" };
 
@@ -40,10 +42,12 @@ export default async function PharmaciesPage(props: PageProps<"/pharmacies">) {
 
   return (
     <>
-      <h1 className={pageTitle}>Trouver une pharmacie</h1>
-      <p className={`mt-2 text-lg ${muted}`}>
-        Ouverte maintenant, de garde cette nuit, ou qui a votre médicament.
-      </p>
+      <PageIntro art={<PharmacyArt />}>
+        <h1 className={pageTitle}>Trouver une pharmacie</h1>
+        <p className={`mt-2 text-lg ${muted}`}>
+          Ouverte maintenant, de garde cette nuit, ou qui a votre médicament.
+        </p>
+      </PageIntro>
       {medicine && (
         <p className={`mt-4 ${waitNotice}`}>
           Pharmacies qui disent avoir{" "}

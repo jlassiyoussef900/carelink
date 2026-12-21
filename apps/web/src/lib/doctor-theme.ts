@@ -1,4 +1,4 @@
-import { Geist, Instrument_Serif } from "next/font/google";
+import { Figtree, Fraunces } from "next/font/google";
 
 /**
  * CareLink's look: a Tunisian pharmacy rather than a startup. Pharmacy-cross
@@ -6,12 +6,13 @@ import { Geist, Instrument_Serif } from "next/font/google";
  * patient now, and a serif for titles. Text is at least 4.5:1 on its
  * background, and field and button borders at least 3:1 (checked 2026-12-21).
  */
-const bodyFont = Geist({ variable: "--font-body", subsets: ["latin"] });
-const displayFont = Instrument_Serif({
+const bodyFont = Figtree({ variable: "--font-body", subsets: ["latin"] });
+/** A soft, optical-size serif: rounder at large sizes, with a lively italic. */
+const displayFont = Fraunces({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
+  axes: ["SOFT", "WONK", "opsz"],
 });
 
 /** Goes on the outermost element: fonts, colours and a clear keyboard focus. */
@@ -24,7 +25,7 @@ export const narrowContainer = `${spacing} max-w-3xl`;
 
 /** The serif has one weight: hierarchy comes from size, never from bold. */
 export const title =
-  "font-[family-name:var(--font-display)] font-normal tracking-[-0.01em]";
+  "font-[family-name:var(--font-display)] font-[420] tracking-[-0.02em]";
 export const pageTitle = `${title} text-4xl leading-[1.05] sm:text-5xl`;
 export const cardTitle = `${title} text-[1.75rem] leading-tight`;
 export const muted = "text-[#4A5753]";

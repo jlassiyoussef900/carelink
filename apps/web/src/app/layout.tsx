@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Motion } from "@/components/motion";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/skip-link";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </div>
           <SiteFooter />
+          <Motion />
         </AuthProvider>
       </body>
     </html>

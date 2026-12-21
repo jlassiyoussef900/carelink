@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { MedicineSpecimen } from "@/components/medicine-specimen";
+import { PageMotion } from "@/components/motion";
 import { Reveal } from "@/components/reveal";
 import { TilePattern } from "@/components/tile-pattern";
 import { field, muted, page, title } from "@/lib/doctor-theme";
@@ -78,7 +79,7 @@ export default function Home() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <h1
-                className={`line-up ${title} text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[5.5rem]`}
+                className={`line-up ${title} text-[2.6rem] leading-[1] sm:text-6xl lg:text-[4.6rem]`}
               >
                 <span>
                   <span>Du rendez-vous</span>
@@ -115,7 +116,7 @@ export default function Home() {
         className={`${section} grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr]`}
       >
         <Reveal>
-          <h2 id="etapes" className={sectionTitle}>
+          <h2 id="etapes" data-split className={sectionTitle}>
             Un rendez-vous en <em>trois étapes</em>
           </h2>
           <p className={`mt-4 max-w-sm text-lg ${muted}`}>
@@ -123,27 +124,35 @@ export default function Home() {
             de bon.
           </p>
         </Reveal>
-        <ol className="border-t border-[#0F1E1B]">
-          {steps.map(({ name, text }, index) => (
-            <Reveal
-              as="li"
-              key={name}
-              delay={index * 110}
-              className="grid gap-x-8 gap-y-1 border-b border-[#E3E1D9] py-7 sm:grid-cols-[5rem_1fr]"
-            >
-              <span
-                aria-hidden="true"
-                className={`${title} text-5xl leading-none text-[#0B6E4F]`}
+        <div data-steps className="relative">
+          <span
+            aria-hidden="true"
+            data-steps-line
+            className="absolute top-0 -left-5 hidden h-full w-0.5 origin-top bg-[#0B6E4F] sm:block"
+          />
+          <ol className="border-t border-[#0F1E1B]">
+            {steps.map(({ name, text }, index) => (
+              <Reveal
+                as="li"
+                key={name}
+                delay={index * 110}
+                className="grid gap-x-8 gap-y-1 border-b border-[#E3E1D9] py-7 sm:grid-cols-[5rem_1fr]"
               >
-                {index + 1}
-              </span>
-              <div>
-                <h3 className={`${title} text-3xl`}>{name}</h3>
-                <p className={`mt-1 max-w-md ${muted}`}>{text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
+                <span
+                  aria-hidden="true"
+                  data-step-number
+                  className={`${title} inline-block text-5xl leading-none text-[#0B6E4F]`}
+                >
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className={`${title} text-3xl`}>{name}</h3>
+                  <p className={`mt-1 max-w-md ${muted}`}>{text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section
@@ -159,7 +168,7 @@ export default function Home() {
           className={`${section} grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.1fr_1fr]`}
         >
           <Reveal>
-            <h2 id="medicaments" className={sectionTitle}>
+            <h2 id="medicaments" data-split className={sectionTitle}>
               Un médicament <em className="text-[#8FD3B0]">introuvable ?</em>
             </h2>
             <p className="mt-4 max-w-xl text-lg text-[#C9E3D3]">
@@ -200,7 +209,7 @@ export default function Home() {
               changer de marque.
             </p>
           </Reveal>
-          <ul className="grid grid-cols-3 gap-3 sm:gap-5">
+          <ul data-specimens className="grid grid-cols-3 gap-3 sm:gap-5">
             {specimens.map(({ form, name }, index) => (
               <Reveal
                 as="li"
@@ -226,7 +235,7 @@ export default function Home() {
         className={`${section} grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr]`}
       >
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="espace" className={sectionTitle}>
+          <h2 id="espace" data-split className={sectionTitle}>
             Votre santé, <em>et celle de vos proches</em>
           </h2>
           <p className={`mt-4 max-w-sm text-lg ${muted}`}>
@@ -265,6 +274,7 @@ export default function Home() {
       </section>
 
       <ForDoctors />
+      <PageMotion />
     </main>
   );
 }

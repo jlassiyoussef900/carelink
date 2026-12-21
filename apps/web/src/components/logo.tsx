@@ -29,7 +29,7 @@ export function LogoMark({ className = "size-8" }: { className?: string }) {
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-2.5 ${title} text-[1.65rem] leading-none ${light ? "text-white" : "text-[#0F1E1B]"}`}
+      className={`inline-flex items-center gap-2.5 ${title} text-[1.4rem] sm:text-[1.65rem] leading-none ${light ? "text-white" : "text-[#0F1E1B]"}`}
     >
       <LogoMark />
       CareLink

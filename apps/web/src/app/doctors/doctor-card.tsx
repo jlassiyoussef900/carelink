@@ -4,6 +4,7 @@ import { Photo } from "@/components/photo";
 import { consultationText, languageText } from "@/lib/doctor-labels";
 import { card, muted, title } from "@/lib/doctor-theme";
 import type { DoctorSearchResult } from "@/lib/types";
+import { SpecialtyMark } from "@/components/marks";
 
 const timeZone = "Africa/Tunis";
 const dayFormat = new Intl.DateTimeFormat("fr-FR", {
@@ -45,7 +46,10 @@ export function DoctorCard({
               Dr {doctor.firstName} {doctor.lastName}
             </Link>
           </h2>
-          <p className="font-medium text-[#08513A]">{doctor.specialty.name}</p>
+          <p className="mt-1 inline-flex items-center gap-1.5 font-medium text-[#08513A]">
+            <SpecialtyMark name={doctor.specialty.name} />
+            {doctor.specialty.name}
+          </p>
           <p className={`mt-1 ${muted}`}>
             {city.name}
             {clinicAddress && `, ${clinicAddress}`}
