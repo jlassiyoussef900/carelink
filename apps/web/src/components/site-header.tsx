@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import type { Role } from "@/lib/types";
 import { Disclosure, dropdown, panelItem } from "./disclosure";
@@ -10,12 +10,22 @@ import { Logo } from "./logo";
 import { NotificationsLink } from "./notifications-link";
 import { Photo } from "./photo";
 
-/** Without a role: for everyone. */
-const links: { href: string; text: string; role?: Role }[] = [
-  { href: "/doctors", text: "Trouver un médecin" },
-  { href: "/medicines", text: "Médicaments" },
-  { href: "/pharmacies", text: "Pharmacies" },
-  { href: "/labs", text: "Laboratoires" },
+/** Public pages: for visitors, and for the roles that use them at work. */
+const publicLinks: { href: string; text: string; roles: Role[] }[] = [
+  { href: "/doctors", text: "Trouver un médecin", roles: ["patient"] },
+  {
+    href: "/medicines",
+    text: "Médicaments",
+    roles: ["patient", "doctor", "pharmacist"],
+  },
+  {
+    href: "/pharmacies",
+    text: "Pharmacies",
+    roles: ["patient", "doctor", "pharmacist"],
+  },
+  { href: "/labs", text: "Laboratoires", roles: ["patient", "doctor"] },
+];
+const links: { href: string; text: string; role: Role }[] = [
   { href: "/patient", text: "Vue d’ensemble", role: "patient" },
   { href: "/patient/appointments", text: "Mes rendez-vous", role: "patient" },
   { href: "/patient/record", text: "Mon dossier", role: "patient" },
@@ -28,6 +38,11 @@ const links: { href: string; text: string; role?: Role }[] = [
   { href: "/admin", text: "Administration", role: "admin" },
   { href: "/doctor/dashboard", text: "Mes consultations", role: "doctor" },
   { href: "/secretary", text: "Accueil du cabinet", role: "secretary" },
+  {
+    href: "/secretary/calendar",
+    text: "Calendrier du cabinet",
+    role: "secretary",
+  },
 ];
 const icons: Partial<Record<string, IconName>> = {
   "/doctors": "calendar",
@@ -44,7 +59,7 @@ const barItem =
   "inline-flex min-h-11 items-center gap-1 rounded-[10px] px-2.5 text-sm hover:bg-[#E6F5F1] aria-[current=page]:font-semibold aria-[current=page]:text-[#0B5750] aria-[current=page]:underline aria-[current=page]:underline-offset-8";
 const groupTitle = "px-3 pt-4 pb-1 text-sm text-[#2F524C]";
 
-type MenuLink = (typeof links)[number];
+type MenuLink = { href: string; text: string };
 
 export function SiteHeader() {
   const { loading } = useAuth();
@@ -67,16 +82,12 @@ export function SiteHeader() {
 /** One row on computers, one button on phones. */
 function Menu() {
   const { user, logout } = useAuth();
-  const router = useRouter();
   const path = usePathname();
 
-  async function handleLogout() {
-    await logout();
-    router.push("/login");
-  }
-
-  const everyone = links.filter(({ role }) => !role);
-  const own = links.filter(({ role }) => role && user?.roles.includes(role));
+  const search = publicLinks.filter(
+    ({ roles }) => !user || user.roles.some((role) => roles.includes(role)),
+  );
+  const own = links.filter(({ role }) => user?.roles.includes(role));
   const patient = own.filter(({ role }) => role === "patient");
   const work = own.filter(({ role }) => role !== "patient");
 
@@ -115,7 +126,7 @@ function Menu() {
       >
         Mon compte
       </Link>
-      <button type="button" onClick={handleLogout} className={panelItem}>
+      <button type="button" onClick={logout} className={panelItem}>
         Se déconnecter
       </button>
     </>
@@ -138,7 +149,7 @@ function Menu() {
   return (
     <div className="flex items-center gap-1">
       <div className="hidden items-center gap-1 lg:flex">
-        {everyone.map(barLink)}
+        {search.map(barLink)}
         {work.map(barLink)}
         {patient.length > 0 && (
           <Disclosure
@@ -205,8 +216,12 @@ function Menu() {
             {panelLinks(patient)}
           </>
         )}
-        <p className={groupTitle}>Chercher</p>
-        {panelLinks(everyone)}
+        {search.length > 0 && (
+          <>
+            <p className={groupTitle}>Chercher</p>
+            {panelLinks(search)}
+          </>
+        )}
         <p className={`${groupTitle} flex items-center gap-2`}>
           {photo}
           {user ? `${user.firstName} ${user.lastName}` : "Compte"}

@@ -106,6 +106,8 @@ Each person documents their own features here.
 | SE-4 | The waiting list shows the patients who arrived today and haven't been seen yet, in order of arrival. |
 | SE-5 | Everyone can read their own notifications and mark them as read. |
 | SE-6 | A secretary who is also a patient can't confirm or check in their own appointment. On it, they can only do what a patient can. |
+| SE-7 | A secretary sees the week of every doctor who added them on one page (`/secretary/calendar`): each doctor's hours, days off and appointments, day by day, and can hide a doctor. |
+| SE-8 | That page shows only the patient's name, the time and the status. A day off shows as "Congé" without the doctor's reason, and never a note, a follow-up or anything from the medical record (brief 5.3). Actions stay on the front desk. |
 
 ## Admin
 

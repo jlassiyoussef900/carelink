@@ -119,7 +119,7 @@ flowchart LR
 
 **A rule is checked in three places**, each for its own reason: the page for a quick, clear message; the API, which is the real protection; the database, which still holds when two requests arrive at the same moment or when the API has a bug.
 
-**Size on 21 December:** 35 tables, 16 migrations, 119 API routes, 42 pages.
+**Size on 21 December:** 35 tables, 16 migrations, 120 API routes, 43 pages.
 
 **Limits we accept:** one API process (events and the login limit are kept in its memory), one shared database for development and the demo, and no deployment: CareLink runs on our computers.
 
@@ -288,7 +288,7 @@ Dates are stored in UTC and always shown in Tunis time. All the data is invented
 
 - **Limits:** invented data; no real emails (they go to a test page); one API process; inviting a relative by email shows whether the account exists; a family member can't open the documents.
 - **To confirm on the 23rd:** whether the prescription scan and the document reading were tried with the real AI. Until then, write that only a stand-in was tested.
-- **Not built (group 2):** clinics, Arabic, a secretary's calendar for several doctors. Update this if one gets built.
+- **Not built (group 2):** clinics and Arabic. Update this if one gets built.
 - **Later:** real medicine and pharmacy data, teleconsultation, payments, CNAM, health data exchange.
 
 ## 15. Conclusion

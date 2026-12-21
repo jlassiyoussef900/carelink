@@ -7,6 +7,7 @@ The interface is in French. Each person documents their own screens here.
 Since 2026-12-19 every page is in French and has the same light look (`apps/web/src/lib/doctor-theme.ts`), also on a computer in dark mode: home, login, sign-up and the header included.
 
 - **Header:** the pages of the user's role, and "Notifications" with the number of unread ones, read again on each page.
+- **Login and logout:** after a login, the page asked for before it opens, unless the account has no access to it (`afterLogin` in `lib/home-of.ts`). A logout loads the app again, so nothing of one person stays in the browser's memory for the next: Next.js keeps visited pages, with their forms.
 - **Keyboard and screen readers:** the first Tab shows "Aller au contenu", which jumps over the menus. On sign-up the focus goes to the first wrong field, whose error is read. To move the focus to a message, draw it first with `flushSync`.
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
@@ -16,6 +17,7 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 The header is one row at every width (`components/site-header.tsx`).
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
+- **Public pages by role:** visitors and patients see all four searches; a doctor sees medicines, pharmacies and laboratories; a pharmacist sees medicines and pharmacies; the secretary, the laboratory and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
 - **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
 - **Profile photo:** a small circle next to the name, on computers in the header and on phones in the menu. Without a photo, only the name.
 - **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
@@ -40,7 +42,7 @@ Light shapes of medicines lie behind the green block (`MedicineBackground`). The
 
 ## Patient home ("Mon espace")
 
-`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); other roles still start on `/account`. It shows the patient's own day:
+`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); the other roles start on their own page too (dashboard, desk, pharmacy, laboratory, administration), and a doctor without a profile on `/account`, which asks for it. It shows the patient's own day:
 
 - their place in the queue, once they have arrived at the clinic, with the wait always called an estimate;
 - the next appointment as a ticket, with its status;
@@ -102,7 +104,7 @@ Confirmation box states: asking (day, time, length, "Le médecin doit confirmer 
 |---|---|---|
 | My appointments (doctor) | `/doctor/dashboard` | Loading, no request, no appointment that day, step refused, page out of date, service down (with retry). Sends visitors who aren't logged in to `/login` |
 
-The doctor pages share a menu (`staff-nav.tsx`). On computers it is one row: Rendez-vous, Calendrier, Suivis et patients, Dossiers partagés, Documents partagés, and "Réglages" (Mes horaires, Mes secrétaires, Mon profil). On phones it is one button with the name of the current page. A secretary has one page only, which is in the header, so they don't get this menu.
+The doctor pages share a menu (`staff-nav.tsx`). On computers it is one row: Rendez-vous, Calendrier, Suivis et patients, Dossiers partagés, Documents partagés, and "Réglages" (Mes horaires, Mes secrétaires, Mon profil). On phones it is one button with the name of the current page. A secretary's two pages ("Accueil du cabinet" and "Calendrier du cabinet") are in the header, so they don't get this menu.
 
 Since 2026-12-20 a card above the board (`now-card.tsx`) shows the one patient that matters now: in consultation (dark green), already there (warm colour) or the next appointment, with the step to take if the API allows it. It shows only for today. In the day's list only the next step is a full button; "Annuler", "Absent" and "Déplacer" are text buttons, 44 px high. On phones a link goes down to the requests. Checked with axe at 1280, 1024, 768, 390 and 320 px with a stand-in for the API, and every doctor page at 1280, 390 and 320 px with the demo data.
 
@@ -274,6 +276,14 @@ The fields of the reimbursement follow its status: a refund asks for its date an
 | Days off | same page, under the week | Adding (errors get the focus back), a warning with the number of appointments already on those days, list with "Supprimer" (asks first) |
 | Note | `/doctor/notes/[id]` | Loading, not found, the note with a follow-up day and "Suivi fait", saved or refused |
 | Follow-ups | `/doctor/follow-ups` ("Suivis et patients") | Loading, nothing to do, follow-ups (late ones in red with the word "En retard"), patient list |
+
+## Secretary's calendar (several doctors)
+
+| Screen | Path | States |
+|---|---|---|
+| Week of the practice | `/secretary/calendar` ("Calendrier du cabinet" in the header) | Loading, service down (with retry), no doctor yet, the 7 days (four columns on a wide screen, two on a tablet, one under the other on a phone; today outlined and named). In each day, one block per doctor: hours, "Congé" in yellow or "Pas de consultation", then the appointments (time, patient, status). "Médecins affichés" checkboxes when there are two doctors or more; all unticked says to tick one. A link back to "Accueil du cabinet", where the actions are |
+
+Checked in headless Chrome as the demo secretary (two doctors): weeks before and after, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
 
 Repeated links and buttons carry the patient's name or the dates for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px, no sideways scrolling.
 

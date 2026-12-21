@@ -27,7 +27,7 @@ const barItem =
 
 /**
  * The menu of the doctor pages: one row on computers, one button on phones.
- * A secretary has one page only, which is in the header.
+ * A secretary's two pages are in the header.
  */
 export function StaffNav() {
   const pathname = usePathname();

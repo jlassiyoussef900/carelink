@@ -425,6 +425,32 @@ export type CalendarWeek = {
   days: CalendarDay[];
 };
 
+/** The week of every doctor a secretary works for. */
+export type SecretaryWeek = {
+  weekStart: string;
+  previousWeek: string;
+  nextWeek: string;
+  doctors: SecretaryDoctor[];
+  days: {
+    date: string;
+    weekday: number;
+    /** One per doctor, in the order of `doctors`. */
+    doctors: {
+      doctorId: string;
+      dayOff: boolean;
+      hours: { start: string; end: string }[];
+    }[];
+    appointments: {
+      id: string;
+      doctorId: string;
+      startsAt: string;
+      endsAt: string;
+      status: AppointmentStatus;
+      patient: { firstName: string; lastName: string };
+    }[];
+  }[];
+};
+
 /** A period the doctor doesn't work, first and last day included. */
 export type TimeOff = {
   id: string;
