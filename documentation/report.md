@@ -19,7 +19,7 @@
 | 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
 | 14. Limits and future | Both | First text by Oumayma, 21 December |
-| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" to write by each |
+| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" written by each |
 | Appendix A. Demo | Both | Scenario below, to rehearse |
 
 ## 1. Summary
@@ -68,7 +68,7 @@ CareLink is a university project, built between 15 and 24 December 2026. Every p
 | **Doctor** | Answers requests, sees the week, sets days off, writes private notes and follow-ups, and reads a patient's record only when the patient shares it |
 | **Secretary** | Confirms and moves appointments, checks patients in, runs the waiting list, and sees the week of every doctor they work for |
 | **Pharmacist** | Publishes the stock, the opening hours and the on-duty days of their pharmacy |
-| **Laboratory** | Publishes its analyses with price and delay, and sends a result straight into the record of a patient who allowed it |
+| **Laboratory** | Publishes its analyses with price and delay, and sends a result straight into the documents of a patient who allowed it |
 | **Administrator** | Verifies doctors before patients see them, manages accounts, pharmacies and laboratories, and reads the statistics and the history of changes |
 
 Each role sees only what it needs. A secretary sees names, times and statuses, never a record, a note or the reason of a day off. A laboratory sees only the name and date of birth of the patients who allowed it. The administrator manages the platform but cannot open anyone's medical record, and the history of changes never says which patient was concerned.
@@ -538,7 +538,7 @@ We tested at three levels. Every pull request says which of them were run, and t
 
 ### Two stories
 
-**Two bookings at the same moment.** A patient could send the same request twice, for example by clicking twice on a slow connection. Each request checked that the patient had no other appointment at that time, found none, and was saved: two requests for one time. We wrote a test that sends both at exactly the same moment on two real connections; without a fix, it got two successes in 4 runs out of 4. The fix locks the patient's row during the check, so the second request waits, sees the first, and is refused (409). On top of that, the database itself refuses two accepted appointments of one doctor that overlap, whatever the code does. Oumayma later found the same kind of race when two requests for one time are confirmed at the same moment, and fixed it the same way: a test sends three confirmations at once, 20 times, and always gets one success and two refusals.
+**Two bookings at the same moment.** A patient could send the same request twice, for example by clicking twice on a slow connection. Each request checked that the patient had no other appointment at that time, found none, and was saved: two requests for one time. We wrote a test that sends both at exactly the same moment on two real connections; without a fix, it got two successes in 4 runs out of 4. The fix locks the patient's row during the check, so the second request waits, sees the first, and is refused (409). On top of that, the database itself refuses two accepted appointments of one doctor that overlap, whatever the code does. Oumayma later found the same kind of race when two requests for one time are confirmed at the same moment, and fixed it with a lock too: confirming locks the doctor's row, so a second confirmation for the same time waits, sees the time is taken, and is refused (409). A test sends three confirmations at once, 20 times, and always gets one success and two refusals.
 
 **The search that failed now and then.** The doctor search sometimes answered with an error, and only when the whole test suite ran at once. The cause: the database library reads a doctor's profile first, then the account in a separate query. When another test deleted a doctor between the two, the profile had no account any more, and the search answered with an error. The search now leaves such a doctor out, and a unit test checks it. The bug was real, not only in the tests: it could happen to a visitor the moment an account is deleted.
 
@@ -683,8 +683,17 @@ In eight days we built the whole path of section 2, for eight roles, on one appl
 
 *Each of us writes a few lines here, in our own words.*
 
-- **Youssef:** *to write.*
-- **Oumayma:** *to write.*
+**Youssef.** The biggest technical lesson for me was that some rules can't be kept by the code alone. Two patients can ask for the same time at the same moment, and both checks pass before either is saved; only a rule in the database itself stops the double booking. I saw the same kind of problem again when I reviewed the laboratory feature: checking the patient's permission first and locking the record after left a small gap, and a test with two real connections proved it. Since then I look at the order of steps, not only at the steps.
+
+Working with branches, pull requests and reviews taught me that the review is where most problems are found. It is also slower than I expected, so a feature is not finished when the code works but when someone else has read it. Sharing one database made us careful: one wrong command could have deleted both our work, so we wrote the rules down in the CLAUDE.md file and followed them.
+
+Using an AI assistant made us much faster, but it did not decide anything for us. I still had to choose what to build, check that what it wrote matched what I wanted, and test it in the browser myself, as I did during the power cut. When it was wrong, it was usually confidently wrong, so I learned to verify claims against the code. If I started again, I would agree on the shared choices (the language, the look, the validation) on the first day, because changing them later cost us a full day.
+
+**Oumayma.** I built the part of CareLink that I think makes it different: the medicines, the treatments, the pharmacies and the stock alerts. The hardest thing was not the code but deciding where the application must stop. A patient can follow a treatment, mark a dose as taken and be told when a medicine is back, but CareLink never chooses or changes a dose, and the prescription scan only reads: the patient checks what it found. Writing these limits down first made every later choice easier.
+
+Building the appointment lifecycle as a state machine taught me to think in states and allowed steps instead of buttons. It also showed me that two people clicking at the same moment is a normal case, not a rare one: confirming two requests for one time at once could leave both open, and only a test with real connections proved it and proved the fix. Privacy worked the same way. A secretary sees the week of every doctor she works for, but never the reason of a day off or a note, and that rule had to be checked in the service, not only hidden on the page.
+
+I also learned how much the small things count. Checking each page with the keyboard, at phone width and with an accessibility tool found problems I would never have seen with the mouse. Reviewing Youssef's and Khalil's pull requests, and having mine reviewed, taught me to explain my choices clearly and to test someone else's work instead of trusting the description. If I started again, I would test with the real AI service early, because the account had no credit when the test finally came, and I would keep each pull request independent, so one waiting review never blocks the next.
 
 ## Appendix A. Demo
 
