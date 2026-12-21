@@ -9,7 +9,7 @@
 | 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
 | 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
 | 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
-| 5. What CareLink does | Each their features | Youssef's parts written (21 Dec); Oumayma's marked in italics; 3 screenshots to add |
+| 5. What CareLink does | Each their features | Youssef's parts written (21 Dec); Oumayma's marked in italics |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
 | 7. Architecture | Oumayma | Ready in doc 07 |
 | 8. Design patterns | Oumayma | Ready in doc 08 |
@@ -107,7 +107,7 @@ CareLink has eight roles (section 3) and 43 pages (21 December). This section sh
 
 **Family (Youssef).** A parent creates a profile for a child, who has no account, and does everything for them: book, follow treatments, keep the record. An adult can also open chosen areas (appointments, treatments, record) to a relative they trust, who must accept; the patient can change or end it at any time. On every patient page, "Pour qui ?" chooses the person, and the page always says whose information it shows. A child's notifications reach the parent.
 
-*Screenshot to add: "Ma famille" with Lina's profile (Sami, demo data).*
+![Ma famille: Sami manages Lina's profile and helps Ines with her appointments and treatments](images/family.png)
 
 *Oumayma: documents (upload, categories, sharing one with a doctor, text read by AI marked "to check"); laboratories (a patient allows a lab, which sends a result into their documents).*
 
@@ -119,13 +119,13 @@ CareLink has eight roles (section 3) and 43 pages (21 December). This section sh
 
 **Health expenses (Youssef).** In "Mes dépenses", a patient notes what they paid for care: date, type, amount in dinars, who was paid, and the invoice from their documents. They follow the CNAM reimbursement by hand (to send, sent, reimbursed, refused) and see, for each year, what they paid, what came back and what is left. An expense can be for a child. Only the patient sees it, and the page says that CareLink sends nothing to the CNAM.
 
-*Screenshot to add: "Mes dépenses" with Sami's four expenses.*
+![Mes dépenses: each expense with its reimbursement status](images/expenses.png)
 
 **Account (Youssef).** Sign-up and login by email, a forgotten-password link (shown on a test page, since no real email is sent), a profile photo, and the deletion of a patient account: the identity is erased, and what doctors wrote stays under "Compte supprimé".
 
 **Administration (Youssef).** The administrator verifies each doctor, with their licence number, before patients can see them, and can withdraw it later. They find and suspend accounts, create the secretary, pharmacy and laboratory accounts, and add specialties and cities. A statistics page shows accounts by role and appointments by result and by day over 7, 30 or 90 days, and the history of sensitive actions, which never names the patient concerned. Every change made by the administrator is recorded.
 
-*Screenshot to add: `/admin/insights`.*
+![Statistiques: accounts by role and appointments by result, with no patient named](images/admin-insights.png)
 
 *Oumayma: the "Urgence" page (190, 198, 197 and the warning signs).*
 
