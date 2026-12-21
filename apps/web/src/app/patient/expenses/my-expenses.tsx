@@ -19,7 +19,7 @@ import type { Expense, Expenses, ReimbursementStatus } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { today } from "@/app/doctor/calendar/dates";
 import { dayText } from "../documents/labels";
-import { cnamDeadline } from "./cnam";
+import { CNAM_DAYS, cnamDeadline } from "./cnam";
 import { ExpenseForm, explain } from "./expense-form";
 import { categoryText, moneyText, statusStyle, statusText } from "./labels";
 
@@ -283,8 +283,18 @@ function ExpenseCard({
         return (
           <p className={`mt-2 text-sm ${muted}`}>
             {deadline < today()
-              ? `Le délai de 60 jours est passé depuis le ${dayText(deadline)}`
-              : `À envoyer à la CNAM avant le ${dayText(deadline)}`}
+              ? `Le délai de ${CNAM_DAYS} jours est passé depuis le ${dayText(deadline)}`
+              : `À envoyer à la CNAM au plus tard le ${dayText(deadline)}`}
+          </p>
+        );
+      })()}
+      {expense.status === "to_send" && (() => {
+        const deadline = cnamDeadline(expense.spentOn);
+        return (
+          <p className={`mt-2 text-sm ${muted}`}>
+            {deadline < today()
+              ? `Le délai de ${CNAM_DAYS} jours est passé depuis le ${dayText(deadline)}`
+              : `À envoyer à la CNAM au plus tard le ${dayText(deadline)}`}
           </p>
         );
       })()}
