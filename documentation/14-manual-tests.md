@@ -8,6 +8,17 @@ Demo password: `CareLink123!` (public fake demo accounts)
 
 The app was running locally at `http://localhost:3000` with the API at `http://localhost:4000/api` and connected to the shared Neon production branch.
 
+## Test environment
+
+- Desktop checks used the page at a full browser viewport, where the layout could span the normal multi-column screens.
+- Phone checks used a 390 px-wide viewport. The home page reported 375 px of document and viewport width, so no horizontal overflow was observed.
+- Tests used the fake demo accounts only. The new-account form was opened but not submitted, so no account or fake-data change was added during testing.
+- PR branch checks used the running local app after switching branches. No database migration or seed command was run during these tests.
+
+## Evidence convention
+
+A result is `Pass` only when the expected page or state was visible in the browser and matched the tested requirement. It is `Blocked` when authentication or an external service prevented the check. A problem gets an issue only when it is reproduced on `main` and is observable to another person with the steps.
+
 ## Visitor
 
 | What I did | What I expected | What happened | Result |
