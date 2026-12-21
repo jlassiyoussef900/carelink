@@ -269,7 +269,7 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 Also future (Oumayma, 2026-12-19): home visits, maybe for psychology first, next to teleconsultation.
 
-**To agree (both), proposed by Oumayma on 2026-12-19:** four ideas from comparing CareLink with Tunisian health sites (reserve a medicine at a pharmacy, "tell me when it's back", a cost and CNAM refund tracker, nearest first), and real medicine names, molecules and prices from the PCT and CNAM lists with the stock kept invented. Details: [`documentation/specs/2026-12-19-tunisia-comparison.md`](documentation/specs/2026-12-19-tunisia-comparison.md). Nothing is built until we agree; group 1 comes first.
+**Agreed on 2026-12-21 (#29, Youssef's review), proposed by Oumayma on 2026-12-19:** four ideas from comparing CareLink with Tunisian health sites. "Tell me when it's back" is built (stock alerts, #64); the cost and CNAM refund tracker is built ("Mes dépenses", row 15), with the "send before" date as row 20; reserving a medicine at a pharmacy and nearest first are future features; real medicine names, molecules and prices wait until after the project (decided 2026-12-19). Details: [`documentation/specs/2026-12-19-tunisia-comparison.md`](documentation/specs/2026-12-19-tunisia-comparison.md).
 
 ## Documentation and report
 

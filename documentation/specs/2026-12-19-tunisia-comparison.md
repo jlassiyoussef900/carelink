@@ -1,6 +1,6 @@
 # Proposal: what CareLink can learn from Tunisian health sites (Oumayma, 2026-12-19)
 
-Status: **to agree (both)**. Nothing here is built. Youssef owns `02-competitor-analysis.md`; this can feed it.
+Status: **agreed on 2026-12-21** (Youssef's review of #29). Built since: "tell me when it's back" (stock alerts, #64) and the cost and CNAM refund tracker ("Mes dépenses", row 15; the "send before" date is row 20). Future features: reserving a medicine at a pharmacy, nearest first, home visits. Real medicine names, molecules and prices: after the project. Youssef owns `02-competitor-analysis.md`; this can feed it.
 
 ## What the main sites do
 
