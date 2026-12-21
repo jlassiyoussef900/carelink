@@ -27,9 +27,9 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. Everything up to #67 is merged (#64, #65 and #66 reviewed and merged by Youssef on 2026-12-20 and 21; #67, Youssef's hand-testing fixes, also merged). The shared database has every migration (checked on 2026-12-21). #66 had two small notes: the old week stays on screen while the next loads (fixed in #69, waiting for review), and the hidden doctors are forgotten on reload.
-2. #69 `fix/calendar-week-loading`: waiting for Youssef's review. #68 (Youssef) gives the same fix to Khalil: one of the two must go. Building stops on the evening of 22 December.
-3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, waiting for Youssef). Still to do: recount the figures and update section 14 on the 23rd.
+1. Everything up to #67 is merged (#64, #65 and #66 reviewed and merged by Youssef on 2026-12-20 and 21; #67, Youssef's hand-testing fixes, also merged). The shared database has every migration (checked on 2026-12-21). #66 had two small notes: the old week stays on screen while the next loads (fixed in #69, merged by Youssef on 2026-12-21), and the hidden doctors are forgotten on reload.
+2. #69 `fix/calendar-week-loading` was reviewed and merged by Youssef on 2026-12-21 (Khalil's #71 was closed). Building stops on the evening of 22 December.
+3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, approved and merged by Youssef on 2026-12-21). Still to do: recount the figures and update section 14 on the 23rd.
 4. The AI test (scan and document reading): the key is in Oumayma's `.env.local` and is accepted, but the Anthropic account has no credit yet (every call answers "credit balance is too low"), so it was postponed (2026-12-21). Ready to run once there is credit: five invented prescriptions in handwriting fonts (clear, messy, crossed out and smudged, an instruction written to the AI, a shopping list) and an invented lab report. Then commit the images, the script and the results together. Already seen: without the AI, the scan and the reading answer the French "n’est pas disponible" message, and nothing breaks. Also test `main` in the browser on your own computer.
 
 *Rules to keep*
@@ -313,6 +313,12 @@ Each entry: date, person, branch, what was done, **where we stopped**, **next st
 - Later: first text of report section 14 (limits, CareLink and the CNAM, group 2 not built, every future feature with what it needs, next steps by feature), from `CLAUDE.md`, the "Not built" part of each spec and docs 07 and 10. Reviewed #70 (CNAM date, Khalil): works, changes requested (« au plus tard le », `CNAM_DAYS` in both sentences, the CNAM source, the description).
 - Later: Oumayma's features in report section 5, grouped as in the outline, with the rule numbers of doc 03 and three pictures with the demo data (waiting room, treatments, a medicine; `documentation/images/report-*.png`). Youssef's part of each group is marked *To write*.
 - Next: **Youssef** reads sections 5, 7, 8, 9, 11 and 14 (#72), writes his part of 5, and reviews #69. **Oumayma**: the AI key test when there is credit.
+
+### 2026-12-21, Oumayma, `fix/calendar-week-loading`
+- Done: reviewed and merged #67 (`fix/hand-testing`). Then note 1 of Youssef's #66 review: while another week loads, "Calendrier du cabinet" shows "Chargement…" instead of the old week under the new title (the data is used only when `weekStart` is the Monday of the asked week, `mondayOf` in `doctor/calendar/dates.ts`). The week buttons now count the weeks themselves (`otherWeek`), so they stay usable while loading and the keyboard focus stays on them. Note 2 (the doctors shown are forgotten on reload) stays as it is, as agreed. No API change, no migration. Doc 11.
+- Checked: web build and lint, and in headless Chrome as the demo secretary at 1280 and 390 px with a slowed API: "Chargement…" during the load, the right week after, the focus on "Semaine suivante", no sideways scrolling.
+- Stopped at: PR open, waiting for Youssef.
+- Next: **Youssef** reviews. **Oumayma** tries the AI with a real key, then the report.
 
 ### 2026-12-21, Youssef, `fix/hand-testing`
 - Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
