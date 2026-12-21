@@ -281,7 +281,7 @@ The fields of the reimbursement follow its status: a refund asks for its date an
 
 | Screen | Path | States |
 |---|---|---|
-| Week of the practice | `/secretary/calendar` ("Calendrier du cabinet" in the header) | Loading, service down (with retry), no doctor yet, the 7 days (four columns on a wide screen, two on a tablet, one under the other on a phone; today outlined and named). In each day, one block per doctor: hours, "Congé" in yellow or "Pas de consultation", then the appointments (time, patient, status). "Médecins affichés" checkboxes when there are two doctors or more; all unticked says to tick one. A link back to "Accueil du cabinet", where the actions are |
+| Week of the practice | `/secretary/calendar` ("Calendrier du cabinet" in the header) | Loading (also while another week loads: the old week is never shown under the new title; the week buttons stay usable), service down (with retry), no doctor yet, the 7 days (four columns on a wide screen, two on a tablet, one under the other on a phone; today outlined and named). In each day, one block per doctor: hours, "Congé" in yellow or "Pas de consultation", then the appointments (time, patient, status). "Médecins affichés" checkboxes when there are two doctors or more; all unticked says to tick one. A link back to "Accueil du cabinet", where the actions are |
 
 Checked in headless Chrome as the demo secretary (two doctors): weeks before and after, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
 
