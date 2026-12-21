@@ -34,7 +34,7 @@ function TabLinks({ pathname }: { pathname?: string }) {
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className={`${secondaryButton} aria-[current=page]:border-[#0B5750] aria-[current=page]:bg-[#0B5750] aria-[current=page]:text-white`}
+          className={`${secondaryButton} aria-[current=page]:border-[#08513A] aria-[current=page]:bg-[#08513A] aria-[current=page]:text-white`}
         >
           {label}
         </Link>

@@ -205,7 +205,7 @@ function Rows({
           ? "Aucune action ne correspond."
           : `${total} action${total > 1 ? "s" : ""}${pages > 1 ? `, page ${page} sur ${pages}` : ""}`}
       </p>
-      <ul className="mt-2 divide-y divide-[#DCEBE8]">
+      <ul className="mt-2 divide-y divide-[#E3E1D9]">
         {items.map((row) => (
           <li key={row.id} className="py-3">
             <p className="break-words">

@@ -88,7 +88,7 @@ export function RegisterForm() {
       type="button"
       aria-pressed={role === value}
       onClick={() => setRole(value)}
-      className="min-h-12 flex-1 rounded-[14px] border border-[#6F918B] px-3 font-semibold aria-pressed:border-2 aria-pressed:border-[#0B5750] aria-pressed:bg-[#D8EFEA] aria-pressed:text-[#0B5750]"
+      className="min-h-12 flex-1 rounded-[14px] border border-[#7D8A84] px-3 font-semibold aria-pressed:border-2 aria-pressed:border-[#08513A] aria-pressed:bg-[#D9EBDF] aria-pressed:text-[#08513A]"
     >
       {label}
     </button>

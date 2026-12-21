@@ -126,7 +126,7 @@ export function NotificationList() {
       {notifications.length === 0 ? (
         <p className={`mt-6 ${card}`}>Aucune notification pour le moment.</p>
       ) : (
-        <ul className={`${card} mt-6 divide-y divide-[#DCEBE8] py-0 sm:py-0`}>
+        <ul className={`${card} mt-6 divide-y divide-[#E3E1D9] py-0 sm:py-0`}>
           {notifications.map(
             ({
               id,
@@ -141,7 +141,7 @@ export function NotificationList() {
               <li key={id} className="flex items-start gap-3 py-4">
                 <span
                   aria-hidden="true"
-                  className={`mt-2 size-2.5 shrink-0 rounded-full ${readAt ? "" : "bg-[#0F766E]"}`}
+                  className={`mt-2 size-2.5 shrink-0 rounded-full ${readAt ? "" : "bg-[#0B6E4F]"}`}
                 />
                 <div className="min-w-0">
                   <p className={readAt ? "" : "font-semibold"}>

@@ -143,7 +143,7 @@ function NumbersOf({ days }: { days: string }) {
                 <span className="mt-1 flex items-center gap-2">
                   <span
                     aria-hidden
-                    className="h-3 rounded-r bg-[#0F766E]"
+                    className="h-3 rounded-r bg-[#0B6E4F]"
                     style={{ width: `${(count / most) * 85}%` }}
                   />
                   <span className="font-semibold">

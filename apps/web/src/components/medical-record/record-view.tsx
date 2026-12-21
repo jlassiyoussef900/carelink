@@ -172,7 +172,7 @@ export function RecordView<T extends RecordData>({
           <h2 id="summaries-title" className={cardTitle}>
             Comptes rendus à rédiger
           </h2>
-          <ul className="mt-3 divide-y divide-[#DCEBE8]">
+          <ul className="mt-3 divide-y divide-[#E3E1D9]">
             {record.toSummarize.map((appointment) => (
               <li
                 key={appointment.id}
@@ -256,7 +256,7 @@ export function RecordView<T extends RecordData>({
               key={filter.label}
               onClick={() => setKind(filter.kind)}
               aria-pressed={kind === filter.kind}
-              className={`${secondaryButton} aria-pressed:border-[#0F766E] aria-pressed:bg-[#D8EFEA] aria-pressed:text-[#0B5750]`}
+              className={`${secondaryButton} aria-pressed:border-[#0B6E4F] aria-pressed:bg-[#D9EBDF] aria-pressed:text-[#08513A]`}
             >
               {filter.label}
             </button>

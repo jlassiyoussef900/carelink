@@ -17,7 +17,7 @@ function byGovernorate(cities: City[]): [string, City[]][] {
   return [...groups].sort(([a], [b]) => a.localeCompare(b, "fr"));
 }
 
-const check = "size-5 shrink-0 accent-[#0F766E]";
+const check = "size-5 shrink-0 accent-[#0B6E4F]";
 
 export function SearchForm({
   filters,
@@ -32,7 +32,7 @@ export function SearchForm({
       action="/pharmacies"
       key={JSON.stringify(filters)}
       role="search"
-      className="mt-6 grid gap-4 rounded-3xl border border-[#DCEBE8] bg-white p-4 sm:grid-cols-2 sm:p-6"
+      className="mt-6 grid gap-4 rounded-3xl border border-[#E3E1D9] bg-white p-4 sm:grid-cols-2 sm:p-6"
     >
       <label className="block font-semibold">
         Ville

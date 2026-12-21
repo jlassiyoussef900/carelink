@@ -117,7 +117,7 @@ function Shares() {
           </Link>
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-[#DCEBE8]">
+        <ul className="mt-3 divide-y divide-[#E3E1D9]">
           {data.doctors.map((doctor) => {
             const name = `Dr ${doctor.firstName} ${doctor.lastName}`;
             const shared = doctor.sharedAt !== null;

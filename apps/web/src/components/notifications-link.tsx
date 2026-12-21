@@ -38,7 +38,7 @@ export function NotificationsLink({ className }: { className: string }) {
       <span className="max-lg:sr-only">Notifications</span>
       {unread > 0 && (
         // On phones, on the corner of the bell: the row must fit 320 px.
-        <span className="rounded-full bg-[#0F766E] px-2 py-0.5 text-xs font-semibold text-white max-lg:absolute max-lg:top-0 max-lg:left-6 max-lg:px-1.5 lg:ml-1.5">
+        <span className="rounded-full bg-[#0B6E4F] px-2 py-0.5 text-xs font-semibold text-white max-lg:absolute max-lg:top-0 max-lg:left-6 max-lg:px-1.5 lg:ml-1.5">
           {unread}
           <span className="sr-only">
             {unread === 1 ? " non lue" : " non lues"}

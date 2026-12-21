@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
-import { card, muted, pageTitle } from "@/lib/doctor-theme";
+import { muted, pageTitle } from "@/lib/doctor-theme";
 import type { MedicineSearchResult } from "@/lib/types";
 import { MedicineList } from "./medicine-list";
 import { MedicineSearchForm } from "./search-form";
@@ -36,7 +36,7 @@ export default async function MedicinesPage(props: PageProps<"/medicines">) {
       </p>
       <MedicineSearchForm q={q} />
 
-      <section className={`${card} mt-6`}>
+      <section className="mt-10">
         <h2 aria-live="polite" className="text-lg font-bold">
           {countText(result)}
         </h2>

@@ -116,7 +116,7 @@ export function MyFamily() {
           <h2 id="invitations-title" className={cardTitle}>
             Invitations à répondre
           </h2>
-          <ul className="mt-3 divide-y divide-[#DCEBE8]">
+          <ul className="mt-3 divide-y divide-[#E3E1D9]">
             {data.invitations.map((person) => (
               <Invitation key={person.id} person={person} busy={busy} run={run} />
             ))}
@@ -133,7 +133,7 @@ export function MyFamily() {
             Vous n’aidez personne pour le moment.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#DCEBE8]">
+          <ul className="mt-3 divide-y divide-[#E3E1D9]">
             {data.people.map((person) => (
               <Helped key={person.id} person={person} busy={busy} run={run} />
             ))}
@@ -153,7 +153,7 @@ export function MyFamily() {
         {data.caregivers.length === 0 ? (
           <p className="mt-3">Personne n’a accès à vos informations.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#DCEBE8]">
+          <ul className="mt-3 divide-y divide-[#E3E1D9]">
             {data.caregivers.map((person) => (
               <Caregiver
                 // Starts again from what was saved.

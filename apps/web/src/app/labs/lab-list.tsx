@@ -110,7 +110,7 @@ export function LabList() {
                     {lab.services.length === 0 ? (
                       <p className={muted}>Pas encore de liste.</p>
                     ) : (
-                      <ul className="mt-1 divide-y divide-[#DCEBE8]">
+                      <ul className="mt-1 divide-y divide-[#E3E1D9]">
                         {lab.services.map((service) => (
                           <li
                             key={service.id}

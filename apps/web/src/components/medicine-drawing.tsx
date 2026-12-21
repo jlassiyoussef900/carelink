@@ -75,8 +75,8 @@ function Drawing({
 /** In place of a photo, for a form of medicine that has none. */
 export function BoxDrawing() {
   return (
-    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-[#E6F5F1]">
-      <Drawing name="box" className="size-10 [--ink:#0F766E] [--paper:#fff]" />
+    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-[#E8F1EA]">
+      <Drawing name="box" className="size-10 [--ink:#0B6E4F] [--paper:#fff]" />
     </span>
   );
 }
@@ -114,7 +114,7 @@ export function MedicineBackground() {
           <Drawing
             key={name}
             name={name}
-            className={`absolute opacity-15 [--ink:#fff] [--paper:#0B5750] ${className}`}
+            className={`absolute opacity-15 [--ink:#fff] [--paper:#08513A] ${className}`}
           />
         ))}
       </div>

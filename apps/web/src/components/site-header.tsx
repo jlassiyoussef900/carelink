@@ -56,18 +56,18 @@ const icons: Partial<Record<string, IconName>> = {
 };
 
 const barItem =
-  "inline-flex min-h-11 items-center gap-1 rounded-[10px] px-2.5 text-sm transition-colors duration-200 hover:bg-[#E6F5F1] aria-[current=page]:font-semibold aria-[current=page]:text-[#0B5750] aria-[current=page]:underline aria-[current=page]:underline-offset-8";
-const groupTitle = "px-3 pt-4 pb-1 text-sm text-[#2F524C]";
+  "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-[0.94rem] transition-colors duration-200 hover:bg-[#E8F1EA] aria-[current=page]:font-medium aria-[current=page]:text-[#08513A] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:decoration-[#0B6E4F] aria-[current=page]:underline-offset-[10px]";
+const groupTitle = "px-3 pt-4 pb-1 text-sm text-[#4A5753]";
 
 type MenuLink = { href: string; text: string };
 
 export function SiteHeader() {
   const { loading } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-[#DCEBE8]/80 bg-white/85 backdrop-blur-md backdrop-saturate-150">
+    <header className="sticky top-0 z-30 border-b border-[#E3E1D9] bg-[#F6F5F1]/85 backdrop-blur-md backdrop-saturate-150">
       <nav
         aria-label="Menu principal"
-        className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5"
+        className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
       >
         <Link href="/" className="inline-flex">
           <Logo />
@@ -109,7 +109,7 @@ function Menu() {
           <Link href={href} aria-current={current(href)} className={panelItem}>
             <Icon
               name={icons[href] ?? "document"}
-              className="size-5 text-[#0F766E]"
+              className="size-5 text-[#0B6E4F]"
             />
             {text}
           </Link>
@@ -190,7 +190,7 @@ function Menu() {
             </Link>
             <Link
               href="/register"
-              className="ml-1 inline-flex min-h-11 items-center rounded-[10px] bg-[#0F766E] bg-[linear-gradient(180deg,#0F766E,#0B6760)] px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_14px_-6px_rgb(11_87_80/0.6)] transition-[background,box-shadow,transform] duration-200 hover:bg-[#0B5750] hover:bg-none motion-safe:active:scale-[0.97]"
+              className="ml-2 inline-flex min-h-11 items-center rounded-full bg-[#0F1E1B] px-5 text-[0.94rem] font-medium text-white transition-[background-color,transform] duration-200 hover:bg-[#0B6E4F] motion-safe:active:scale-[0.97]"
             >
               Créer un compte
             </Link>
@@ -200,8 +200,8 @@ function Menu() {
 
       <Disclosure
         className="lg:hidden"
-        buttonClass="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[#6F918B] px-3 font-semibold hover:bg-[#E6F5F1]"
-        panelClass="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[#DCEBE8] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(18_48_45/0.14)]"
+        buttonClass="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#7D8A84] px-4 font-medium transition-colors hover:border-[#0F1E1B] hover:bg-white"
+        panelClass="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[#E3E1D9] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(15_30_27/0.14)]"
         label={(open) => (
           <>
             <Icon name={open ? "close" : "menu"} className="size-5" />

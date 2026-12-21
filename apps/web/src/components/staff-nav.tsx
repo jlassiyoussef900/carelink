@@ -23,7 +23,7 @@ const settings: StaffLink[] = [
 ];
 
 const barItem =
-  "inline-flex min-h-11 items-center gap-1 rounded-xl px-3 font-semibold text-[#2F524C] hover:bg-[#E6F5F1] aria-[current=page]:bg-[#D8EFEA] aria-[current=page]:text-[#0B5750]";
+  "inline-flex min-h-11 items-center gap-1 rounded-xl px-3 font-semibold text-[#4A5753] hover:bg-[#E8F1EA] aria-[current=page]:bg-[#D9EBDF] aria-[current=page]:text-[#08513A]";
 
 /**
  * The menu of the doctor pages: one row on computers, one button on phones.
@@ -59,7 +59,7 @@ export function StaffNav() {
     <nav
       lang="fr"
       aria-label="Espace médecin"
-      className={`${theme} relative border-b border-[#DCEBE8] bg-white`}
+      className={`${theme} relative border-b border-[#E3E1D9] bg-white`}
     >
       <div className="mx-auto hidden max-w-6xl items-center gap-1 px-2 py-2 lg:flex">
         <ul className="flex gap-1">
@@ -77,7 +77,7 @@ export function StaffNav() {
         </ul>
         <Disclosure
           className="relative ml-auto"
-          buttonClass={`${barItem} ${inSettings ? "bg-[#D8EFEA] text-[#0B5750]" : ""}`}
+          buttonClass={`${barItem} ${inSettings ? "bg-[#D9EBDF] text-[#08513A]" : ""}`}
           panelClass={dropdown}
           label={(open) => <>Réglages {arrow(open)}</>}
         >
@@ -87,8 +87,8 @@ export function StaffNav() {
 
       <Disclosure
         className="lg:hidden"
-        buttonClass="flex min-h-12 w-full items-center justify-between gap-2 px-4 font-semibold text-[#0B5750] hover:bg-[#E6F5F1] sm:px-5"
-        panelClass="absolute inset-x-0 top-full z-10 border-b border-[#DCEBE8] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(18_48_45/0.14)]"
+        buttonClass="flex min-h-12 w-full items-center justify-between gap-2 px-4 font-semibold text-[#08513A] hover:bg-[#E8F1EA] sm:px-5"
+        panelClass="absolute inset-x-0 top-full z-10 border-b border-[#E3E1D9] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(15_30_27/0.14)]"
         label={(open) => (
           <>
             <span>
@@ -100,7 +100,7 @@ export function StaffNav() {
         )}
       >
         {panelLinks(daily)}
-        <p className="px-3 pt-4 pb-1 text-sm text-[#2F524C]">Réglages</p>
+        <p className="px-3 pt-4 pb-1 text-sm text-[#4A5753]">Réglages</p>
         {panelLinks(settings)}
       </Disclosure>
     </nav>

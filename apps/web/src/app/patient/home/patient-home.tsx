@@ -86,9 +86,9 @@ export function PatientHome() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-[14px] px-2 font-semibold hover:bg-[#E6F5F1]"
+                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-[14px] px-2 font-semibold hover:bg-[#E8F1EA]"
                   >
-                    <Icon name={icon} className="size-6 text-[#0F766E]" />
+                    <Icon name={icon} className="size-6 text-[#0B6E4F]" />
                     {text}
                   </Link>
                 </li>
