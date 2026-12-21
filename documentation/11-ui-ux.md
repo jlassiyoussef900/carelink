@@ -7,6 +7,7 @@ The interface is in French. Each person documents their own screens here.
 Since 2026-12-19 every page is in French and has the same light look (`apps/web/src/lib/doctor-theme.ts`), also on a computer in dark mode: home, login, sign-up and the header included.
 
 - **Header:** the pages of the user's role, and "Notifications" with the number of unread ones, read again on each page.
+- **Login and logout:** after a login, the page asked for before it opens, unless the account has no access to it (`afterLogin` in `lib/home-of.ts`). A logout loads the app again, so nothing of one person stays in the browser's memory for the next: Next.js keeps visited pages, with their forms.
 - **Keyboard and screen readers:** the first Tab shows "Aller au contenu", which jumps over the menus. On sign-up the focus goes to the first wrong field, whose error is read. To move the focus to a message, draw it first with `flushSync`.
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
@@ -16,6 +17,7 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 The header is one row at every width (`components/site-header.tsx`).
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
+- **Public pages by role:** visitors and patients see all four searches; a doctor sees medicines, pharmacies and laboratories; a pharmacist sees medicines and pharmacies; the secretary, the laboratory and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
 - **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
 - **Profile photo:** a small circle next to the name, on computers in the header and on phones in the menu. Without a photo, only the name.
 - **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
@@ -40,7 +42,7 @@ Light shapes of medicines lie behind the green block (`MedicineBackground`). The
 
 ## Patient home ("Mon espace")
 
-`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); other roles still start on `/account`. It shows the patient's own day:
+`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); the other roles start on their own page too (dashboard, desk, pharmacy, laboratory, administration), and a doctor without a profile on `/account`, which asks for it. It shows the patient's own day:
 
 - their place in the queue, once they have arrived at the clinic, with the wait always called an estimate;
 - the next appointment as a ticket, with its status;

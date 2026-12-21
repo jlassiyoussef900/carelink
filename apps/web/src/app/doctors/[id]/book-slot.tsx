@@ -22,12 +22,12 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
 
 function explain(problem: unknown): string {
   if (problem instanceof ApiError) {
-    // 409: the time was taken meanwhile; 403: for example the doctor's own page.
-    if (problem.status === 409 || problem.status === 403)
-      return problem.message;
     if (problem.status === 401) {
       return "Votre session a expiré. Reconnectez-vous.";
     }
+    // The API says why in French, for example that the time was taken. Status 0
+    // is the service that can't be reached. Only a 500 has nothing to show.
+    if (problem.status < 500) return problem.message;
   }
   return "La demande n’a pas pu être envoyée. Réessayez.";
 }
