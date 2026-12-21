@@ -17,12 +17,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
-2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
-3. ~~Review #66~~ **done**: approved and merged on 2026-12-21.
-4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
-5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
-6. No other feature planned: testing, the report and the demo come first.
+1. **The report text is complete** (2026-12-21): #74 and #75 merged, both "What we learned" written. #70 (Khalil's CNAM date) is merged. The demo was rehearsed on a copy of the database, every step works: `documentation/demo-script.md`, with 23 pictures in `documentation/images/demo/`.
+2. Review Oumayma's next pull requests ("upgrades") when she opens them. Building stops on the evening of 22 December, so only small changes that don't touch the demo steps.
+3. **Khalil's #73** (manual tests): merge it if it is redone by hand by 22 December, 20:00; otherwise close it.
+4. **Rehearse the demo together** with Oumayma, once, with the time measured.
+5. **Last day:** recount the figures in the report (commits, pull requests; the tests, pages, routes and tables didn't change on 2026-12-21), then the final PDF without the "Draft" line, through a pull request (the draft look is approved).
+6. **Morning of the demo:** tell Oumayma, `npm run db:seed`, then the checks at the top of the demo script.
+7. #29 (Oumayma's ideas): approved, waiting for Oumayma to update and merge it.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
@@ -333,6 +334,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21 (evening), Youssef, `docs/session-dec21-end`
+- Done: the demo rehearsed on a temporary Neon branch (`demo-rehearsal`, then `demo-shots`, both expire 25 December), every button clicked in a browser: all 11 steps work (step 9, the AI scan, skipped). Demo script and 23 pictures added in #74. Leftovers of hand testing removed by Youssef from the shared database (photos of Sami and the lab, the "peau" allergy, two uploaded PDFs; `youssef@secret.com` suspended). Draft PDF of the report made (look approved). #74, #75 and #70 merged by Oumayma; both "What we learned" written.
+- Found in the rehearsal: logins are limited to 5 a minute and the demo uses 8 accounts (log in to each before starting); confirming one of two requests opens the browser's OK box; after 10:00 step 6 needs two requests for the next day; the booking box opens under the last day of times (scroll down).
+- Stopped at: the report text is complete; nothing of Youssef's is open.
+- Next: **Oumayma** opens her last small changes, **Youssef** reviews them. **Both** rehearse the demo. **Khalil**: #73 by 22 December, 20:00.
 
 ### 2026-12-21, Youssef, `docs/report-youssef`
 - Done: report sections 2 (the idea), 3 (who it helps), 4 (existing solutions), 10 (security and privacy, with a table of the other quality goals) and 12 (tests), and Youssef's features in section 5, with three new screenshots (`family.png`, `expenses.png`, `admin-insights.png`). Oumayma's features in section 5 are marked in italics, with what to write. Doc 02 (competitors) written: the public pages of Med.tn, DabaDoc, TabibNet and Tobba read on 2026-12-21; ApothiCare didn't load. Doc 12: the last test run (164 unit, 371 e2e).
