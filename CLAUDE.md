@@ -213,9 +213,10 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
-| 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
+| 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
+| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Khalil | in review |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
-| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
+| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |
@@ -261,7 +262,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | in review |
 
 ### Future features (unless time is left)
 
