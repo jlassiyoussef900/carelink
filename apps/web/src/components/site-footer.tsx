@@ -65,7 +65,13 @@ export function SiteFooter() {
         <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-[#C9E3D3] sm:px-6">
           CareLink est un projet universitaire. Toutes les personnes, pharmacies
           et données sont inventées. Le site ne remplace pas l’avis d’un
-          médecin.
+          médecin.{" "}
+          <Link
+            href="/credits"
+            className="underline underline-offset-4 hover:text-white"
+          >
+            Crédits photos
+          </Link>
         </p>
       </div>
     </footer>

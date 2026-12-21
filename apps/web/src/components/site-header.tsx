@@ -64,10 +64,10 @@ type MenuLink = { href: string; text: string };
 export function SiteHeader() {
   const { loading } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E3E1D9] bg-[#F6F5F1]/85 backdrop-blur-md backdrop-saturate-150">
+    <header className="sticky top-0 z-30 px-2 pt-2 sm:px-5 sm:pt-3">
       <nav
         aria-label="Menu principal"
-        className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
+        className="relative mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 rounded-full border border-white/70 bg-white/80 pr-1.5 pl-3 sm:pr-2 sm:pl-5 shadow-[0_10px_40px_-8px_rgb(15_30_27/0.18)] backdrop-blur-xl backdrop-saturate-150"
       >
         <Link href="/" className="inline-flex">
           <Logo />
@@ -201,7 +201,7 @@ function Menu() {
       <Disclosure
         className="lg:hidden"
         buttonClass="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#7D8A84] px-3 sm:px-4 font-medium transition-colors hover:border-[#0F1E1B] hover:bg-white"
-        panelClass="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[#E3E1D9] bg-white px-2 pb-4 shadow-[0_12px_32px_rgb(15_30_27/0.14)]"
+        panelClass="absolute inset-x-0 top-full z-20 mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[28px] border border-[#E3E1D9] bg-white px-2 pb-4 shadow-[0_20px_50px_rgb(15_30_27/0.18)]"
         label={(open) => (
           <>
             <Icon name={open ? "close" : "menu"} className="size-5" />

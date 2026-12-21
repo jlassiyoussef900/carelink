@@ -77,50 +77,19 @@ export function PageMotion() {
           });
         });
 
-        // Home: the line follows the reader through the three steps.
-        const steps = document.querySelector("[data-steps]");
-        if (steps) {
-          gsap.from("[data-steps-line]", {
-            scaleY: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: steps,
-              start: "top 70%",
-              end: "bottom 60%",
-              scrub: true,
-            },
-          });
-          gsap.utils
-            .toArray<HTMLElement>("[data-step-number]")
-            .forEach((number) => {
-              gsap.from(number, {
-                scale: 0.4,
-                rotate: -12,
-                opacity: 0,
-                duration: 0.8,
-                ease: "back.out(2)",
-                scrollTrigger: {
-                  trigger: number,
-                  start: "top 85%",
-                  once: true,
-                },
-              });
-            });
-        }
-
-        // Home: the medicine specimens drift at different speeds.
+        // Big photos: a slow zoom and drift while they scroll away.
         gsap.utils
-          .toArray<SVGElement>("[data-specimens] svg")
-          .forEach((specimen, index) => {
+          .toArray<HTMLElement>("[data-hero-photo]")
+          .forEach((photo) => {
             gsap.fromTo(
-              specimen,
-              { y: 40 + index * 25, rotate: index % 2 ? 6 : -6 },
+              photo,
+              { scale: 1.08, yPercent: -4 },
               {
-                y: -20 - index * 15,
-                rotate: 0,
+                scale: 1,
+                yPercent: 6,
                 ease: "none",
                 scrollTrigger: {
-                  trigger: specimen,
+                  trigger: photo.parentElement,
                   start: "top bottom",
                   end: "bottom top",
                   scrub: true,
@@ -128,6 +97,25 @@ export function PageMotion() {
               },
             );
           });
+
+        // Gallery photos move at their own speed.
+        gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((tile) => {
+          const speed = Number(tile.dataset.speed) || 1;
+          gsap.fromTo(
+            tile.firstElementChild,
+            { yPercent: -6 * speed },
+            {
+              yPercent: 6 * speed,
+              ease: "none",
+              scrollTrigger: {
+                trigger: tile,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            },
+          );
+        });
       });
     },
     { dependencies: [pathname], revertOnUpdate: true },

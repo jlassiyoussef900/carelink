@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { DoorArt } from "./illustrations";
+import Image from "next/image";
+import { photos } from "@/lib/photos";
 import { LogoMark } from "./logo";
-import { TilePattern } from "./tile-pattern";
 import {
   badNotice,
   field,
@@ -21,22 +21,31 @@ export function FormCard({
 }) {
   return (
     <main
-      className={`${page} grid min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1fr_1.1fr]`}
+      className={`${page} grid min-h-[calc(100dvh-4.75rem)] lg:grid-cols-[1fr_1.1fr]`}
     >
       <div
         aria-hidden="true"
-        className="relative isolate hidden overflow-hidden bg-[#0A3B2C] p-12 text-white lg:flex lg:flex-col lg:justify-between"
+        className="relative isolate m-3 hidden overflow-hidden rounded-[36px] p-12 text-white lg:flex lg:flex-col lg:justify-between"
       >
-        <TilePattern id="tiles-account" className="tiles-move -z-10" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,#0A3B2C_10%,transparent_70%)]" />
-        <LogoMark className="size-14" />
-        <DoorArt className="art-sway mx-auto w-full max-w-xs" />
+        <Image
+          src={photos.medinaDoor.src}
+          alt=""
+          fill
+          priority
+          sizes="50vw"
+          placeholder="blur"
+          className="-z-10 object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(6_38_28/0.95)_15%,rgb(6_38_28/0.2)_60%,rgb(6_38_28/0.35))]" />
+        <span className="grid size-16 place-items-center rounded-2xl bg-white/90">
+          <LogoMark className="size-10" />
+        </span>
         <div>
           <p className={`${title} max-w-md text-5xl leading-[1.05]`}>
             Votre suivi médical,{" "}
             <em className="text-[#8FD3B0]">entre vos mains.</em>
           </p>
-          <p className="mt-4 max-w-sm text-[#C9E3D3]">
+          <p className="mt-4 max-w-sm text-[#E3EEE6]">
             Rendez-vous, traitements, documents et salle d’attente, au même
             endroit.
           </p>

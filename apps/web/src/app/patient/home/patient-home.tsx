@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Greeting } from "@/components/greeting";
 import { Icon, type IconName } from "@/components/icons";
+import { PageIntro } from "@/components/page-intro";
 import { card, cardTitle, muted, waitNotice } from "@/lib/doctor-theme";
+import { photos } from "@/lib/photos";
 import type {
   Notifications,
   PatientAppointments,
@@ -58,10 +60,12 @@ export function PatientHome() {
 
   return (
     <>
-      <Greeting />
-      <p className={`mt-1 text-lg first-letter:uppercase ${muted}`}>
-        {todayFormat.format(now)}
-      </p>
+      <PageIntro photo={photos.sidiBouSaid}>
+        <Greeting />
+        <p className={`mt-1 text-lg first-letter:uppercase ${muted}`}>
+          {todayFormat.format(now)}
+        </p>
+      </PageIntro>
 
       {outdated && (
         <p role="alert" className={`mt-6 ${waitNotice}`}>
