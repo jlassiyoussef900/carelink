@@ -6,7 +6,7 @@
 
 A Tunisia-first healthcare appointment platform that connects patients with verified doctors, and gives doctors and secretaries the tools to manage appointments, check-in and waiting lists.
 
-University project by **Youssef Jlassi** ([@jlassiyoussef900](https://github.com/jlassiyoussef900)) and **Oumayma Ben Taher** ([@oumaymabentaher](https://github.com/oumaymabentaher)).
+University project by **Youssef Jlassi** ([@jlassiyoussef900](https://github.com/jlassiyoussef900)), **Oumayma Ben Taher** ([@oumaymabentaher](https://github.com/oumaymabentaher)) and **Mohamed Khalil Saddem** ([@khalilsaddem4-hash](https://github.com/khalilsaddem4-hash)).
 
 ![Home page: search for a doctor or a medicine](documentation/images/home.png)
 
