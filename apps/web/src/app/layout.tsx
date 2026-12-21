@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased">
-      <body className={`${theme} flex min-h-full flex-col`}>
+      <body className={`${theme} flex min-h-full flex-col bg-[#F6F5F1]`}>
         <AuthProvider>
           <SkipLink />
           <SiteHeader />

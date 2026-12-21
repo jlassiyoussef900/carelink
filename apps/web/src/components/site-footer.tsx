@@ -28,7 +28,7 @@ const footerLink =
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#0A3B2C] text-white">
+    <footer className="mt-auto bg-[#0A3B2C] text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 pb-10 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <Logo light />

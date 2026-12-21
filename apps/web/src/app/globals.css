@@ -146,3 +146,17 @@ body {
     animation: turn 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
   }
 }
+
+/* Inner pages: faience tiles under the title, fading into the chalk. */
+.paper {
+  background-color: #f6f5f1;
+  background-image:
+    linear-gradient(180deg, rgb(246 245 241 / 0.2) 0, #f6f5f1 17rem),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%230B6E4F' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M28 10l5.27 5.27h7.46v7.46L46 28l-5.27 5.27v7.46h-7.46L28 46l-5.27-5.27h-7.46v-7.46L10 28l5.27-5.27v-7.46h7.46Z'/%3E%3Cpath d='M0 0l4 4M56 0l-4 4M0 56l4-4M56 56l-4-4'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='3' fill='%230B6E4F' fill-opacity='.1'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #e3eee6, #f6f5f1 17rem);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-size:
+    100% 100%,
+    56px 56px,
+    100% 100%;
+}

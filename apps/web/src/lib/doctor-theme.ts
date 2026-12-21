@@ -17,7 +17,7 @@ const displayFont = Instrument_Serif({
 /** Goes on the outermost element: fonts, colours and a clear keyboard focus. */
 export const theme = `${bodyFont.variable} ${displayFont.variable} font-[family-name:var(--font-body)] text-[#0F1E1B] [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#08513A]`;
 
-export const page = `${theme} flex-1 bg-[#F6F5F1] bg-[linear-gradient(180deg,#E3EEE6,#F6F5F1_18rem)] bg-no-repeat`;
+export const page = `${theme} paper flex-1`;
 const spacing = "mx-auto px-4 py-8 sm:px-6 sm:py-12";
 export const container = `${spacing} max-w-6xl`;
 export const narrowContainer = `${spacing} max-w-3xl`;
