@@ -8,7 +8,7 @@ Three people build this project, each on their own computer and GitHub account (
 |---|---|---|
 | Youssef | `jlassiyoussef900` | Co-founder / developer |
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
-| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and use cases |
+| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and small fixes |
 
 Deadline: **24 December 2026** (university project).
 
@@ -41,13 +41,42 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 3, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Work from a fork.* You can read the repository but not push to it, so your branches live in your own copy:
+1. Once: on https://github.com/jlassiyoussef900/carelink click **Fork** (owner: `khalilsaddem4-hash`, keep "Copy the main branch only" ticked). Then clone **your fork**, not the original: `git clone https://github.com/khalilsaddem4-hash/carelink.git && cd carelink`, and add the original as `upstream`: `git remote add upstream https://github.com/jlassiyoussef900/carelink.git`. Check with `git remote -v`: `origin` is your fork, `upstream` is the original.
+2. Before each task, bring your `main` up to date with the original: `git checkout main && git pull upstream main && git push origin main`. Then `git checkout -b <branch>`.
+3. Push the branch to your fork: `git push -u origin <branch>`. Open the pull request **into `jlassiyoussef900/carelink`, base `main`** (GitHub offers it after the push, or `gh pr create --repo jlassiyoussef900/carelink --base main`). Tick "Allow edits by maintainers", so Youssef or Oumayma can fix a small thing.
+4. If the review asks for changes, commit on the same branch and `git push` again: the pull request updates itself. If `main` moved meanwhile: `git pull upstream main` on your branch, fix any conflict, push.
 
-1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
-2. `docs/manual-tests` (21 December): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried. Then fix one or two small problems yourself, each on its own `fix/<name>` branch.
-3. `docs/use-cases` (22 December, evening): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+*Before starting:* follow "First-time setup", but clone your fork as in step 1 above. Youssef invited you to the Neon organization as `member` on 2026-12-21: accept the email, then do the Neon steps of "Oumayma's access" in "Database (Neon)" (`neon login`, then `neon init`); until then, set up your fork and read docs 03 and 11 to know the app. For each task: step 2 above. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
-In each pull request, tick a box only if you really did it. Youssef or Oumayma reviews.
+Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21). Give Copilot this file and the task you are doing, and read every change it makes before you commit: you must be able to explain each line to the professor.
+
+**Rules for Copilot (every task):**
+- Change **only the files the task lists**. Never touch `apps/api`, `apps/api/prisma` (schema and migrations), `package.json`, `package-lock.json`, any `.env*` file, or the files of a task not yours. If the task seems to need another file, stop and ask Youssef or Oumayma on the PR.
+- **No database command.** Never run `npm run db:migrate`, `db:deploy` or `db:seed`: the database is shared, and a wrong command can delete everyone's data. Never accept a reset.
+- **No new npm package.** Use what is already there: React, Next.js, Tailwind, and the classes of `apps/web/src/lib/doctor-theme.ts` (`card`, `muted`, `link`, `secondaryButton`, `waitNotice`, ...) for the look.
+- **Language:** what the user sees is in French, with no full stop at the end of a short message, and the French quotes « » for a label. Code, comments, commits, the pull request and the docs are in English.
+- **Accessibility:** a loading text has `role="status"`; a button stays a `<button type="button">`; buttons and links are at least 44 px high (`min-h-11`); don't rely on colour alone.
+- **Before each push:** `npm run build -w web` and `npm run lint -w web` must pass. Then check the page in the browser at full width and at 390 px wide (phone), with no sideways scrolling.
+- **Commits:** small, from your own account, like `feat: ...`, `fix: ...`, `docs: ...`. Open the pull request with the template; tick a box only if you really did it. Youssef or Oumayma reviews and merges, never you.
+- **Building stops on the evening of 22 December.** Task 2 must be merged by then; after that, only tests and docs.
+
+1. ~~`feature/not-found-page`~~ **done before you started**: the French page for a wrong address (`apps/web/src/app/not-found.tsx`) was built by Youssef in `feature/logo-and-not-found`. Nothing to do.
+
+2. **`feature/cnam-deadline` (row 20, by the evening of 22 December).** In "Mes dépenses" (`/patient/expenses`), an expense whose reimbursement is « À envoyer » shows the last day to send it to the CNAM: the day of care plus 60 days. Design: part D of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Web only, no API change, no migration.
+   - **New file `apps/web/src/app/patient/expenses/cnam.ts`:** `export const CNAM_DAYS = 60;` (the only place the number appears) and `export function cnamDeadline(spentOn: string): string`, which takes a day `YYYY-MM-DD` and returns the day `CNAM_DAYS` later, also `YYYY-MM-DD`. Count in UTC so the time zone can't move the day: `const d = new Date(spentOn + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + CNAM_DAYS); return d.toISOString().slice(0, 10);`. Check by hand: `2026-12-01` gives `2027-01-30`; `2026-11-15` gives `2027-01-14`.
+   - **Change `apps/web/src/app/patient/expenses/my-expenses.tsx`**, only in the card of one expense (the `<article>`), just under the line with the status badge: if `expense.status === "to_send"`, a line « À envoyer à la CNAM avant le {date} », the date written with `dayText` (already imported there). If that day is before today (`today()` from `@/app/doctor/calendar/dates`, which gives today in Tunis as `YYYY-MM-DD`; two such strings compare correctly with `<`), say instead « Le délai de 60 jours est passé depuis le {date} », in the same place. Nothing at all for the other statuses. Use the `muted` class and `text-sm`, like the line next to it.
+   - **Check before the pull request:** the 60 days with an official CNAM source (cnam.nat.tn); put the link and the date you read it in the pull request. If the source says another number, change only `CNAM_DAYS` and tell Youssef.
+   - **Test** (needs the database: log in as Sami, doc 06): an expense « À envoyer » shows the date, an old one shows « est passé », one marked « Envoyé » or « Remboursé » shows nothing; then build, lint, and the phone width.
+   - **Docs:** one line in `documentation/11-ui-ux.md` under "Mes dépenses", and row 20 of the plan table: owner Khalil, `in review`.
+
+3. ~~`fix/calendar-week-loading`~~ **done by Oumayma** in #69 (merged on 2026-12-21). Nothing to do; #71 is closed.
+
+**Decided by Youssef and Oumayma on 2026-12-21:** #70 is merged once Oumayma approves it. #73 must be redone by hand (the 8 points of Youssef's review) by **22 December, 20:00**, or it is closed. No other task after these two.
+
+4. **`docs/manual-tests` (by 22 December, 20:00).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
+
+The report and the use cases (doc 05) are written by Youssef and Oumayma only (decided by Youssef on 2026-12-21). Your manual tests (task 4) are one of their sources.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -214,9 +243,10 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
-| 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
+| 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
+| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Oumayma (#69) | done |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
-| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
+| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |
@@ -262,7 +292,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | todo |
 
 ### Future features (unless time is left)
 
@@ -302,6 +332,13 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Youssef, `docs/khalil-copilot-tasks`
+- Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Also: decided by Youssef: the report and the use cases (doc 05) are written by Youssef and Oumayma only; Khalil's use-case task is removed.
+- Later: after Oumayma's review, task 3 (the calendar fix) is removed: she did it in #69, merged on 2026-12-21, and Khalil's #71 is closed.
+- Next: **Khalil**: #70 (CNAM date) is approved by Youssef and waits for Oumayma; #73 (manual tests) must be redone by hand (Youssef's review).
 
 ### 2026-12-21, Oumayma, `docs/report-oumayma`
 - Done: first text of report sections 7 (architecture), 8 (design patterns), 9 (database) and 11 (interface and accessibility), from docs 06, 07, 08 and 11. Figures counted again on 21 December: 35 tables, 16 migrations, 120 API routes, 43 pages (after #66). The code in section 8 is copied from `transitions.ts`.
