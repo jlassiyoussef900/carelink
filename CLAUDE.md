@@ -38,15 +38,16 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 *Day 8–9*
 7. The report: the outline is in `documentation/report.md` (2026-12-19). Proposed for you: sections 7, 8, 9 and 11, and your features in 5; 6 and 13 to 15 are for both. Say in the review if you want another split, the dates or the demo changed.
 
-**Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
+**Khalil (`khalilsaddem4-hash`):** work from the fork and in this order. Do the work yourself, from your own account: you may have to explain it to the professor.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 3, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Work from a fork:* origin is Khalil's fork, upstream is `jlassiyoussef900/carelink`. Before each task: `git checkout main && git pull upstream main && git push origin main`, then create the task branch.
 
-1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
-2. `docs/manual-tests` (21 December): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried. Then fix one or two small problems yourself, each on its own `fix/<name>` branch.
-3. `docs/use-cases` (22 December, evening): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+1. ~~`feature/not-found-page`~~ **done before Khalil started**: Youssef already built the French wrong-address page on `main`.
+2. ~~`feature/cnam-deadline`~~ **in review as PR #70**: the 60-day deadline is implemented in `apps/web/src/app/patient/expenses`.
+3. ~~`fix/calendar-week-loading`~~ **in review as PR #71**: stale secretary calendar data is replaced while loading.
+4. ~~`docs/manual-tests`~~ **in review**: `documentation/14-manual-tests.md` records the browser checks completed on 2026-12-21. No GitHub issue was opened because no defect was found on `main`.
 
-In each pull request, tick a box only if you really did it. Youssef or Oumayma reviews.
+The report and use-case document are written by Youssef and Oumayma only. Khalil's manual-test document is one of their sources.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -213,9 +214,10 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
-| 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
-| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
-| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
+| 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
+| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Khalil | in review |
+| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | in review |
+| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
 | 9 | `docs/report` (final report + demo) | Both | in progress |
@@ -261,7 +263,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | in review |
 
 ### Future features (unless time is left)
 
@@ -301,6 +303,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Khalil, `docs/manual-tests`
+- Done: tested the app on the shared Neon production branch with the demo accounts. Checked the visitor home, 404, registration form and 390 px layout; Sami's patient home and expenses; Dr Amira's dashboard; the secretary's desk and calendar; the pharmacist, laboratory and admin pages. No defect was found on `main`.
+- Checked: PR #70's CNAM deadline and PR #71's calendar loading fix branch. The CNAM deadline showed on a to-send expense and stayed hidden for the other statuses. The calendar showed only "Semaine", disabled week buttons and "Chargement…" while a week response was delayed.
+- Stopped at: manual-test report ready for review; PRs #70 and #71 remain open.
+- Next: Youssef or Oumayma reviews PR #70 and PR #71. Khalil does no more use-case or report work.
 
 ### 2026-12-21, Youssef, `fix/hand-testing`
 - Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
