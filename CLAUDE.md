@@ -39,13 +39,38 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
 
-*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 3, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 5, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
 
-1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
-2. `docs/manual-tests` (21 December): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried. Then fix one or two small problems yourself, each on its own `fix/<name>` branch.
-3. `docs/use-cases` (22 December, evening): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21). Give Copilot this file and the task you are doing, and read every change it makes before you commit: you must be able to explain each line to the professor.
 
-In each pull request, tick a box only if you really did it. Youssef or Oumayma reviews.
+**Rules for Copilot (every task):**
+- Change **only the files the task lists**. Never touch `apps/api`, `apps/api/prisma` (schema and migrations), `package.json`, `package-lock.json`, any `.env*` file, or the files of a task not yours. If the task seems to need another file, stop and ask Youssef or Oumayma on the PR.
+- **No database command.** Never run `npm run db:migrate`, `db:deploy` or `db:seed`: the database is shared, and a wrong command can delete everyone's data. Never accept a reset.
+- **No new npm package.** Use what is already there: React, Next.js, Tailwind, and the classes of `apps/web/src/lib/doctor-theme.ts` (`card`, `muted`, `link`, `secondaryButton`, `waitNotice`, ...) for the look.
+- **Language:** what the user sees is in French, with no full stop at the end of a short message, and the French quotes « » for a label. Code, comments, commits, the pull request and the docs are in English.
+- **Accessibility:** a loading text has `role="status"`; a button stays a `<button type="button">`; buttons and links are at least 44 px high (`min-h-11`); don't rely on colour alone.
+- **Before each push:** `npm run build -w web` and `npm run lint -w web` must pass. Then check the page in the browser at full width and at 390 px wide (phone), with no sideways scrolling.
+- **Commits:** small, from your own account, like `feat: ...`, `fix: ...`, `docs: ...`. Open the pull request with the template; tick a box only if you really did it. Youssef or Oumayma reviews and merges, never you.
+- **Building stops on the evening of 22 December.** Tasks 1 and 2 must have their pull request by then; after that, only tests and docs.
+
+1. ~~`feature/not-found-page`~~ **done before you started**: the French page for a wrong address (`apps/web/src/app/not-found.tsx`) was built by Youssef in `feature/logo-and-not-found`. Nothing to do.
+
+2. **`feature/cnam-deadline` (row 20, by the evening of 22 December).** In "Mes dépenses" (`/patient/expenses`), an expense whose reimbursement is « À envoyer » shows the last day to send it to the CNAM: the day of care plus 60 days. Design: part D of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Web only, no API change, no migration.
+   - **New file `apps/web/src/app/patient/expenses/cnam.ts`:** `export const CNAM_DAYS = 60;` (the only place the number appears) and `export function cnamDeadline(spentOn: string): string`, which takes a day `YYYY-MM-DD` and returns the day `CNAM_DAYS` later, also `YYYY-MM-DD`. Count in UTC so the time zone can't move the day: `const d = new Date(spentOn + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + CNAM_DAYS); return d.toISOString().slice(0, 10);`. Check by hand: `2026-12-01` gives `2027-01-30`; `2026-11-15` gives `2027-01-14`.
+   - **Change `apps/web/src/app/patient/expenses/my-expenses.tsx`**, only in the card of one expense (the `<article>`), just under the line with the status badge: if `expense.status === "to_send"`, a line « À envoyer à la CNAM avant le {date} », the date written with `dayText` (already imported there). If that day is before today (`today()` from `@/app/doctor/calendar/dates`, which gives today in Tunis as `YYYY-MM-DD`; two such strings compare correctly with `<`), say instead « Le délai de 60 jours est passé depuis le {date} », in the same place. Nothing at all for the other statuses. Use the `muted` class and `text-sm`, like the line next to it.
+   - **Check before the pull request:** the 60 days with an official CNAM source (cnam.nat.tn); put the link and the date you read it in the pull request. If the source says another number, change only `CNAM_DAYS` and tell Youssef.
+   - **Test** (needs the database: log in as Sami, doc 06): an expense « À envoyer » shows the date, an old one shows « est passé », one marked « Envoyé » or « Remboursé » shows nothing; then build, lint, and the phone width.
+   - **Docs:** one line in `documentation/11-ui-ux.md` under "Mes dépenses", and row 20 of the plan table: owner Khalil, `in review`.
+
+3. **`fix/calendar-week-loading` (by the evening of 22 December).** From Youssef's review of #66: on the secretary's « Calendrier du cabinet » (`/secretary/calendar`), after « Semaine suivante » the old week stays on screen, with its title, until the new one arrives. Change **only** `apps/web/src/app/secretary/calendar/cabinet-week.tsx`.
+   - Add a small function in that file: `mondayOf(day: string): string`, the Monday of the week of a day `YYYY-MM-DD`, in UTC: `const d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10);`.
+   - In `CabinetWeek`: `const loading = !data || data.weekStart !== mondayOf(week);`. While `loading`: the title is « Semaine » (not the old date), the three week buttons are disabled, and the place of the days shows the existing « Chargement… » text (`role="status"`) instead of the old days. Keep everything else as it is: the empty message, the error with « Réessayer », and the « Médecins affichés » boxes.
+   - **Test** as `secretary@carelink.test` (doc 06): next week, previous week, « Cette semaine »; with Chrome's DevTools, Network set to "Slow 4G", the old week must no longer show while loading. Build and lint.
+   - **Docs:** one line in `documentation/11-ui-ux.md` under the secretary's calendar. Oumayma built the page: ask her to review it.
+
+4. **`docs/manual-tests` (23 December).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
+
+5. `docs/use-cases` (22 December, evening, if #50 is not merged): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -212,7 +237,8 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
-| 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
+| 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
+| 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Khalil | todo |
 | 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
 | 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
@@ -260,7 +286,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | in review |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | todo |
 
 ### Future features (unless time is left)
 
@@ -300,6 +326,11 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Youssef, `docs/khalil-copilot-tasks`
+- Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Khalil** does tasks 2 and 3 by the evening of 22 December, then the manual tests. **Youssef** or **Oumayma** reviews his PRs quickly.
 
 ### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
 - Done: row 17, no migration. `GET /secretary/calendar?week=` (`doctor-calendar/secretary-calendar.*`): the Monday-to-Sunday week of every doctor who added the secretary, with each doctor's hours, days off and appointments (time, patient name, status). A day off is only "Congé": the doctor's reason, the notes, the follow-ups and the record never reach a secretary (brief 5.3). Page `/secretary/calendar`, "Calendrier du cabinet" in the header: one block per doctor in each day, "Médecins affichés" to hide one, read-only; the actions stay on "Accueil du cabinet". Docs 03 (SE-7, SE-8), 09, 11 and 13.
