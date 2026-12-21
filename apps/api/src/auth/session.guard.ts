@@ -1,4 +1,8 @@
-import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  type CanActivate,
+  type ExecutionContext,
+  Injectable,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service.js';
 import type { AuthRequest } from './auth-request.js';
@@ -23,13 +27,12 @@ export class SessionGuard implements CanActivate {
     const token = extractToken(req);
     if (!token) return true;
 
-    const sub = await this.jwt
-      .verifyAsync<{ sub: string }>(token)
-      .then((payload) => payload.sub)
+    const payload = await this.jwt
+      .verifyAsync<{ sub: string; iat: number }>(token)
       .catch(() => undefined);
-    if (!sub) return true;
+    if (!payload) return true;
 
-    const user = await this.auth.findActiveUser(sub);
+    const user = await this.auth.findActiveUser(payload.sub, payload.iat);
     if (user) req.user = user;
     return true;
   }

@@ -152,7 +152,7 @@ export class AppointmentsService {
     query: DashboardQuery,
   ) {
     if (!(await this.worksFor(user, doctorId))) {
-      throw new NotFoundException('Doctor not found');
+      throw new NotFoundException('Médecin introuvable');
     }
     return this.getDashboard({ id: doctorId }, user, 'secretary', query);
   }
@@ -338,6 +338,7 @@ export class AppointmentsService {
     await this.events.emitAsync(APPOINTMENT_STATUS_CHANGED, {
       appointmentId: id,
       status,
+      from: row.status,
       actor,
       ...(move && { move }),
       doctorUserId: row.doctor.user.id,
@@ -493,14 +494,14 @@ export class AppointmentsService {
     } catch (error) {
       if (isOverlapError(error)) {
         throw new ConflictException(
-          'Another appointment is already confirmed at this time',
+          'Un autre rendez-vous est déjà confirmé à cette heure',
         );
       }
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2025'
       ) {
-        throw new ConflictException('This appointment was just changed');
+        throw new ConflictException('Ce rendez-vous vient de changer');
       }
       throw error;
     }
@@ -520,6 +521,9 @@ export class AppointmentsService {
         data: {
           status,
           ...(status === 'checked_in' && { checkedInAt: new Date() }),
+          // Both times feed the waiting-room estimate.
+          ...(status === 'in_progress' && { startedAt: new Date() }),
+          ...(status === 'completed' && { completedAt: new Date() }),
           // A move request that ends without being accepted lets go of the
           // old appointment, which can then be moved again (the link is unique).
           ...(moveRequest &&
@@ -592,7 +596,7 @@ export class AppointmentsService {
       select: appointmentFields,
     });
     const actor = row && (await this.actorFor(user, row));
-    if (!row || !actor) throw new NotFoundException('Appointment not found');
+    if (!row || !actor) throw new NotFoundException('Rendez-vous introuvable');
     return { row, actor };
   }
 

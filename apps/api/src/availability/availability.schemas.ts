@@ -10,7 +10,7 @@ const periodSchema = z
     endMinute: z.int().min(1).max(1440),
   })
   .refine((period) => period.endMinute > period.startMinute, {
-    error: 'A period must end after it starts',
+    error: 'Une plage doit finir après son début',
   });
 export type Period = z.infer<typeof periodSchema>;
 
@@ -31,12 +31,12 @@ export const saveScheduleSchema = z
   .refine(
     ({ periods }) =>
       !periods.some((a, i) => periods.slice(i + 1).some((b) => overlaps(a, b))),
-    { error: 'Two periods overlap', path: ['periods'] },
+    { error: 'Deux plages se chevauchent', path: ['periods'] },
   )
   .refine(
     ({ periods, slotMinutes }) =>
       periods.every((p) => p.endMinute - p.startMinute >= slotMinutes),
-    { error: 'A period is shorter than one appointment', path: ['periods'] },
+    { error: 'Une plage est plus courte qu’un rendez-vous', path: ['periods'] },
   );
 export type SaveSchedule = z.infer<typeof saveScheduleSchema>;
 

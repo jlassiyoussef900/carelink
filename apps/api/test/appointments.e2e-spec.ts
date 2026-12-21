@@ -126,9 +126,13 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
 
       const notifications = await tx.notification.findMany({
         where: { appointmentId: id },
+        orderBy: { createdAt: 'asc' },
       });
+      // Confirmed, then the waiting room: next in line, then their turn.
       expect(notifications).toMatchObject([
         { userId: patientUser.id, type: 'appointment_confirmed' },
+        { userId: patientUser.id, type: 'queue_next' },
+        { userId: patientUser.id, type: 'queue_turn' },
       ]);
     }));
 
@@ -228,7 +232,7 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
         'confirmed',
         409,
       );
-      expect(message).toMatch(/already confirmed/);
+      expect(message).toMatch(/déjà confirmé/);
       expect(
         await tx.appointment.count({
           where: { id: { in: [request.id, other.id] }, status: 'pending' },
@@ -265,7 +269,7 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       );
       await expect(
         service.changeStatus(doctorUser, id, { status: 'confirmed' }),
-      ).rejects.toThrow('just changed');
+      ).rejects.toThrow('vient de changer');
     }));
 
   it("shows a doctor one day and all open requests, but nobody else's", () =>
@@ -289,13 +293,11 @@ describe.skipIf(!process.env.DATABASE_URL)('appointment lifecycle', () => {
       expect(body.requests[0].nextStatuses).toEqual(['confirmed', 'cancelled']);
 
       const other = await startApi(tx, { ...strangerUser, roles: ['doctor'] });
-      await other
-        .get(path)
-        .expect(200, {
-          date: '2030-01-07',
-          appointments: [],
-          requests: [],
-          waiting: [],
-        });
+      await other.get(path).expect(200, {
+        date: '2030-01-07',
+        appointments: [],
+        requests: [],
+        waiting: [],
+      });
     }));
 });

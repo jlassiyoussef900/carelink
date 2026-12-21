@@ -13,6 +13,8 @@ const routes: [method: 'get' | 'patch' | 'post', path: string][] = [
   ['post', '/admin/secretaries'],
   ['post', '/admin/specialties'],
   ['post', '/admin/cities'],
+  ['get', '/admin/insights'],
+  ['get', '/admin/history'],
 ];
 
 describe('admin access', () => {
@@ -190,7 +192,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin', () => {
       expect(doctors.body.items[0]).not.toHaveProperty('passwordHash');
 
       const byEmail = await api
-        .get(`/admin/users?q=${admin.email.slice(0, 20)}`)
+        .get(`/admin/users?q=${admin.email!.slice(0, 20)}`)
         .expect(200);
       expect(byEmail.body.items.map((u: { id: string }) => u.id)).toEqual([
         admin.id,
@@ -275,10 +277,20 @@ describe.skipIf(!process.env.DATABASE_URL)('admin', () => {
         .expect(201);
       expect(specialty.body).toMatchObject({ name, nameAr: null });
       await api.post('/admin/specialties').send({ name }).expect(409);
+      const capitals = name.toUpperCase();
+      await api.post('/admin/specialties').send({ name: capitals }).expect(409);
 
       const city = { name, governorate: tag };
       await api.post('/admin/cities').send(city).expect(201);
       await api.post('/admin/cities').send(city).expect(409);
+      await api
+        .post('/admin/cities')
+        .send({ name: capitals, governorate: tag.toUpperCase() })
+        .expect(409);
+      await api
+        .post('/admin/cities')
+        .send({ name, governorate: 'Ailleurs' })
+        .expect(201);
       // Same name in another governorate is another city.
       await api
         .post('/admin/cities')

@@ -12,6 +12,7 @@ const user = {
   phone: null,
   roles: ['patient' as const],
   hasDoctorProfile: false,
+  photoId: null,
 };
 
 function contextFor(req: Partial<AuthRequest>) {
@@ -36,7 +37,8 @@ describe('JwtAuthGuard', () => {
     };
     await expect(guard.canActivate(contextFor(req))).resolves.toBe(true);
     expect(req.user).toEqual(user);
-    expect(findActiveUser).toHaveBeenCalledWith('user-1');
+    // With the token's date, so a password reset can end older sessions.
+    expect(findActiveUser).toHaveBeenCalledWith('user-1', expect.any(Number));
   });
 
   it('accepts a valid Bearer token', async () => {

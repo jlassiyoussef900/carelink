@@ -114,7 +114,7 @@ describe.skipIf(!process.env.DATABASE_URL)('secretaries', () => {
       const { doctor, otherDoctor, secretary, as } = await setup(tx);
       const path = '/doctors/me/secretaries';
       const api = await as(doctor.userId, 'doctor');
-      const email = ` ${secretary.email.toUpperCase()} `;
+      const email = ` ${secretary.email!.toUpperCase()} `;
       const { body } = await api.post(path).send({ email }).expect(201);
       expect(body).toEqual({
         id: secretary.id,

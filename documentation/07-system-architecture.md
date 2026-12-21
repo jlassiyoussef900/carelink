@@ -39,13 +39,27 @@ flowchart TD
         secretaries[secretaries]
         admin[admin]
         medicines[medicines]
+        pharmacies[pharmacies]
+        treatments[treatments]
         prescriptions[prescriptions]
+        waitingroom[waiting-room]
+        reminders[reminders]
+        documents[documents]
+        calendar[doctor-calendar]
+        record[medical-record]
+        family[family]
+        account[account]
     end
+    documents -->|file| claude
+    appointments -.->|event| reminders
+    appointments -.->|event| waitingroom
+    pharmacies -->|passwords| auth
     appointments -->|guards| auth
     notifications -->|guards| auth
     admin -->|passwords| auth
     appointments -->|free slots| availability
     appointments -.->|event| notifications
+    auth -->|acting for someone| family
     features --> prisma[prisma]
     prisma --> db[(PostgreSQL)]
     prescriptions -->|guards| auth
@@ -64,7 +78,17 @@ flowchart TD
 | `secretaries` | Which secretary works for which doctor |
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `medicines` | Medicine search, stock and other brands |
+| `pharmacies` | Pharmacy search, opening hours and duties, each pharmacy's stock, and pharmacist accounts created by the admin |
+| `stock-alerts` | "Me prévenir quand il revient": a patient's waiting alerts; `pharmacies` sends the notices when a pharmacy saves the medicine as available or low |
+| `treatments` | A patient's treatments, doses taken or missed, "running out" notices, and the reminders checked every minute |
+| `documents` | A patient's files (kept in the database), sharing one with a doctor, and reading its text with AI on request |
+| `doctor-calendar` | The doctor's week, days off (the free slots of `availability` leave them out), private consultation notes with follow-ups, and the patient list with the minimum information |
+| `reminders` | Appointment reminders, checked every minute from `main.ts` like the treatment reminders, and the "a time came free" notices (listens to the appointment events) |
+| `waiting-room` | A patient's place in today's waiting room and the estimated wait; tells the next patient and the patient whose turn it is (listens to the appointment events) |
 | `prescriptions` | Reads a photo of a prescription with AI, and looks up the checked list |
+| `medical-record` | The patient's record, the doctors it is shared with, and consultation summaries, with an audit row for each read by a doctor and each change |
+| `account` | Forgotten password, photos, deleting an account, and the development page that shows messages instead of sending emails |
+| `family` | Children without an account, invitations and accesses, and the guard that lets a family member act for a patient |
 | `prisma` | The one connection to the database |
 
 ### Layers

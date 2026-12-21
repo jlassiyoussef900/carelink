@@ -12,10 +12,10 @@ import {
   normalizeEmail,
   toAuthUser,
 } from './auth-user.js';
-import type { RegisterDto } from './dto/register.dto.js';
+import type { Register } from './auth.schemas.js';
 import { PasswordService } from './password.service.js';
 
-const INVALID_CREDENTIALS = 'Invalid email or password';
+const INVALID_CREDENTIALS = 'E-mail ou mot de passe incorrect';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +26,7 @@ export class AuthService {
   ) {}
 
   /** Creates the account. A patient also gets an empty patient profile, in the same transaction. */
-  async register(dto: RegisterDto): Promise<AuthUser> {
+  async register(dto: Register): Promise<AuthUser> {
     const passwordHash = await this.passwords.hash(dto.password);
     try {
       const row = await this.prisma.user.create({
@@ -41,13 +41,13 @@ export class AuthService {
         },
         select: authUserSelect,
       });
-      return toAuthUser(row);
+      return toAuthUser({ ...row, email: normalizeEmail(dto.email) });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('This email is already registered');
+        throw new ConflictException('Un compte existe déjà avec cet e-mail');
       }
       throw error;
     }
@@ -63,20 +63,30 @@ export class AuthService {
       select: { ...authUserSelect, passwordHash: true },
     });
     // Checked even when the email is unknown, so the timing doesn't reveal it.
-    const passwordOk = await this.passwords.verify(password, row?.passwordHash);
-    if (!row || !passwordOk || row.status !== 'active') {
+    const passwordOk = await this.passwords.verify(
+      password,
+      row?.passwordHash ?? undefined,
+    );
+    if (!row?.email || !passwordOk || row.status !== 'active') {
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }
-    return toAuthUser(row);
+    return toAuthUser({ ...row, email: row.email });
   }
 
-  /** Reloaded on every request, so a suspension or role change applies at once. */
-  async findActiveUser(id: string): Promise<AuthUser | null> {
+  /**
+   * Reloaded on every request, so a suspension or role change applies at once.
+   * `issuedAt` is the token's `iat`, in seconds: a password reset ends the
+   * sessions opened before it.
+   */
+  async findActiveUser(id: string, issuedAt = 0): Promise<AuthUser | null> {
     const row = await this.prisma.user.findUnique({
       where: { id },
-      select: authUserSelect,
+      select: { ...authUserSelect, sessionsValidFrom: true },
     });
-    return row && row.status === 'active' ? toAuthUser(row) : null;
+    if (!row?.email || row.status !== 'active') return null;
+    const validFrom = row.sessionsValidFrom?.getTime() ?? 0;
+    if (issuedAt * 1000 < validFrom) return null;
+    return toAuthUser({ ...row, email: row.email });
   }
 
   issueToken(userId: string): Promise<string> {

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { consultationText, languageText } from "@/lib/doctor-labels";
 import {
   badNotice,
   card,
@@ -34,7 +36,11 @@ async function loadData(): Promise<Data> {
   return { specialties, cities, profile };
 }
 
+/** Found before sending. */
+const NO_TYPE = "Cochez au moins un type de consultation.";
+
 function explain(error: unknown): string {
+  if (error === NO_TYPE) return NO_TYPE;
   switch (error instanceof ApiError && error.status) {
     case 400:
       return "Certaines informations ne sont pas valides. Vérifiez les champs et réessayez.";
@@ -111,6 +117,7 @@ export function ProfileEditor() {
 }
 
 function ProfileForm({ specialties, cities, profile: initial }: Data) {
+  const { refresh } = useAuth();
   const [profile, setProfile] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -120,6 +127,11 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
     event.preventDefault();
     if (saving) return;
     const form = new FormData(event.currentTarget);
+    const consultationTypes = form.getAll("consultationTypes");
+    if (consultationTypes.length === 0) {
+      setSaved(false);
+      return setError(NO_TYPE);
+    }
     setSaving(true);
     setSaved(false);
     setError(undefined);
@@ -132,10 +144,14 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
           licenseNumber: form.get("licenseNumber"),
           bio: form.get("bio"),
           clinicAddress: form.get("clinicAddress"),
+          languages: form.getAll("languages"),
+          consultationTypes,
         },
       });
       setProfile(result);
       setSaved(true);
+      // The first save changes the account: it has a doctor profile now.
+      if (!profile) void refresh();
     } catch (caught) {
       setError(caught);
     } finally {
@@ -244,6 +260,19 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
           />
         </Field>
 
+        <Checkboxes
+          legend="Types de consultation"
+          name="consultationTypes"
+          choices={consultationText}
+          checked={profile?.consultationTypes ?? ["clinic"]}
+        />
+        <Checkboxes
+          legend="Langues parlées (facultatif)"
+          name="languages"
+          choices={languageText}
+          checked={profile?.languages ?? []}
+        />
+
         <Field label="Présentation (facultatif)" name="bio">
           <textarea
             id="bio"
@@ -271,6 +300,33 @@ function ProfileForm({ specialties, cities, profile: initial }: Data) {
         </div>
       </form>
     </>
+  );
+}
+
+function Checkboxes(props: {
+  legend: string;
+  name: string;
+  choices: Record<string, string>;
+  checked: string[];
+}) {
+  return (
+    <fieldset>
+      <legend className="font-semibold">{props.legend}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-x-6">
+        {Object.entries(props.choices).map(([value, text]) => (
+          <label key={value} className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              name={props.name}
+              value={value}
+              defaultChecked={props.checked.includes(value)}
+              className="size-5 accent-[#0B5750]"
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

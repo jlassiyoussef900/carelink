@@ -1,10 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { LoadProblem } from "@/components/load-problem";
+import { NOTIFICATIONS_READ } from "@/components/notifications-link";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { badNotice, card, muted, secondaryButton } from "@/lib/doctor-theme";
+import {
+  badNotice,
+  card,
+  link,
+  muted,
+  secondaryButton,
+} from "@/lib/doctor-theme";
 import type { Notifications } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -16,6 +24,34 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", {
   hour: "2-digit",
   minute: "2-digit",
 });
+
+/** Where a patient can act on a notice. */
+const patientLinks: Record<string, { href: string; text: string }> = {
+  appointment_reminder: {
+    href: "/patient/appointments",
+    text: "Mes rendez-vous",
+  },
+  lab_result: {
+    href: "/patient/documents",
+    text: "Voir mes documents",
+  },
+  slot_freed: {
+    href: "/patient/appointments",
+    text: "Déplacer mon rendez-vous",
+  },
+  queue_next: {
+    href: "/patient/waiting-room",
+    text: "Voir la salle d’attente",
+  },
+  queue_turn: {
+    href: "/patient/waiting-room",
+    text: "Voir la salle d’attente",
+  },
+  treatment_reminder: { href: "/patient/treatments", text: "Mes traitements" },
+  treatment_refill: { href: "/patient/treatments", text: "Mes traitements" },
+  family_invitation: { href: "/patient/family", text: "Répondre à l’invitation" },
+  family_update: { href: "/patient/family", text: "Voir ma famille" },
+};
 
 export function NotificationList() {
   const { user } = useAuth();
@@ -47,6 +83,8 @@ export function NotificationList() {
         method: "POST",
         body: { ids: unreadIds },
       });
+      // The number in the header.
+      window.dispatchEvent(new Event(NOTIFICATIONS_READ));
       const readAt = new Date().toISOString();
       setData({
         unread: 0,
@@ -90,7 +128,16 @@ export function NotificationList() {
       ) : (
         <ul className={`${card} mt-6 divide-y divide-[#DCEBE8] py-0 sm:py-0`}>
           {notifications.map(
-            ({ id, content, readAt, createdAt, appointment }) => (
+            ({
+              id,
+              type,
+              content,
+              readAt,
+              createdAt,
+              person,
+              appointment,
+              medicineId,
+            }) => (
               <li key={id} className="flex items-start gap-3 py-4">
                 <span
                   aria-hidden="true"
@@ -99,6 +146,11 @@ export function NotificationList() {
                 <div className="min-w-0">
                   <p className={readAt ? "" : "font-semibold"}>
                     {!readAt && <span className="sr-only">Non lue : </span>}
+                    {person && (
+                      <strong>
+                        Pour {person.firstName} {person.lastName} :{" "}
+                      </strong>
+                    )}
                     {content}
                   </p>
                   {appointment && (
@@ -113,6 +165,23 @@ export function NotificationList() {
                   <p className={`text-sm ${muted}`}>
                     Reçue {dateFormat.format(new Date(createdAt))}
                   </p>
+                  {type === "stock_back" && medicineId && (
+                    <p className="mt-1">
+                      <Link href={`/medicines/${medicineId}`} className={link}>
+                        Voir où le trouver
+                      </Link>
+                    </p>
+                  )}
+                  {user?.roles.includes("patient") && patientLinks[type] && (
+                    <p className="mt-1">
+                      <Link
+                        href={`${patientLinks[type].href}${person ? `?pour=${person.patientId}` : ""}`}
+                        className={link}
+                      >
+                        {patientLinks[type].text}
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </li>
             ),

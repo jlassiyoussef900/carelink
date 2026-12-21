@@ -12,6 +12,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import type { AuthUser } from '../common/current-user.js';
+import { ActsFor } from '../family/acts-for.js';
 import {
   appointmentIdSchema,
   changeStatusSchema,
@@ -28,6 +29,7 @@ import {
 @Controller('appointments')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('patient', 'doctor', 'secretary')
+@ActsFor('appointments')
 export class AppointmentsController {
   constructor(private readonly appointments: AppointmentsService) {}
 

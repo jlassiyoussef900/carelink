@@ -1,4 +1,12 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode } from "react";
+import {
+  badNotice,
+  card,
+  field,
+  page,
+  pageTitle,
+  primaryButton,
+} from "@/lib/doctor-theme";
 
 export function FormCard({
   title,
@@ -8,9 +16,9 @@ export function FormCard({
   children: ReactNode;
 }) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
+    <main className={`${page} flex items-center justify-center px-4 py-12`}>
+      <div className={`w-full max-w-md ${card}`}>
+        <h1 className={`mb-6 ${pageTitle}`}>{title}</h1>
         {children}
       </div>
     </main>
@@ -27,7 +35,7 @@ export function Field({ label, name, error, ...input }: FieldProps) {
   const errorId = `${name}-error`;
   return (
     <div className="mb-4">
-      <label htmlFor={name} className="mb-1 block text-sm font-medium">
+      <label htmlFor={name} className="mb-1 block font-semibold">
         {label}
       </label>
       <input
@@ -35,11 +43,11 @@ export function Field({ label, name, error, ...input }: FieldProps) {
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 aria-[invalid]:border-red-500 dark:border-zinc-700"
+        className={`w-full ${field} aria-[invalid]:border-red-800`}
         {...input}
       />
       {error && (
-        <p id={errorId} className="mt-1 text-sm text-red-600">
+        <p id={errorId} className="mt-1 text-sm text-red-800">
           {error}
         </p>
       )}
@@ -50,15 +58,13 @@ export function Field({ label, name, error, ...input }: FieldProps) {
 export function ErrorBox({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div
-      role="alert"
-      className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-    >
+    <div role="alert" className={`mb-4 ${badNotice}`}>
       {message}
     </div>
   );
 }
 
+/** Not `disabled` while busy: the keyboard focus would be lost. */
 export function SubmitButton({
   busy,
   busyText,
@@ -71,8 +77,8 @@ export function SubmitButton({
   return (
     <button
       type="submit"
-      disabled={busy}
-      className="w-full rounded-lg bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+      aria-disabled={busy}
+      className={`w-full ${primaryButton}`}
     >
       {busy ? busyText : children}
     </button>
@@ -81,8 +87,8 @@ export function SubmitButton({
 
 export function PageMessage({ children }: { children: ReactNode }) {
   return (
-    <main className="flex flex-1 items-center justify-center p-8 text-zinc-600 dark:text-zinc-400">
-      {children}
+    <main className={`${page} flex items-center justify-center p-8`}>
+      <p role="status">{children}</p>
     </main>
   );
 }

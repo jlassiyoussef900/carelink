@@ -39,7 +39,9 @@ describe('RolesGuard', () => {
 
   it('allows any logged-in user when the route has no @Roles', () => {
     expect(
-      guard.canActivate(contextFor(TestController.prototype.anyone, ['patient'])),
+      guard.canActivate(
+        contextFor(TestController.prototype.anyone, ['patient']),
+      ),
     ).toBe(true);
   });
 });

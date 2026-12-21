@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePatientApi } from "@/lib/acting-for";
 import { api, ApiError } from "@/lib/api";
 import {
   badNotice,
@@ -54,11 +55,10 @@ function groupByDay(slots: Slot[]): [string, Slot[]][] {
 
 function explain(error: unknown): string {
   if (error instanceof ApiError && error.status === 409) {
-    // Two of these messages come from the shared helper, in English.
-    if (/créneau|Another appointment/.test(error.message)) {
+    if (/créneau|déjà confirmé à cette heure/.test(error.message)) {
       return "Cette heure vient d’être prise. Choisissez-en une autre.";
     }
-    if (error.message.includes("just changed")) {
+    if (error.message.includes("vient de changer")) {
       return "Ce rendez-vous vient de changer.";
     }
     return `Impossible de déplacer ce rendez-vous : ${error.message}.`;
@@ -85,6 +85,7 @@ export function MoveAppointment({
   onMoved: (message: string) => void;
   onClose: () => void;
 }) {
+  const patientApi = usePatientApi();
   const [week, setWeek] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ week: number; slots?: Slot[] }>();
@@ -123,7 +124,7 @@ export function MoveAppointment({
     setSending(true);
     setError(undefined);
     try {
-      await api(`/appointments/${appointment.id}/reschedule`, {
+      await patientApi(`/appointments/${appointment.id}/reschedule`, {
         method: "POST",
         body: { startsAt: selected.startsAt },
       });
@@ -132,7 +133,7 @@ export function MoveAppointment({
         byClinic
           ? `Rendez-vous déplacé au ${to}. Le patient est prévenu.`
           : appointment.status === "confirmed"
-            ? `Demande de déplacement au ${to} envoyée. Votre rendez-vous du ${when(appointment.startsAt)} reste prévu jusqu’à la réponse.`
+            ? `Demande de déplacement au ${to} envoyée. Le rendez-vous du ${when(appointment.startsAt)} reste prévu jusqu’à la réponse.`
             : `Demande déplacée au ${to}. Le médecin doit la confirmer.`,
       );
     } catch (caught) {

@@ -135,7 +135,7 @@ describe.skipIf(!process.env.DATABASE_URL)('auth (e2e)', () => {
       .post('/api/auth/login')
       .send({ email: address, password: 'not-the-password' })
       .expect(401);
-    expect(wrong.body.message).toBe('Invalid email or password');
+    expect(wrong.body.message).toBe('E-mail ou mot de passe incorrect');
 
     const ok = await request(app.getHttpServer())
       .post('/api/auth/login')
@@ -149,10 +149,41 @@ describe.skipIf(!process.env.DATABASE_URL)('auth (e2e)', () => {
       .expect(200);
   });
 
+  it('explains in French what is wrong', async () => {
+    const res = await register({
+      email: `not an email ${randomUUID()}`,
+      password: 'short',
+      firstName: ' ',
+      lastName: 'B',
+      role: 'patient',
+    }).expect(400);
+    const text = JSON.stringify(res.body.message);
+    expect(text).toContain('Écrivez une adresse e-mail valide');
+    expect(text).toContain('au moins 8 caractères');
+    expect(text).toContain('Écrivez votre prénom');
+  });
+
   it('logs in a seeded demo account', async () => {
     await request(app.getHttpServer())
       .post('/api/auth/login')
       .send({ email: 'sami@carelink.test', password: 'CareLink123!' })
       .expect(200);
+  });
+});
+
+describe('sign-up limit', () => {
+  it('allows 10 tries a minute from one address', async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService)
+      .useValue({})
+      .compile();
+    const app = moduleRef.createNestApplication();
+    configureApp(app);
+    await app.init();
+    const tryIt = () =>
+      request(app.getHttpServer()).post('/api/auth/register').send({});
+    for (let i = 0; i < 10; i++) await tryIt().expect(400);
+    await tryIt().expect(429);
+    await app.close();
   });
 });

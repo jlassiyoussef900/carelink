@@ -1,11 +1,12 @@
-import { FormCard } from '@/components/form';
-import { RegisterForm } from './register-form';
+import type { Metadata } from "next";
+import { FormCard } from "@/components/form";
+import { RegisterForm } from "./register-form";
 
-export const metadata = { title: 'Sign up · CareLink' };
+export const metadata: Metadata = { title: "Créer un compte | CareLink" };
 
 export default function RegisterPage() {
   return (
-    <FormCard title="Create your account">
+    <FormCard title="Créer un compte">
       <RegisterForm />
     </FormCard>
   );

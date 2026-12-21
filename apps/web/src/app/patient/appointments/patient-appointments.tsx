@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MoveAppointment, when } from "@/components/move-appointment";
-import { api, ApiError } from "@/lib/api";
+import { usePatientApi, usePersonHref } from "@/lib/acting-for";
+import { ApiError } from "@/lib/api";
 import {
   badNotice,
   waitNotice,
@@ -20,6 +21,7 @@ import type {
   AppointmentStatus,
   PatientAppointments as Lists,
 } from "@/lib/types";
+import { statusBadge, statusText } from "./status";
 
 const timeZone = "Africa/Tunis";
 
@@ -36,27 +38,10 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   minute: "2-digit",
 });
 
-/** Statuses read the same in both lists, except a request nobody answered. */
-const statusText: Record<AppointmentStatus, string> = {
-  pending: "En attente de confirmation",
-  confirmed: "Confirmé",
-  checked_in: "Arrivé",
-  in_progress: "En consultation",
-  completed: "Terminé",
-  cancelled: "Annulé",
-  no_show: "Absent",
-  rescheduled: "Déplacé",
-};
-
+/** The same words in both lists, except a request nobody answered. */
 function label(status: AppointmentStatus, past: boolean): string {
   return past && status === "pending" ? "Sans réponse" : statusText[status];
 }
-
-const statusStyle: Partial<Record<AppointmentStatus, string>> = {
-  pending: "bg-[#FDEDC0] text-[#5C4300]",
-  confirmed: "bg-[#D8EFEA] text-[#0B5750]",
-  no_show: "bg-red-50 text-red-900",
-};
 
 function explain(error: unknown): string {
   switch (error instanceof ApiError && error.status) {
@@ -70,6 +55,7 @@ function explain(error: unknown): string {
 }
 
 export function PatientAppointments() {
+  const api = usePatientApi();
   const [data, setData] = useState<Lists>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string>();
@@ -91,7 +77,7 @@ export function PatientAppointments() {
     } catch {
       if (thisLoad === lastLoad.current) setLoadFailed(true);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     // Outside the effect body, so no state is set while rendering.
@@ -106,7 +92,7 @@ export function PatientAppointments() {
     const when = `${dayFormat.format(start)} à ${timeFormat.format(start)}`;
     if (
       !window.confirm(
-        `Annuler votre rendez-vous avec Dr ${doctor.firstName} ${doctor.lastName}, ${when} ? Ce choix est définitif.`,
+        `Annuler le rendez-vous avec Dr ${doctor.firstName} ${doctor.lastName}, ${when} ? Ce choix est définitif.`,
       )
     ) {
       return;
@@ -132,14 +118,14 @@ export function PatientAppointments() {
   if (!data) {
     return loadFailed ? (
       <div role="alert" className="mt-8">
-        <p>Vos rendez-vous ne s’affichent pas. Réessayez dans un instant.</p>
+        <p>Les rendez-vous ne s’affichent pas. Réessayez dans un instant.</p>
         <button onClick={load} className={`${secondaryButton} mt-4`}>
           Réessayer
         </button>
       </div>
     ) : (
       <p role="status" className="mt-8">
-        Chargement de vos rendez-vous…
+        Chargement des rendez-vous…
       </p>
     );
   }
@@ -268,6 +254,7 @@ function Row({
   const { doctor, status, nextStatuses, movedFrom, movedTo, pendingMove } =
     appointment;
   const moving = movingId === appointment.id;
+  const personHref = usePersonHref();
   const start = new Date(appointment.startsAt);
   const end = new Date(appointment.endsAt);
   const name = `Dr ${doctor.firstName} ${doctor.lastName}`;
@@ -297,12 +284,15 @@ function Row({
             Déplacé au {when(movedTo.startsAt)}.
           </p>
         )}
+        {(status === "checked_in" || status === "in_progress") && (
+          <p className="mt-1">
+            <Link href={personHref("/patient/waiting-room")} className={link}>
+              Voir la place dans la salle d’attente
+            </Link>
+          </p>
+        )}
       </div>
-      <span
-        className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${statusStyle[status] ?? "bg-[#EAF0EF] text-[#2F4744]"}`}
-      >
-        {label(status, past)}
-      </span>
+      <span className={statusBadge(status)}>{label(status, past)}</span>
       {nextStatuses.includes("cancelled") && (
         <button
           onClick={() => onCancel(appointment)}

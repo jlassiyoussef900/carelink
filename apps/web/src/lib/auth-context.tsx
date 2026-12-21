@@ -18,7 +18,10 @@ interface AuthState {
   loading: boolean;
   login(email: string, password: string): Promise<AuthUser>;
   register(input: RegisterInput): Promise<AuthUser>;
+  /** Then opens the login page. */
   logout(): Promise<void>;
+  /** Reads the user again, after a change of the account. */
+  refresh(): Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -27,12 +30,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const refresh = useCallback(
+    () =>
+      apiFetch<AuthUser>('/auth/me')
+        .then(setUser)
+        .catch(() => setUser(null)),
+    [],
+  );
+
   useEffect(() => {
-    apiFetch<AuthUser>('/auth/me')
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
-  }, []);
+    refresh().finally(() => setLoading(false));
+  }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
     const u = await apiFetch<AuthUser>('/auth/login', {
@@ -54,12 +62,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiFetch<void>('/auth/logout', { method: 'POST' });
-    setUser(null);
+    // A full load, so nothing of this person stays in the memory of the page.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/login');
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, logout, refresh }),
+    [user, loading, login, register, logout, refresh],
   );
   return <AuthContext value={value}>{children}</AuthContext>;
 }

@@ -2,43 +2,51 @@
 
 **Read this whole file at the start of every session. Update it at the end of every feature (in the same pull request).**
 
-Two people build this project, each with their own Claude:
+Three people build this project, each on their own computer and GitHub account (Khalil joined on 2026-12-19):
 
 | Person | GitHub | Role |
 |---|---|---|
 | Youssef | `jlassiyoussef900` | Co-founder / developer |
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
+| Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and use cases |
 
 Deadline: **24 December 2026** (university project).
 
 ## ▶ NEXT TASKS (read this first)
 
-Claude: figure out who you are talking to (ask "Are you Youssef or Oumayma?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
+Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. `fix/demo-seed-and-scope` records the decision to go beyond the MVP and makes `npm run db:seed` undo admin changes on the demo accounts. Waiting for Oumayma's review.
-2. `feature/rescheduling` (row 1) is finished and waiting for Oumayma's review. It is built on `fix/demo-seed-and-scope`, so merge that one first. Then row 3, `feature/medical-record`.
-3. **Review #14 again**: the web build is fixed. Then merge it.
-4. Small fixes (day 7): the three small points of the #19 review (specialties and cities that differ only by capitals, the keyboard focus after "Vérifier", and names in the repeated buttons), a link to `/notifications` with the unread count in the header (see Blockers / requests), the accessibility of the shared pages (see Blockers / requests), the first point of the `feature/doctor-search` review (the docs say the page works without JavaScript), reload the user after `/doctor/profile` is saved, limit `/auth/register`, move auth to Zod, and agree on one language for the pages.
-5. Day 8 (optional): `feature/mobile`. Day 9: the report and the demo, with Oumayma.
+1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
+2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
+3. ~~Review #66~~ **done**: approved and merged on 2026-12-21.
+4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
+5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
+6. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
 *Now*
-1. `feature/prescription-scan` (#14): the build problem of Youssef's review is fixed (the tabs wait for the URL inside `<Suspense>`). Then try the scan with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write in the PR how it went.
-2. `fix/demo-seed-and-scope` (#20) and `feature/rescheduling` (#21) were reviewed and merged on 2026-12-18.
-3. **Check "Final product plan" with Youssef** (owners and order), then build your rows in your order, starting with `feature/treatments`.
-4. #13 (medicines) was approved and merged on 2026-12-17, and with it #18 and the admin feature. Its migration and the medicines are on Neon. After pulling: `npm install`. Then test `main` in the browser on your own computer.
+1. #64 `feature/stock-alerts` (row 18) and #65 `feature/emergency-page` (row 19) were reviewed and merged by Youssef on 2026-12-20: run `npm run db:deploy` and `npm run db:seed` on the shared database if it isn't done yet (migration `20261220180000_stock_alerts`).
+2. #66 `feature/multi-doctor-calendar` (row 17) was reviewed and merged by Youssef on 2026-12-21, with two small notes in the review (none blocking). #67 (`fix/hand-testing`, Youssef) waits for your review. Building stops on the evening of 22 December.
+3. Try the scan and the document reading with a real AI key and a few made-up, handwritten prescriptions (the key goes in the root `.env.local` as `ANTHROPIC_API_KEY`, never in git), and write how it went. Test `main` in the browser on your own computer.
 
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
-6. After pulling `main`: `npm install`, and `npm run db:deploy` if a merged PR has a migration. The migrations of #11 and #13 are applied on Neon (2026-12-17).
-
-*Day 7*
-7. From the #7 review: the lifecycle messages are in English, the booking ones in French. Change them once the language is agreed (see Blockers / requests).
+6. After pulling `main`: `npm install`. Every migration up to #43 is on Neon (2026-12-20).
 
 *Day 8–9*
-8. A first draft of `documentation/report.md` (both write it on days 8–9): the idea, who it helps, how it's used, and the documentation and design content.
+7. The report: the outline is in `documentation/report.md` (2026-12-19). Proposed for you: sections 7, 8, 9 and 11, and your features in 5; 6 and 13 to 15 are for both. Say in the review if you want another split, the dates or the demo changed.
+
+**Khalil (`khalilsaddem4-hash`):** new to the project, so start small and in this order. Do the work yourself, from your own account: you may have to explain it to the professor. Claude: explain each step, and let Khalil make the choices.
+
+*Before starting:* follow "First-time setup". Youssef has to invite you to the Neon organization; until then, do task 3, which needs no database. For each task: `git checkout main && git pull`, then `git checkout -b <branch>`. Never reuse a branch that is already merged, and don't open a pull request to bring `main` into an old branch.
+
+1. `feature/not-found-page` (20 December): a wrong address, like `/abc`, shows the default English page of Next.js. Add `apps/web/src/app/not-found.tsx` in French, with the look of the other pages and links to the home page and the doctor search. Example: `apps/web/src/app/medicines/[id]/not-found.tsx`. Check it in the browser on a computer and a phone width, and add a line to doc 11.
+2. `docs/manual-tests` (21 December): use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: what you did, what you expected, what happened, the date, the browser. Open one GitHub issue for each problem, with the steps and a screenshot. Write only what you really tried. Then fix one or two small problems yourself, each on its own `fix/<name>` branch.
+3. `docs/use-cases` (22 December, evening): write `documentation/05-use-cases-and-user-stories.md`, which is empty: the user stories of each role, and the three stories of section 6 of `documentation/report.md` step by step. Sources: docs 03 and 11, and what you saw while testing. It becomes section 6 of the report.
+
+In each pull request, tick a box only if you really did it. Youssef or Oumayma reviews.
 
 Whoever finishes a task: move it to `done` in the plan table, rewrite this NEXT TASKS section for your own person, and add a session log entry.
 
@@ -118,7 +126,7 @@ Framework notes: `apps/api/AGENTS.md` and `apps/web/AGENTS.md` were generated by
 - Docs updated in `documentation/` (requirements, API endpoints, design notes) and a decision log entry if something was decided.
 - No secrets, no `.env`, only fake data.
 - Manually tested in the browser.
-- PR reviewed and merged by the other teammate.
+- PR reviewed and merged by another teammate.
 
 ## Task dependencies
 
@@ -144,10 +152,10 @@ If you're blocked, write it in "Blockers / requests" and work on docs or UI for 
 | Sign-up | Email vs phone | Proposed: email + password (no SMS provider needed) |
 | Scope | MVP only vs the final product of the master brief | **Decided 2026-12-17 (Youssef):** the final product, everything by 24 December, in the order of "Final product plan"; what doesn't fit becomes a future feature. #13 (medicines) and #14 (prescription scan) go in |
 
-## Team rules (both Claudes must follow)
+## Team rules (everyone, and every Claude)
 
 1. **Never commit directly to `main`.** One branch per feature: `feature/<name>`, created from an up-to-date `main`.
-2. Open a **pull request** when done. **The other teammate reviews and merges.** This is how the professor sees both of us working.
+2. Open a **pull request** when done. **Another teammate reviews and merges.** This is how the professor sees the work of each of us.
 3. Each person commits **from their own GitHub account**. Small, clear commits (`feat: ...`, `fix: ...`, `docs: ...`, `test: ...`).
 4. Only work on features assigned to *your* person below. If you need something from the other side, write it under "Blockers / requests" instead of building it.
 5. Every PR updates: this file (status table + session log) and the related doc in `documentation/`.
@@ -196,11 +204,21 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 6 | `feature/admin` (verify doctors, manage users) | Youssef | done |
 | 6 | `feature/secretary` (check-in, waiting list, notifications) | Oumayma | done |
 | 6 | `feature/medicines` (medicine search, stock, other brands) | Oumayma | done |
-| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | in review |
-| 7 | `fix/*` (testing and bug fixing) | Both | todo |
+| 6 | `feature/prescription-scan` (AI reads a photo of a prescription) | Oumayma | done |
+| 7 | `feature/home-page` (new home page with searches, footer on every page) | Youssef | done |
+| 7 | `feature/logo-and-not-found` (logo, icons, French page for a wrong address) | Youssef | done |
+| 7 | `feature/patient-home` (patient home page, with a warm colour) | Youssef | done |
+| 7 | `feature/navigation` (patient pages grouped in the menu, menu button on phones) | Youssef | done |
+| 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
+| 7 | `docs/readme` (README with screenshots) | Youssef | done |
+| 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
+| 7 | `fix/*` (testing and bug fixing) | Both | in progress |
+| 7 | `feature/not-found-page` (French page for a wrong address) | Khalil | todo |
+| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
+| 8 | `docs/use-cases` (doc 05, section 6 of the report) | Khalil | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
-| 9 | `docs/report` (final report + demo) | Both | todo |
+| 9 | `docs/report` (final report + demo) | Both | in progress |
 
 ## Final product plan (18 to 24 December)
 
@@ -216,17 +234,17 @@ Rules for all of it: fake data only; health data is seen only by the patient and
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | in review |
-| 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | todo |
-| 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | todo |
-| 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | todo |
-| 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | todo |
-| 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | todo |
-| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | todo |
-| 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | todo |
-| 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | todo |
-| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | todo |
-| 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | todo |
+| 1 | `feature/rescheduling` | Patient or secretary moves an appointment; the old one becomes `rescheduled` (5.1, 5.3; the database is ready) | Youssef | done |
+| 2 | `feature/reminders` | Appointment reminders, and a notice to the doctor's other patients when a slot is freed (5.1) | Oumayma | done |
+| 3 | `feature/medical-record` | Patient's health profile: conditions, allergies, vaccinations, consultations, with source and date; patient-entered vs doctor-written; one timeline (5.1, 6.1) | Youssef | done |
+| 4 | `feature/documents` | Upload PDFs and photos, categories, share one with a doctor; text read by AI marked as such (5.1, 6.3) | Oumayma | done |
+| 5 | `feature/treatments` | Medicines from the doctor's instructions, intake reminders, taken / missed, refill reminders; links to the medicines of #13 (5.1, 6.4) | Oumayma | done |
+| 6 | `feature/doctor-calendar` | Week calendar, days off and leave, patient list with the minimum information, consultation notes and follow-ups (5.2) | Oumayma | done |
+| 7 | `feature/family` | Dependent profiles (children, parents), guardians and caregivers with limited, revocable access (5.1) | Youssef | done |
+| 8 | `feature/pharmacies` | Pharmacy search, hours, on-duty pharmacies; a pharmacy account that updates the medicine stock (5.1, 5.5) | Oumayma | done |
+| 9 | `feature/waiting-room` | Queue position and an estimated waiting time (labelled as an estimate), notice when the turn comes (5.3, 6.2) | Oumayma | done |
+| 10 | `feature/account` | Password reset (emails shown in a dev outbox, no real sending), profile picture, account deletion (5.1) | Youssef | done |
+| 11 | `feature/search-filters` | Search by language, consultation type and availability, next free slot in the results (5.1) | Youssef | done |
 
 ### Group 2: only if time is left
 
@@ -235,16 +253,19 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
-| 12 | `feature/admin-insights` | Admin statistics, the audit log on a page, abuse reports (5.7) | Youssef | todo |
+| 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
 | 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
-| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | todo |
-| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | todo |
+| 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
+| 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
-| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
+| 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
+| 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
 
-Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors. They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
+Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors, WhatsApp alerts and blood donation (parts A and C of #62, designed in `documentation/specs/2026-12-20-tunisian-needs-design.md`). They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
 
 Also future (Oumayma, 2026-12-19): home visits, maybe for psychology first, next to teleconsultation.
 
@@ -258,35 +279,223 @@ Also future (Oumayma, 2026-12-19): home visits, maybe for psychology first, next
 ## Blockers / requests between us
 
 - ~~For `feature/auth`: make the doctor profile routes work with login~~ **done in `feature/auth`.** A global `SessionGuard` sets `request.user` (the full user, which includes `id` and `roles`) whenever a valid token is sent, so `@CurrentUser('doctor')` works unchanged. `apps/web/src/lib/api.ts` sends the login cookie; your `api()` helper still works. How to protect new routes: `documentation/09-api-specification.md`, "Protecting a route".
-- **To agree (both): one validation style.** The doctor routes use Zod (`@Body({ schema })`); the auth routes use class-validator DTOs, written before that decision. Both work side by side. Proposal: new features use Zod, and Youssef moves auth to Zod in a small `refactor/auth-zod` PR. Oumayma agreed in her review.
+- **For every new patient route (both), from `feature/family`:** a family member can use it only with `@ActsFor('appointments' | 'treatments' | 'record')`; without it, the header `X-Patient-Id` gets 400. In the service, `user` is the patient; use `@Actor()` for who is really logged in (audit, author). On the web, use `usePatientApi()` or `useApi()` inside `<ForPerson>`. See "Acting for a family member" in doc 09. Documents aren't open to family members yet.
+- **`users.email` can be null** since `feature/family`: a child has no login.
+- ~~To agree (both): one validation style~~ **done in `fix/french-and-accessibility`:** every route uses Zod, class-validator is removed. After pulling: `npm install`.
 - **For `feature/availability` and later:** doctors register with the `doctor` role but no `DoctorProfile`. `GET /api/auth/me` returns `hasDoctorProfile: false` until they save `/doctor/profile`. The `/account` page links them there. On the web side use `useAuth()` and `<RequireAuth roles={['doctor']}>`.
-- **For `feature/availability` (idea):** the search results could show each doctor's next free slot. Not done in `feature/doctor-search`; it needs the availability API first.
+- ~~For `feature/availability` (idea): the next free slot in the search results~~ **done in `feature/search-filters`.**
 - **For `feature/booking` and `feature/appointment-lifecycle`:** the database refuses overlapping accepted appointments. Catch it with `isOverlapError()` from `apps/api/src/prisma/errors.ts` and answer 409; it is tested.
-- **Accessibility of the shared pages (Youssef):** (1) sign-up errors are not announced: move the focus to the first wrong field; (2) error text in `form.tsx` is too dark in dark mode (3.7:1, needs 4.5:1); (3) field borders and the focus ring in `form.tsx` are too pale; (4) add a "skip to content" link in `layout.tsx`.
-- **To agree (both): one language and one look.** The doctor pages are in French with the look of `apps/web/src/lib/doctor-theme.ts`. Proposal: French everywhere (`<html lang="fr">`) and the same look on the other pages.
+- ~~Accessibility of the shared pages (Youssef)~~ **done in `fix/french-and-accessibility`.**
+- **One language and one look:** Youssef decided on 2026-12-19: French everywhere and the look of `doctor-theme.ts` on every page, without a dark mode. Built in `fix/french-and-accessibility`; Oumayma, say so in the review if you disagree.
 - ~~How a secretary is linked to doctors~~ **agreed on 2026-12-17 (PR #11):** table `doctor_secretaries`, filled by the doctor at `/doctor/secretaries`.
 - ~~For `feature/admin`: let the admin create secretary accounts~~ **done in `feature/admin`** (`/admin`, "Créer un compte secrétaire").
-- **For the shared header (Youssef):** a link to `/notifications`, with the number from `unread` in `GET /notifications`. It works for patients too.
+- ~~For the shared header (Youssef): a link to `/notifications` with the unread count~~ **done in `fix/french-and-accessibility`.**
 - ~~For `feature/doctor-dashboard`, proposed by Youssef: close the other requests for a slot once one is confirmed~~ **done in #8.**
-- ~~To decide (both): #13 (medicines) and #14 (AI prescription scan)~~ **decided on 2026-12-17 by Youssef: both go in**, and we go beyond the MVP. #13 is merged; #14 waits for a build fix.
+- ~~To decide (both): #13 (medicines) and #14 (AI prescription scan)~~ **decided on 2026-12-17 by Youssef: both go in**, and we go beyond the MVP. Both are merged.
+- **For row 6, `feature/doctor-calendar` (Oumayma), from `feature/medical-record`:** the consultation summary the patient may read is already in the medical record (`medical_entries` with `kind = 'consultation'`, linked to the appointment, with an optional `followUpOn` date). A doctor writes it from "Mes patients" once the appointment is `completed`, only if the patient shared their record with them. Row 6 keeps the doctor's **private** notes and the follow-up list; it can show or reuse that summary (`GET /api/doctors/me/patients/:patientId/record`), but please don't make a second table for it. Your patient list can also link to "Mes patients" (`/doctor/patients`).
+- ~~Flaky e2e tests~~ **fixed in #30** (2026-12-19): the doctor search leaves out a doctor deleted meanwhile, and 4 test files run at a time. See `documentation/12-testing.md`.
 
 ## Ideas for later (not MVP)
 
-- Days off and holidays for doctors.
 - Access + refresh tokens with revocation (logout everywhere).
-- Password reset and email verification.
-- French and Arabic UI for the auth pages (the doctor profile pages are already in French).
+- Email verification (password reset is done in `feature/account`).
+- Arabic UI (every page is in French).
 - Mobile login that returns the token in the body.
 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-21, Youssef, `fix/hand-testing`
+- Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
+- Checked: web build and lint, 164 unit tests. The e2e tests were not run again: the API didn't change.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Later: reviewed #66 (371 e2e tests pass on a temporary Neon branch), approved and merged it; `main` merged in.
+- Next: **Oumayma** reviews. **Youssef** writes his report sections.
+
+### 2026-12-20 (night), Oumayma, `feature/multi-doctor-calendar`
+- Done: row 17, no migration. `GET /secretary/calendar?week=` (`doctor-calendar/secretary-calendar.*`): the Monday-to-Sunday week of every doctor who added the secretary, with each doctor's hours, days off and appointments (time, patient name, status). A day off is only "Congé": the doctor's reason, the notes, the follow-ups and the record never reach a secretary (brief 5.3). Page `/secretary/calendar`, "Calendrier du cabinet" in the header: one block per doctor in each day, "Médecins affichés" to hide one, read-only; the actions stay on "Accueil du cabinet". Docs 03 (SE-7, SE-8), 09, 11 and 13.
+- Checked: build, lint, 164 unit and 362 e2e tests (6 new) on a local PostgreSQL 16 database with the demo data, and in headless Chrome as the demo secretary (two doctors): weeks, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
+- Stopped at: PR #66 open, waiting for Youssef's review.
+- Later: #64 and #65 were merged by Youssef; `main` merged in (no code conflict).
+- Later: reviewed and merged by Youssef (#66, 2026-12-21), with two small notes (the old week stays on screen while the next loads; the hidden doctors are forgotten on reload).
+- Next: **Oumayma** tries the AI with a real key, then the report.
+
+### 2026-12-20 (night), Oumayma, `feature/emergency-page`
+- Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.
+- Checked: web build and lint; in headless Chrome at 1280, 390 and 320 px with axe and the keyboard, and the three `tel:` links.
+- Stopped at: PR open, independent of #64. **Each number is checked by hand by Oumayma before the merge** (sources in the PR).
+- Later: #64 (stock alerts) was merged by Youssef; `main` merged in.
+- Next: **Youssef** reviews this one. **Oumayma**: `feature/multi-doctor-calendar` (row 17) if time is left.
+
+### 2026-12-20 (evening), Oumayma, `feature/stock-alerts`
+- Done: reviewed and merged #63 (small design changes). Row 18, from the spec agreed in #60: table `stock_alerts`, notification type `stock_back` and `notifications.medicine_id` (migration `20261220180000_stock_alerts`, only additions). `GET`, `PUT` and `DELETE /stock-alerts/:medicineId`, for the patient only. `setStock` sends the notices in the same transaction with `DELETE ... RETURNING`, so two pharmacies at once send one notice. "Me prévenir quand il revient" on the medicine page when no pharmacy has it, "Médicaments attendus" on "Traitements", "Voir où le trouver" on the notice. Demo: no pharmacy has Salbudemo any more, and the seed deletes the demo patients' alerts and notices. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: build, lint, 164 unit and 365 e2e tests (9 new, one with two pharmacies on real connections) on a local database, and the demo path in headless Chrome as visitor, Sami and the pharmacist, with axe at 1280, 390 and 320 px.
+- Note: "Médicaments attendus" stays the logged-in patient's own list when "Pour qui ?" shows a relative, because alerts are not open to family members.
+- Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
+- Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/emergency-page`.
+
+### 2026-12-20 (evening), Youssef, `feature/small-design-changes`
+- Done, as asked by Youssef: the profile photo in a circle next to the name (header, and the menu on phones); light shapes of medicines behind the green block of the home page; a small photo of the form (tablet, capsule, inhaler) next to each medicine in the lists. The photos are from Wikimedia Commons (CC BY-SA 3.0): **keep the credits under the list**. No API change, no migration, and `medicines/[id]/page.tsx` is not touched, for `feature/stock-alerts`. Doc 11.
+- Also: answered #62 (the "Urgence" page: yes, after the stock alerts; the CNAM date: Youssef, if there is time; WhatsApp and blood donation: future features).
+- Checked: web build, lint, and a headless browser with a stand-in for the API (home, medicines, header with and without a photo, axe, from 1440 down to 320 px). The API tests were not run again: nothing changed there.
+- Building the API while `npm run dev:api` runs stops it ("ne répond pas" on every page): stop it first, or build only the web (`npm run build -w web`).
+- Stopped at: PR open, waiting for Oumayma's review. Not tried with a real profile photo.
+- Next: **Oumayma** reviews. **Youssef** goes on trying the app by hand, then the report.
+
+### 2026-12-20, Youssef, the new design (#51 to #59) and `docs/after-design`
+- Decided by Youssef: a calm look with warm touches (`warm` in `doctor-theme.ts`), used only for what needs someone now. **Only the app is in French; the repository, the documents and the report are in English.**
+- Done: home page and footer; logo, icons and a French page for wrong addresses; patient home page `/patient`; menus in one row, with one button on phones (a new patient page is one line in `site-header.tsx`, a doctor page one line in `staff-nav.tsx`); doctor search, waiting room, medical record by year, doctor's dashboard with the current patient first (also the secretary's desk); README with screenshots. No API change, no migration. Doc 11.
+- Also: #42 and #43 merged by Oumayma, then `npm run db:deploy` and `npm run db:seed` on the shared database. Design of the stock alerts in #60, agreed: Oumayma builds it, any pharmacy counts, and the button is "Me prévenir quand il revient".
+- Checked on `main` after #59: build, lint, 164 unit and 356 e2e tests on a temporary Neon branch (`test-final-main`, expires 25 December). One full run lost two test processes (doc 12); the next one passed. In a headless browser with a stand-in for the API: the pages of the new design, with axe and the width down to 320 px.
+- For width checks on phone sizes: compare `scrollWidth` with the width you set, not with `innerWidth`, which grows with the page, so the check can never fail.
+- Stopped at: only older documentation PRs are open. The app was not tried on a real phone yet.
+- Next: **Oumayma** builds `feature/stock-alerts` and tries the AI with a real key. **Youssef** tries the app by hand, then the report.
+
+### 2026-12-19 (late night), Youssef, `feature/expenses`
+- Done: row 15. Table `expenses` and the document category `invoice` (migration `20261220090000_expenses`, with checks). `GET`, `POST`, `PUT` and `DELETE /expenses`, for the patient only; page `/patient/expenses` ("Mes dépenses"): totals of the year, reimbursement followed by hand, "Pour qui ?" for the children of the family feature (Youssef's choice), invoice from "Mes documents". A child's profile with expenses can't be deleted; deleting the account deletes the expenses. Demo: four expenses and an invoice for Sami. Spec in `documentation/specs`; docs 03, 06, 09, 10, 11 and 13.
+- Checked: build, lint, 164 unit and 356 e2e tests on a temporary Neon branch, the demo data twice, and in a headless browser (add, wrong values, change, filter, years, delete, service down, axe at 1280, 390 and 320 px).
+- Stopped at: PR open, built on `fix/review-notes` (#42), waiting for Oumayma's review. **The migration is not on the shared database.**
+- Next: **Oumayma** reviews #42, then this one; after the merge, `npm run db:deploy` and `npm run db:seed`. **Youssef** writes the first report sections.
+
+### 2026-12-19 (late night), Youssef, `fix/review-notes`
+- Done: reviewed and merged #39 (labs), then its migration and the demo data on the shared database. Oumayma's notes on #40 and #41: the last English message; in the admin history, a professional who acts as a patient or for a relative is shown as "Un patient" (`audit_logs.purpose` is now `personal` there); "Patients" no longer counts children without a login; "Autres" instead of "En attente ou en cours". The demo data has 8 more patients and about 330 past appointments, for the statistics. No migration. Docs 03, 06 and 09.
+- Checked: build, lint, 161 unit and 345 e2e tests on a temporary Neon branch, the demo data twice, and `/admin/insights` in a headless browser.
+- Stopped at: PR open, waiting for Oumayma's review. The new demo data is not on the shared database: `npm run db:seed` after the merge.
+- Next: **Oumayma** reviews. **Youssef** writes the first report sections.
+
+### 2026-12-19 (night), Oumayma, `feature/labs`
+- Done: row 14. Role `lab`; tables `labs`, `lab_staff`, `lab_services`, `lab_patient_links` and `documents.lab_id` (migration `20261219240000_labs`, with checks). Public `/labs` (city, name, analyses with price and delay). The admin creates a lab and its first account at `/admin/labs`. A patient allows a lab, and withdraws it, under "Laboratoires autorisés" on `/patient/documents`; the lab then sees only their name and date of birth. At `/lab` the lab keeps its analyses and sends a result (PDF or photo, 5 MB) to a patient who allows it: it lands in the patient's documents as a lab result, "Envoyé par …", with a `lab_result` notification; the lab can't open it again. Every allow, withdraw and sent result writes an audit row. Demo: Laboratoire Démo Pasteur (`labo@carelink.test`), allowed by Sami, which sent his invented blood test. Spec in `documentation/specs`; docs 03, 06, 09, 11 and 13.
+- Checked: build, lint, 161 unit and 329 e2e tests (9 new) on a local database, the demo data twice, and in a headless browser as visitor, Sami, the lab and the admin (withdraw, allow, send, analyses, new lab); axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef. **The migration is not on the shared database.**
+- Next: **Youssef** reviews; after the merge `npm run db:deploy` and `npm run db:seed`. **Oumayma**: `feature/multi-doctor-calendar` (row 17).
+- Later: reviewed and merged #40 and #41, then merged `main` in. The admin history has the lab sentences, and the statistics count the laboratories.
+- After Youssef's review: (1) a send locks the patient **before** checking the link, so an account deleted or a withdrawal at the same moment is seen (new test with two real connections; it fails with the old order); (2) changing the category of a lab's result is a 400 with a French message, not a 500. Also from the review: the `lab_result` notification links to "Mes documents", and the patient can search labs by name (only 20 are listed at once). 161 unit and 330 e2e tests pass on a local database; the search checked in a browser with axe.
+
+### 2026-12-19 (night), Youssef, `feature/admin-insights`
+- Done: row 12, without abuse reports. `GET /admin/insights` and `GET /admin/history` (`admin/insights.*`), page `/admin/insights`. The history never says which patient (Youssef's choice); patients who act are not named either. No migration. Spec in `documentation/specs`; docs 03, 09, 10, 11 and 13.
+- For `feature/labs` (Oumayma): the filters already know the `lab` actions, but the page needs their sentences in `apps/web/src/app/admin/insights/history.tsx`.
+- Checked: build, lint, 161 unit and 335 e2e tests (12 new) on a temporary Neon branch, and in a headless browser (numbers against the database, filters, pages, focus, axe at 1280, 390 and 320 px).
+- Stopped at: PR open, built on `fix/last-english-messages` (#40). Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #40, then this one. **Youssef** tries the app by hand, then the report.
+
+### 2026-12-19 (night), Youssef, `fix/last-english-messages`
+- Done: reviewed #36, which reached `main` inside #37. Then the last English messages of the API in French, Zod's own messages included (`z.config` in `app.module.ts`), and "Mes documents" shows every reason the API gives. **New messages: write them in French, without a final full stop.**
+- Checked: build, lint, 161 unit and 323 e2e tests (3 new) on a temporary Neon branch.
+- Stopped at: PR open, no migration.
+- Next: **Oumayma** reviews. **Youssef** agrees on the design of the admin statistics (row 12).
+
+### 2026-12-19 (night), Oumayma, `docs/report`
+- Done: the points of the #37 review, on Youssef's branch. (1) `npm run db:seed` also removes the appointments between demo patients and demo doctors that a rehearsal left, and their consultation summaries; before, a confirmed one at a demo time made the whole command fail. (2) Sami's check-in is never later than the moment of the seed, so Sami stays first in the waiting list before 08:50 too. (3) The demo plan says how to rehearse, and has the prescription scan as an optional step. Merged `fix/oumayma-day7` (#36) in, with the conflict in this file solved. Docs 06 and the report. No migration.
+- Checked: build, lint, 161 unit and 319 e2e tests on a local database. A rehearsal was imitated there: the old command failed with `appointments_no_doctor_overlap`, the new one passed twice and left only the 9 demo appointments. The demo steps were not clicked through in the browser.
+- Stopped at: PR #37, built on #36: merge #36 first.
+- Next: **Youssef** reviews #36, then this. **Both** agree on who writes what in the report.
+
+### 2026-12-19 (late night), Youssef, `docs/report`
+- Done: the outline of the final report, with a proposed writer, the points and the sources of each section, a 10-minute demo scenario and a list to check before handing it in.
+- Found while preparing the demo: the two demo requests for 10:00 can only be confirmed before 10:00 that day; the outline says what to do later in the day.
+- Stopped at: PR open, built on `fix/photo-location`. The demo steps were read in the code and the demo data, not rehearsed.
+- Next: **both** agree on the split, then write. Ask the professor for the format, the length and the language.
+
+### 2026-12-19 (evening), Oumayma, `fix/oumayma-day7`
+- Done: reviewed, approved and merged #31 (family), #32 (account), #33 (search filters), #34 (French and accessibility) and #35 (photo metadata): group 1 is complete. Then the day 7 fixes of her own parts: (1) the lifecycle messages in French (`transitions.ts`, `appointments.service.ts`), and the doctor profile, availability and secretary messages; `move-appointment.tsx` looks for the French texts; (2) a night pharmacy (until 24:00, then from 00:00 the next day) now says "Ouverte jusqu'à 08:00", and "Ouverte 24 h/24" when it never closes (`pharmacies/opening.ts`, with a test); (3) `/pharmacy` reloads after a duty change, so "De garde" shows at once; (4) after deleting a document the focus lands on the list title (`tabIndex={-1}`); (5) "Enregistrer les horaires" keeps the focus while saving (`aria-disabled` instead of `disabled`). No migration. Docs 10 and 13.
+- Checked: build, lint, 152 unit and 319 e2e tests on a local database, and in the browser: a duty that starts now shows "De garde", the focus after saving hours and after a deletion, the French messages from the API.
+- After Youssef's review: the pharmacy **search** still said "minuit", because it loaded only today's hours; it now loads the week, with an e2e test that compares the search and the page (an older test expected the wrong answer). "Ajouter la garde" keeps the focus too. 161 unit and 320 e2e tests pass on a local database; not tried in the browser.
+- Stopped at: PR open, waiting for Youssef's second review.
+- Next: **Youssef** reviews. **Oumayma** starts `feature/labs`.
+
+### 2026-12-19 (late night), Youssef, `fix/photo-location`
+- Done: #32, #33 and #34 were reviewed and merged by Oumayma; their migrations and the demo data are on the shared database. From the #32 review: the API keeps no metadata of a profile photo (`account/clean-jpeg.ts`) and accepts only a JPEG, which is what the page sends. NEXT TASKS rewritten.
+- Checked: build, lint, 160 unit and 319 e2e tests on a temporary Neon branch; a real photo from Chrome keeps exactly the same pixels.
+- Stopped at: PR open, no migration.
+- Next: **Oumayma** reviews. **Youssef** drafts the outline of the report.
+
+### 2026-12-19 (late night), Youssef, `fix/french-and-accessibility`
+- Decided by Youssef: French everywhere.
+- Done, on top of `feature/search-filters` (#33), no migration: home, login, sign-up, header and their messages in French with the look of `doctor-theme.ts` (no dark mode); "Aller au contenu"; the first wrong sign-up field gets the focus; "Notifications" with the unread number in the header; auth moved to Zod and class-validator removed; 10 sign-ups and 5 family invitations a minute; specialties and cities that differ only by capitals refused; admin buttons named and the focus after "Vérifier"; the user reloaded after the first `/doctor/profile`; neutral titles on the patient pages; the focus moved after drawing (`flushSync`) on 6 older pages; doc 11 corrected (the search needs JavaScript).
+- Not done: hiding whether an invited email exists (needs a migration, doc 10). The lifecycle messages are Oumayma's (NEXT TASKS).
+- Checked: build, lint, 151 unit and 319 e2e tests (2 new). In a headless browser as visitor, Sami, Dr Amira, admin and pharmacist: each fix, then axe on 21 pages at 1280, 390 and 320 px.
+- Stopped at: PR open, after #32 and #33. Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #32, #33, then this one. **Youssef** tries them by hand; then the report.
+
+### 2026-12-19 (night), Youssef, `feature/search-filters`
+- Decided by Youssef: "Au cabinet" and "À domicile" are information and a filter; booking doesn't change.
+- Done: row 11, built on `feature/account` (#32). Each result shows the next free time within 14 days (`AvailabilityService.nextFreeSlots`, the same calculation as the booking page); filters by free time, language and consultation type; order by earliest free time. Doctors tick languages and types on `/doctor/profile`; both show on their page. Migration `20261219220000_search_filters`. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 06, 09, 11 to 13.
+- Checked: build, lint, 151 unit and 317 e2e tests (7 new) on the temporary Neon branch `test-account`. In a headless browser: every filter, the profile form, then axe at 1280, 390 and 320 px.
+- Stopped at: PR open, after #32. **Its migration is not on the shared database.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews #32, then this one. **Youssef** starts the day 7 fixes.
+
+### 2026-12-19 (night), Youssef, `feature/account`
+- Decided by Youssef: deleting an account removes the identity and keeps the history; real medicine, pharmacy and doctor data waits until after the project (this also answers #29: not before the 24th).
+- Done: row 10, after #31 (`feature/family`) was merged. Forgotten password (`/forgot-password`, `/reset-password`, messages on `/dev/outbox`), which also logs the account out everywhere; photos for everyone, public for verified doctors; deletion of a patient account; `/account` is in French. Migration `20261219180000_account` (`photos`, `password_resets`, `users.photo_id`, `users.sessions_valid_from`, status `deleted`). `useAuth()` has `refresh()`. Docs 03, 06, 07, 09 to 13.
+- Checked: build, lint, 146 unit and 310 e2e tests (9 new) on a temporary Neon branch (`test-account`, expires 24 December). One full run lost a test process while it started (doc 12); the next one passed. In a headless browser: every path, then axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Oumayma's review. The migration of #31 is on the shared database; **the one of this PR is not.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews this one. **Youssef** starts `feature/search-filters`.
+
+### 2026-12-19 (evening), Youssef, `feature/family`
+- Done: row 7. Children without an account (a user without email and password, with a patient profile) and adults who open chosen areas (appointments, treatments, record) to a family member who accepts. Table `family_links`, migration `20261219120000_family`. One global guard (`family/acting-for.guard.ts`): with the header `X-Patient-Id` the request runs as that patient, with the patient role only; routes say which access they need with `@ActsFor`. Routes `/family`; a child's notifications reach the guardian; audit rows name who acted. Page `/patient/family` ("Ma famille"), "Pour qui ?" on appointments, waiting room, treatments, record and the booking box. Demo: Lina (8), Sami's daughter; Ines lets Sami help with appointments and treatments. Docs 03, 06 to 13.
+- Checked: build, lint, 146 unit and 301 e2e tests (17 new) and the demo data twice, on a temporary Neon branch (`test-family`, expires 24 December). In a headless browser, with real logins as Sami, Ines, Walid and Dr Amira: the whole path, then axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Oumayma's review. **The migration is not on the shared database.** Not tried by hand by Youssef yet.
+- Next: **Oumayma** reviews. After the merge, `npm run db:deploy` and `npm run db:seed`. **Youssef** starts `feature/account`.
+
+### 2026-12-19, Youssef, `feature/medical-record` and reviews
+- Done: reviewed and merged #22, #24, #25, #26, #27 and #28 (Oumayma fixed the one bug found, in the #25 migration), and #30 (`fix/e2e-flaky`, reviewed by Oumayma). Migrations and demo data are on the shared database. Then merged `main` into #23 and fixed the conflicts, with the notes of Oumayma's review: a follow-up can't be before the consultation, and doc 03 says that a request still waiting is enough to share. `/doctor/patients` is now called "Dossiers partagés", because "Mes patients" is the list on `/doctor/follow-ups`.
+- Also: `main` is locked on GitHub: a pull request and one approval are needed, for everyone. Spec and plan of `feature/family` written: children without an account, and adults who open chosen areas (appointments, treatments, record) to a family member.
+- Checked: build, lint, 140 unit tests and 284 e2e tests on a temporary Neon branch. In the browser, Youssef tested treatments and pharmacies; the waiting room, reminders, documents and calendar are tested by Oumayma only.
+- Stopped at: `feature/family` has its spec and plan, no code yet.
+- Next: **Youssef** builds `feature/family`. **Oumayma**: see NEXT TASKS.
+
+### 2026-12-18 (night), Oumayma, `feature/doctor-calendar`
+- Done: row 6. Tables `doctor_time_off` (a constraint refuses two overlapping periods of one doctor) and `consultation_notes` (migration `20261218240000_doctor_calendar`, with checks). The free slots leave out days off (`availability/days-off.ts`); appointments already booked stay, and the doctor is told how many. `/doctors/me/calendar` (the week from Monday), `/doctors/me/time-off`, `/doctors/me/notes/:appointmentId` (a private note once the patient has arrived, a follow-up day, "done"), `/doctors/me/follow-ups`, `/doctors/me/patient-list` (name, number of consultations, last one, next appointment; nothing else; not `/doctors/me/patients`, which #23 uses). Pages `/doctor/calendar`, `/doctor/notes/[id]` and `/doctor/follow-ups` ("Calendrier" and "Suivis et patients" in the doctors' menu, which is now inside `<Suspense>` for the page with an id). The notes are not #23's consultation summaries: they stay the doctor's. Demo: Dr Amira's congress in three weeks and her note on Walid's last consultation. Docs 03, 06, 07, 09, 11 and 13.
+- Checked: full build, lint, 130 unit and 272 e2e tests on a local database (10 new), and in the browser as Dr Amira (week, days off added, refused when overlapping, no free time that day, removed; note saved; follow-up done; unknown note) and as Sami (no access); axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/documents` (#27), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, #26, #27, then this one. **Oumayma**: try the scan and the document reading with the real key; test `main` on her PC.
+
+### 2026-12-18 (evening), Oumayma, `feature/documents`
+- Done: row 4. Tables `documents`, `document_contents` (the bytes, kept in the database: 5 MB and 50 per patient at most) and `document_shares` (migration `20261218220000_documents`, with checks). `/documents` (patient): upload a PDF or a photo (type from the first bytes), name, category, date; list, open, rename, delete; share one with a doctor they have had an appointment with, and withdraw it. `/doctors/me/documents` (doctor): the documents shared now; each opening writes `document.opened` in the audit log. On request the AI copies the text (`DocumentReader`, same key as the scan); it stays "à vérifier" until the patient checks it. Pages `/patient/documents` ("Mes documents" in the header) and `/doctor/documents` ("Documents partagés" in the doctors' menu). Demo: Sami's invented lab result (a small PDF), shared with Dr Amira. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 128 unit and 264 e2e tests on a local database (10 new), and in the browser as Sami (add, share with Dr Karim, AI not available without a key, filter, open) and as Dr Amira and Dr Karim; axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/reminders` (#26), waiting for Youssef. Not tried with the real AI key yet. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, #26, then this one. **Oumayma**: try the scan and the document reading with the real key; then `feature/doctor-calendar` if time is left.
+
+### 2026-12-18 (late afternoon), Oumayma, `feature/reminders`
+- Done: row 2. `AppointmentReminders.sendDue()`, every minute from `main.ts`: a reminder of each confirmed appointment the day before (within 24 hours) and on the day (within 2 hours), each once (columns `reminded_day_at`, `reminded_soon_at`); only the second when it is already that close. `SlotFreedNotifications`: when a confirmed time comes free more than an hour ahead (cancelled, or moved), the doctor's patients booked later within 14 days get one `slot_freed` notice each (10 at most), never told who cancelled, and nothing if the time is taken again. The appointment event now carries `from`. On `/notifications`, a patient's notices link to where they can act. Migration `20261218200000_reminders`. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 127 unit and 254 e2e tests on a local database (6 new), and in the browser: a reminder sent by the running API's timer, then Sami cancels and Walid (booked later) gets the notice with "Déplacer mon rendez-vous"; axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/waiting-room` (#25), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, #25, then this one. **Oumayma**: `feature/documents` if time is left.
+- Later (evening): the notes of the #22 review, on `feature/treatments` and merged down the stack. (1) Each dose records the units it took off (`treatment_intakes.units_taken`, added to the treatments migration, which is not on Neon yet), and an undo gives back exactly that: with 1 unit left and 2 per dose, taken gives 0 and undo gives 1, with a test. (2) `types.ts` and `site-header.tsx` keep `main`'s single quotes on existing lines, and the new lines use them too. 127 unit and 255 e2e tests and the full build pass on the top of the stack.
+
+### 2026-12-18 (afternoon), Oumayma, `feature/waiting-room`
+- Done: row 9. `GET /patients/me/waiting-room`: for each appointment of today where the patient has arrived, their position (first arrived first, like the clinic's waiting list), the patients ahead (counted, never named), whether a consultation is running, and an estimated wait, always called an estimate: today's real consultation length once there are two, otherwise the booked length, plus what is left of the running one, rounded up to 5 minutes. Notices: `queue_next` once to the first patient waiting, `queue_turn` when the doctor starts the consultation. Migration `20261218180000_waiting_room`: `appointments.started_at` and `completed_at` (set by the lifecycle, checked), two notification types. Page `/patient/waiting-room` (reloads every 30 seconds), linked from "Mes rendez-vous". Docs 03, 06, 07, 09, 10, 11 and 13.
+- Also: reviewed and approved #23 (medical record); merged `main` (#14) into #22 and #24, and #22 into #24, so they merge one after the other with no conflicts.
+- Checked: full build, lint, 127 unit and 248 e2e tests on a local database (10 new, and the lifecycle test now expects the two notices), and the page in the browser as Sami and Ines with Dr Amira's real changes, with axe at 1280, 390 and 320 px.
+- Stopped at: PR open, built on `feature/pharmacies` (#24), waiting for Youssef. Not run on Neon yet.
+- Next: **Youssef** merges #22, #24, then this one. **Oumayma** starts `feature/reminders`.
+
+### 2026-12-18, Oumayma, `feature/pharmacies`
+- Done: row 8. Role `pharmacist`; tables `pharmacies`, `pharmacy_hours`, `pharmacy_duties` (a constraint refuses two overlapping duties), `pharmacy_stock` and `pharmacy_staff` (migration `20261218140000_pharmacies`, with checks). Public search `/pharmacies` (city, name, "Ouvertes maintenant", "De garde", a medicine) and `/pharmacies/[id]` (week's hours, duties of the next 14 days). "Où le trouver" on each medicine page. A pharmacist manages only their own pharmacy at `/pharmacy`: stock, hours, duties (404 for any other). The admin creates a pharmacy with its first pharmacist at `/admin/pharmacies`, with audit rows. A pharmacy's stock doesn't change the national status of a medicine. Demo: 6 pharmacies, one open at night, duties that follow today's date, and `pharmacie@carelink.test`. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build, lint, 99 unit and 211 e2e tests on a local database (35 new), and the pages in the browser as visitor, pharmacist and admin, with axe at 1280, 390 and 320 px.
+- Stopped at: PR open, waiting for Youssef's review. Built on `feature/treatments` (#22), so merge #22 first; `main` with #14 merged in. Not run on Neon yet.
+- Next: **Youssef** reviews #22, then this one. **Oumayma** starts `feature/waiting-room`.
+
+### 2026-12-18, Oumayma, `feature/treatments`
+- Done: row 5. Tables `treatments` and `treatment_intakes` (migration `20261218100000_treatments`, with checks). API `/treatments` (patient only, 404 for anyone else): list, add, refill or stop counting, stop, mark a dose taken or missed (or take it back). A taken dose comes off the units left. When 5 days or fewer are left and the treatment goes on longer: a warning and one `treatment_refill` notification, with the stock of the linked medicine and whether another brand is in stock. Reminders: `TreatmentReminders.sendDue()`, started every minute from `main.ts`, sends one `treatment_reminder` within 30 minutes after a dose nobody marked. Page `/patient/treatments` with the #10 look, and "Mes traitements" in the header. The dose is always the patient's text: CareLink never chooses or changes one. Demo: two treatments for Sami, one out of stock and almost finished. Docs 03, 06, 07, 09, 10, 11 and 13.
+- Checked: full build (web with stand-in fonts), 102 unit and 202 e2e tests on a local database (29 new), a real reminder from the running API, and the page in the browser at 1280, 390 and 320 px with axe.
+- Stopped at: PR open, waiting for Youssef's review. Not run on Neon yet.
+- Next: **Youssef** reviews. **Oumayma** starts `feature/pharmacies`.
+
 ### 2026-12-18 (night), Oumayma, `feature/prescription-scan`
 - Done: fixed the build problem of the #14 review: the tabs read the URL inside `<Suspense>`, and the same links show while it loads. Reviewed and merged #20 (the plan, with Oumayma's order: treatments, pharmacies, waiting room, reminders, then documents and the doctor's calendar if time is left; group 2 only if time is left) and #21 (rescheduling). Merged `main` into #14.
 - Checked: full build (web with stand-in fonts), 113 unit and 189 e2e tests on a local database, with a stand-in for the AI.
 - Stopped at: #14 waits for Youssef's second review. Not tried with the real AI yet.
 - Next: **Youssef** reviews #14. **Oumayma** starts `feature/treatments`.
+
+### 2026-12-18, Youssef, `feature/medical-record`
+- Done: row 3 of the plan. Decided by Youssef: **a doctor sees a record only after the patient shares it** (and the patient can withdraw it), and **consultation summaries are part of the record**. One table `medical_entries` (condition, allergy, vaccination, consultation) with source (patient or doctor), author and date; corrections add a row and mark the old one `replaced`, removals mark it `entered_in_error`; only the author changes an entry. Table `record_shares`. The database refuses two current summaries for one appointment and a summary written by a patient. Patient: `/patient/record` ("Mon dossier", filters, add, correct, remove, share with a doctor they had an appointment with). Doctor: `/doctor/patients` ("Mes patients": shared records, add, summaries to write for completed appointments). Every read of a record by a doctor and every change writes an `audit_logs` row. Demo data: Sami's record (3 entries), shared with Dr Amira. Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 06, 07, 09, 10, 11 and 13.
+- **Migration `20261218090000_medical_record`**: tested on a temporary Neon branch (`test-medical-record`, expires 25 December), **not applied to the shared database**. After the merge: `npm run db:deploy`, then `npm run db:seed`.
+- Also: `main` (#20, #21) merged in. Found flaky e2e tests that were already there (see Blockers / requests).
+- Checked: build, lint, 101 unit tests, 191 e2e tests on the Neon test branch (11 new; all pass with one worker; with all files at once, unrelated tests sometimes fail, see Blockers). Browser check by Youssef passed.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews, then `npm run db:deploy` and `npm run db:seed` after the merge. **Youssef** re-reviews #14 when it's fixed, `fix/e2e-flaky`, then row 7 (`feature/family`).
 
 ### 2026-12-18, Youssef, `feature/rescheduling`
 - Done: row 1 of the plan. `POST /appointments/:id/reschedule`. Decided by Youssef: **a confirmed time is kept until the move is accepted.** A patient's move of a confirmed appointment is a new request linked to it; confirming that request gives up the old time in the same transaction. A patient's request is replaced at once; the doctor or secretary moves a confirmed appointment at once. Refused, withdrawn or closed moves let go of the old one; a waiting move closes when the old one is cancelled, checked in or absent. Views get `canReschedule`, `movedFrom`, `movedTo`, `pendingMove`; four notifications. "Déplacer" on "Mes rendez-vous" and on the doctor and secretary board (shared `components/move-appointment.tsx`). Spec and plan in `documentation/specs` and `documentation/plans`; docs 03, 08, 09, 11 and 13. No migration.

@@ -103,11 +103,46 @@ describe.skipIf(!process.env.DATABASE_URL)('doctor profiles', () => {
         'bio',
         'city',
         'clinicAddress',
+        'consultationTypes',
         'firstName',
         'id',
+        'languages',
         'lastName',
+        'photoId',
         'specialty',
       ]);
+    }));
+
+  it('saves the languages and consultation types once each', () =>
+    rolledBack(async (tx) => {
+      const { api, body } = await setup(tx);
+      const { body: first } = await api.put('/doctors/me').send(body);
+      expect(first).toMatchObject({
+        languages: [],
+        consultationTypes: ['clinic'],
+      });
+      const { body: saved } = await api
+        .put('/doctors/me')
+        .send({
+          ...body,
+          languages: ['it', 'ar', 'it'],
+          consultationTypes: ['home', 'clinic'],
+        })
+        .expect(200);
+      expect(saved).toMatchObject({
+        languages: ['it', 'ar'],
+        consultationTypes: ['home', 'clinic'],
+      });
+      for (const wrong of [
+        { languages: ['xx'] },
+        { consultationTypes: [] },
+        { consultationTypes: ['video'] },
+      ]) {
+        await api
+          .put('/doctors/me')
+          .send({ ...body, ...wrong })
+          .expect(400);
+      }
     }));
 
   it('hides a verified doctor whose account is suspended', () =>

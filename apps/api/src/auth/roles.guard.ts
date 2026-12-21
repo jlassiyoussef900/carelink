@@ -23,9 +23,9 @@ export class RolesGuard implements CanActivate {
     if (!required?.length) return true;
 
     const { user } = context.switchToHttp().getRequest<AuthRequest>();
-    if (!user) throw new UnauthorizedException('Not logged in');
+    if (!user) throw new UnauthorizedException('Connectez-vous d’abord');
     if (!required.some((role) => user.roles.includes(role))) {
-      throw new ForbiddenException('You do not have access to this');
+      throw new ForbiddenException('Vous n’avez pas accès à cette page');
     }
     return true;
   }

@@ -9,7 +9,7 @@ import { AuthService } from './auth.service.js';
 import type { AuthRequest } from './auth-request.js';
 import { AUTH_COOKIE } from './constants.js';
 
-const SESSION_EXPIRED = 'Your session has expired. Please log in again';
+const SESSION_EXPIRED = 'Votre session a expiré. Reconnectez-vous';
 
 /** Web pages send the cookie; the mobile app would send a Bearer header. */
 export function extractToken(req: AuthRequest): string | undefined {
@@ -31,16 +31,16 @@ export class JwtAuthGuard implements CanActivate {
     // SessionGuard already checked the token and loaded the user.
     if (req.user) return true;
     const token = extractToken(req);
-    if (!token) throw new UnauthorizedException('Not logged in');
+    if (!token) throw new UnauthorizedException('Connectez-vous d’abord');
 
-    let sub: string;
+    let payload: { sub: string; iat: number };
     try {
-      ({ sub } = await this.jwt.verifyAsync<{ sub: string }>(token));
+      payload = await this.jwt.verifyAsync(token);
     } catch {
       throw new UnauthorizedException(SESSION_EXPIRED);
     }
 
-    const user = await this.auth.findActiveUser(sub);
+    const user = await this.auth.findActiveUser(payload.sub, payload.iat);
     if (!user) throw new UnauthorizedException(SESSION_EXPIRED);
     req.user = user;
     return true;

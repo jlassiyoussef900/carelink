@@ -3,9 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { ErrorBox, Field, SubmitButton } from '@/components/form';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { link } from '@/lib/doctor-theme';
+import { homeOf } from '@/lib/home-of';
 import type { RegisterInput } from '@/lib/types';
 
 type Errors = Partial<
@@ -15,18 +18,20 @@ type Errors = Partial<
 function validate(form: FormData): Errors {
   const errors: Errors = {};
   const text = (key: string) => String(form.get(key) ?? '').trim();
-  if (!text('firstName')) errors.firstName = 'First name is required';
-  if (!text('lastName')) errors.lastName = 'Last name is required';
+  if (!text('firstName')) errors.firstName = 'Écrivez votre prénom';
+  if (!text('lastName')) errors.lastName = 'Écrivez votre nom';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text('email'))) {
-    errors.email = 'Enter a valid email address';
+    errors.email = 'Écrivez une adresse e-mail valide';
   }
   const password = String(form.get('password') ?? '');
   if (password.length < 8) {
-    errors.password = 'Password must be at least 8 characters';
+    errors.password = 'Le mot de passe doit avoir au moins 8 caractères';
   } else if (password.length > 72) {
-    errors.password = 'Password must be at most 72 characters';
+    errors.password = 'Le mot de passe doit avoir au plus 72 caractères';
   }
-  if (form.get('confirm') !== password) errors.confirm = 'Passwords do not match';
+  if (form.get('confirm') !== password) {
+    errors.confirm = 'Les deux mots de passe sont différents';
+  }
   return errors;
 }
 
@@ -39,15 +44,22 @@ export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) router.replace('/account');
+    if (!loading && user) router.replace(homeOf(user));
   }, [loading, user, router]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    if (busy) return;
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const found = validate(form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    // Drawn at once, so the first wrong field is marked when it gets the focus:
+    // screen readers then read its error.
+    flushSync(() => setErrors(found));
+    if (Object.keys(found).length > 0) {
+      formElement.querySelector<HTMLElement>('[aria-invalid]')?.focus();
+      return;
+    }
 
     setBusy(true);
     setError(null);
@@ -60,10 +72,12 @@ export function RegisterForm() {
         phone: String(form.get('phone') ?? '').trim() || undefined,
         role,
       });
-      router.replace('/account');
+      // The effect above then opens the first page.
     } catch (e) {
       setError(
-        e instanceof ApiError ? e.message : 'Something went wrong. Please try again.',
+        e instanceof ApiError
+          ? e.message
+          : 'Une erreur est survenue. Réessayez dans un instant.',
       );
       setBusy(false);
     }
@@ -74,7 +88,7 @@ export function RegisterForm() {
       type="button"
       aria-pressed={role === value}
       onClick={() => setRole(value)}
-      className="flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium aria-pressed:border-teal-700 aria-pressed:bg-teal-50 aria-pressed:text-teal-800 dark:border-zinc-700 dark:aria-pressed:bg-teal-950 dark:aria-pressed:text-teal-300"
+      className="min-h-12 flex-1 rounded-[14px] border border-[#6F918B] px-3 font-semibold aria-pressed:border-2 aria-pressed:border-[#0B5750] aria-pressed:bg-[#D8EFEA] aria-pressed:text-[#0B5750]"
     >
       {label}
     </button>
@@ -84,64 +98,64 @@ export function RegisterForm() {
     <form onSubmit={onSubmit} noValidate>
       <ErrorBox message={error} />
       <fieldset className="mb-4">
-        <legend className="mb-1 block text-sm font-medium">I am a</legend>
+        <legend className="mb-1 block font-semibold">Je suis</legend>
         <div className="flex gap-2">
           {roleButton('patient', 'Patient')}
-          {roleButton('doctor', 'Doctor')}
+          {roleButton('doctor', 'Médecin')}
         </div>
         {role === 'doctor' && (
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-            After signing up you will complete your professional profile. An
-            administrator verifies it before patients can book.
+          <p className="mt-2 text-sm">
+            Vous compléterez ensuite votre profil professionnel. Un
+            administrateur le vérifie avant que les patients puissent réserver.
           </p>
         )}
       </fieldset>
       <div className="grid gap-x-3 sm:grid-cols-2">
         <Field
-          label="First name"
+          label="Prénom"
           name="firstName"
           autoComplete="given-name"
           error={errors.firstName}
         />
         <Field
-          label="Last name"
+          label="Nom"
           name="lastName"
           autoComplete="family-name"
           error={errors.lastName}
         />
       </div>
       <Field
-        label="Email"
+        label="E-mail"
         name="email"
         type="email"
         autoComplete="email"
         error={errors.email}
       />
-      <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" />
+      <Field label="Téléphone (facultatif)" name="phone" type="tel" autoComplete="tel" />
       <Field
-        label="Password"
+        label="Mot de passe"
         name="password"
         type="password"
         autoComplete="new-password"
         error={errors.password}
       />
       <Field
-        label="Confirm password"
+        label="Mot de passe, encore une fois"
         name="confirm"
         type="password"
         autoComplete="new-password"
         error={errors.confirm}
       />
-      <SubmitButton busy={busy} busyText="Creating account...">
-        Create account
+      <SubmitButton busy={busy} busyText="Création…">
+        Créer mon compte
       </SubmitButton>
-      <p className="mt-4 text-center text-sm text-zinc-600 dark:text-zinc-400">
-        Already have an account?{' '}
+      <p className="mt-4 text-center text-sm">
+        Vous avez déjà un compte ?{' '}
         <Link
           href="/login"
-          className="font-medium text-teal-700 hover:underline dark:text-teal-400"
+          className={link}
         >
-          Log in
+          Se connecter
         </Link>
       </p>
     </form>

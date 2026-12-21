@@ -74,6 +74,12 @@ type Db = Prisma.TransactionClient;
  * What only an admin can do. Every change writes one audit row, in the same
  * transaction, so a change is never recorded without happening or the reverse.
  */
+/** Equal, whatever the capitals. Prisma uses LIKE for this, hence the escape. */
+const sameText = (text: string) => ({
+  equals: escapeLike(text),
+  mode: 'insensitive' as const,
+});
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -101,7 +107,7 @@ export class AdminService {
         where: { id },
         select: doctorFields,
       });
-      if (!doctor) throw new NotFoundException('Doctor not found');
+      if (!doctor) throw new NotFoundException('Médecin introuvable');
       if (changed.count > 0) {
         await db.notification.create({
           data: { userId: doctor.user.id, ...verificationMessages[status] },
@@ -114,6 +120,8 @@ export class AdminService {
 
   async searchUsers(query: UserSearchQuery) {
     const where: Prisma.UserWhereInput = {
+      // A child has no account: nothing to manage here.
+      email: { not: null },
       ...(query.role && { roles: { some: { role: query.role } } }),
       // Every word must be in the first name, the last name or the email.
       AND: query.q.map((word) => {
@@ -164,14 +172,14 @@ export class AdminService {
     }
     return this.prisma.$transaction(async (db) => {
       const changed = await db.user.updateMany({
-        where: { id, status: { not: status } },
+        where: { id, email: { not: null }, status: { not: status } },
         data: { status },
       });
-      const user = await db.user.findUnique({
-        where: { id },
+      const user = await db.user.findFirst({
+        where: { id, email: { not: null } },
         select: userFields,
       });
-      if (!user) throw new NotFoundException('User not found');
+      if (!user) throw new NotFoundException('Compte introuvable');
       if (changed.count > 0) {
         const action =
           status === 'suspended' ? 'user.suspended' : 'user.reactivated';
@@ -208,7 +216,12 @@ export class AdminService {
   }
 
   createSpecialty(admin: AuthUser, dto: CreateSpecialty) {
-    return this.create('Cette spécialité existe déjà', async (db) => {
+    const duplicate = 'Cette spécialité existe déjà';
+    return this.create(duplicate, async (db) => {
+      const same = await db.specialty.findFirst({
+        where: { name: sameText(dto.name) },
+      });
+      if (same) throw new ConflictException(duplicate);
       const row = await db.specialty.create({ data: dto });
       await audit(db, admin, 'specialty.created', 'specialty', String(row.id));
       return row;
@@ -216,14 +229,19 @@ export class AdminService {
   }
 
   createCity(admin: AuthUser, dto: CreateCity) {
-    return this.create(
-      'Cette ville existe déjà dans ce gouvernorat',
-      async (db) => {
-        const row = await db.city.create({ data: dto });
-        await audit(db, admin, 'city.created', 'city', String(row.id));
-        return row;
-      },
-    );
+    const duplicate = 'Cette ville existe déjà dans ce gouvernorat';
+    return this.create(duplicate, async (db) => {
+      const same = await db.city.findFirst({
+        where: {
+          name: sameText(dto.name),
+          governorate: sameText(dto.governorate),
+        },
+      });
+      if (same) throw new ConflictException(duplicate);
+      const row = await db.city.create({ data: dto });
+      await audit(db, admin, 'city.created', 'city', String(row.id));
+      return row;
+    });
   }
 
   private async create<T>(duplicate: string, work: (db: Db) => Promise<T>) {
