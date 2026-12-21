@@ -32,16 +32,23 @@ const statusText: Record<AppointmentStatus, string> = {
 const doctorName = ({ firstName, lastName }: SecretaryDoctor) =>
   `Dr ${firstName} ${lastName}`;
 
+export function mondayOf(day: string): string {
+  const d = new Date(day + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
 /** The week of all the doctors, day by day, one block per doctor. */
 export function CabinetWeek() {
   const [week, setWeek] = useState(today);
   const [hidden, setHidden] = useState<string[]>([]);
   const calendar = useApi<SecretaryWeek>(`/secretary/calendar?week=${week}`);
   const data = calendar.data;
+  const loading = !data || data.weekStart !== mondayOf(week);
   const now = today();
 
   if (calendar.failed) return <LoadProblem onRetry={calendar.reload} />;
-  if (data && data.doctors.length === 0) {
+  if (!loading && data && data.doctors.length === 0) {
     return (
       <p className={`mt-6 ${waitNotice}`}>
         Aucun médecin ne vous a encore ajouté. Donnez-lui l’adresse e-mail de
@@ -55,13 +62,13 @@ export function CabinetWeek() {
     <section aria-labelledby="week-title" className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="week-title" className="text-2xl font-semibold">
-          {data ? `Semaine du ${dayText(data.weekStart, true)}` : "Semaine"}
+          {loading ? "Semaine" : `Semaine du ${dayText(data.weekStart, true)}`}
         </h2>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className={secondaryButton}
-            disabled={!data}
+            disabled={loading}
             onClick={() => data && setWeek(data.previousWeek)}
           >
             Semaine précédente
@@ -69,6 +76,7 @@ export function CabinetWeek() {
           <button
             type="button"
             className={secondaryButton}
+            disabled={loading}
             onClick={() => setWeek(today())}
           >
             Cette semaine
@@ -76,7 +84,7 @@ export function CabinetWeek() {
           <button
             type="button"
             className={secondaryButton}
-            disabled={!data}
+            disabled={loading}
             onClick={() => data && setWeek(data.nextWeek)}
           >
             Semaine suivante
@@ -84,7 +92,7 @@ export function CabinetWeek() {
         </div>
       </div>
 
-      {data && data.doctors.length > 1 && (
+      {!loading && data && data.doctors.length > 1 && (
         <fieldset className="mt-5">
           <legend className="font-semibold">Médecins affichés</legend>
           <div className="mt-1 flex flex-wrap gap-x-5">
@@ -115,7 +123,7 @@ export function CabinetWeek() {
         </fieldset>
       )}
 
-      {!data ? (
+      {loading ? (
         <p role="status" className="mt-6">
           Chargement…
         </p>
