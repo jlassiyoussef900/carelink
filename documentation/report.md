@@ -8,7 +8,7 @@
 | 1. Summary | Both, last | To write |
 | 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
 | 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
-| 4. Existing solutions | Youssef | Table proposed by Oumayma in PR #29, to check (doc 02 is empty) |
+| 4. Existing solutions | Youssef | First text (21 Dec), from the public pages read that day; ApothiCare not loaded |
 | 5. What CareLink does | Each their features | Youssef's parts written (21 Dec); Oumayma's marked in italics |
 | 6. How it is used | Both | Screens in doc 11; use cases to write (doc 05 is empty) |
 | 7. Architecture | Oumayma | Ready in doc 07 |
@@ -73,11 +73,28 @@ Each role sees only what it needs. A secretary sees names, times and statuses, n
 
 ## 4. Existing solutions
 
-*Writer: Youssef. Sources: PR #29 (`docs/tunisia-comparison`), master brief, section 3.*
+Several Tunisian sites already help patients find a doctor. We read the public pages of four of them on **21 December 2026**, and compared what they advertise with CareLink. The table shows what we **saw on the pages we read**, not a test of each product: a feature we did not see may exist behind a login or on another page. The details, with the pages read and quotes, are in doc 02.
 
-- A table: Med.tn, DabaDoc, TabibNet, Tobba.tn, ApothiCare, and CareLink, by feature.
-- What we believe is different: medicines, pharmacies, treatments, documents and appointments together.
-- **To check before writing it:** open each site, note the date, and say "we did not find" instead of "nobody does". A feature we did not see may still exist.
+| Feature | Med.tn | DabaDoc | TabibNet | Tobba | **CareLink** |
+|---|---|---|---|---|---|
+| Doctor search by specialty and city | Yes | Yes | Yes | Yes | **Yes**, also by language and next free time |
+| Online booking | Yes | Yes | Yes | Yes | **Yes** |
+| Teleconsultation | Not seen | Yes | Unclear | No (the site says so) | No (future feature) |
+| Home visits | Not seen | Yes | Not seen | Not seen | Shown as information; arranged with the clinic |
+| Medical record and documents | Not seen | Not seen | Yes | Not seen | **Yes**, shared by the patient with chosen doctors |
+| Family accounts | Not seen | Not seen | Yes | Not seen | **Yes**, children and chosen areas for adults |
+| Medicine information | Names, laboratories, classes | Not seen | Not seen | Not seen | **Yes**: molecule and other brands (invented data) |
+| Medicine stock in pharmacies | Not seen | Not seen | Not seen | Not seen | **Yes** (invented data), and a notice when it is back |
+| Pharmacies and on-duty pharmacies | Yes | Not seen | Not seen | Not seen | **Yes** |
+| Treatment reminders | Not seen (appointment reminders only) | Not seen (appointment reminders only) | Not seen (appointment reminders only) | Not seen | **Yes**, intake and refill |
+| Place in the queue and estimated wait | Not seen | Not seen | Not seen | Not seen | **Yes** |
+| Insurance (CNAM) | Not seen | Not seen | Refund estimates | Not seen | Manual tracking of refunds, no link to the CNAM |
+| Laboratory results sent to the patient | Not seen | Not seen | Not seen | Not seen | **Yes** |
+| Tools for doctors and secretaries | Not read | Reminders for patients | Yes, with secretary accounts | Separate site, not read | **Yes** |
+
+We could not load the site of ApothiCare, the pharmacists' official on-duty service, on that day, so it is not in the table.
+
+**What we take from it.** Finding a doctor and booking online are already well covered, and TabibNet in particular offers records, family accounts, insurance estimates and secretary accounts. We do not claim that CareLink is the first to do these. What we did not see on any of the pages we read is the part that follows the consultation: **finding a medicine in stock, following a treatment with reminders, knowing one's place in the waiting room, and receiving a laboratory result in the same place**. CareLink's aim is to join these steps to the appointment, in one path (section 2). On the other side, the other sites have real doctors and real data, and CareLink has only invented ones.
 
 ## 5. What CareLink does
 
