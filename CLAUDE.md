@@ -21,7 +21,7 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
 3. ~~Review #66~~ **done**: approved and merged on 2026-12-21.
 4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
-5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
+5. ~~#29, #50, #38~~ **done** (2026-12-21): #29 answered and approved (Oumayma updates its note, then merges); #50 closed, replaced by #68 (Khalil's tasks for Copilot); #38 merged.
 6. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
