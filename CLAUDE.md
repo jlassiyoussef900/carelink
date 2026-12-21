@@ -18,10 +18,11 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 
 **Youssef (`jlassiyoussef900`):**
 1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
-2. Try the whole app by hand, on your phone too: above all the new design, the account and the expenses.
-3. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English, unless the professor asks for another language. Ask the professor about the format, the length, the language, the date, and how to declare the use of AI.
-4. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR.
-5. Oumayma builds `feature/stock-alerts` (agreed in #60 on 2026-12-20): don't change the stock or medicines tables meanwhile, and review it first when it is ready. "Reserve my medicine" only if it is merged by the evening of 21 December. No other feature planned: testing, the report and the demo come first.
+2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
+3. Review #66 (`feature/multi-doctor-calendar`, Oumayma).
+4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
+5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
+6. No other feature planned: testing, the report and the demo come first.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
@@ -259,7 +260,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | todo |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
-| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | in review |
+| 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Youssef | todo |
 
 ### Future features (unless time is left)
@@ -300,6 +301,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21, Youssef, `fix/hand-testing`
+- Done: Youssef tried the whole app by hand on 2026-12-20 (offline, during a power cut), and fixed what he found. (1) A refused or failed booking says why. (2) A logout loads the app again, so the next person on the same browser can log in and finds nothing of the one before. (3) After a login each role starts on its own page (dashboard, desk, pharmacy, laboratory, administration; `afterLogin` in `lib/home-of.ts`), and the page asked for before opens if the account may see it. (4) The menu shows only the searches a role uses; the pages stay open to everyone. (5) Confirming a request says which other requests were refused. Web only, no API change, no migration. Doc 11.
+- Checked: web build and lint, 164 unit tests. The e2e tests were not run again: the API didn't change.
+- Stopped at: PR open, waiting for Oumayma's review.
+- Next: **Oumayma** reviews. **Youssef** reviews #66, then writes his report sections.
 
 ### 2026-12-20 (night), Oumayma, `feature/emergency-page`
 - Done: row 19, part B of `documentation/specs/2026-12-20-tunisian-needs-design.md`. Public `/urgence`, with no API call: three `tel:` buttons, 190 (SAMU), 198 (Protection civile), 197 (Police); the warning signs with "Appelez le 190 ou allez aux urgences les plus proches"; "CareLink ne remplace pas les urgences". Links in the footer of every page and in "Accès rapide" on `/patient`. No API change, no migration. Docs 03, 11 and 13.
