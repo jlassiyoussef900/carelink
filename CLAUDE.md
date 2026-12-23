@@ -73,9 +73,11 @@ Khalil works with **GitHub Copilot** (rewritten for it by Youssef on 2026-12-21)
 
 3. ~~`fix/calendar-week-loading`~~ **done by Oumayma** in #69 (merged on 2026-12-21). Nothing to do; #71 is closed.
 
-**Decided by Youssef and Oumayma on 2026-12-21:** #70 is merged once Oumayma approves it. #73 must be redone by hand (the 8 points of Youssef's review) by **22 December, 20:00**, or it is closed. No other task after these two.
+**Decided by Youssef and Oumayma on 2026-12-21:** #70 is merged (21 Dec). #73 was redone by hand (the 8 points of Youssef's review) and pushed in `cf61d6a` on 21 Dec; it is waiting for Youssef's re-review/merge. No other task after these two.
 
 4. **`docs/manual-tests` (by 22 December, 20:00).** Use the app as a new user, with the demo accounts (doc 06), as a visitor, a patient, a doctor, a secretary, a pharmacist, a laboratory and the admin. Write `documentation/14-manual-tests.md`: one table per role, with what you did, what you expected, what happened, the date and the browser. Write only what you really tried, not what Copilot imagines. Open one GitHub issue for each problem, with the steps and a screenshot. Don't fix them on this branch.
+
+Status on 2026-12-23: the report is redone with the eight scenarios and pushed in `cf61d6a`; PR #73 is at `e6638b7` (merged with `main`), the Neon demo is verified clean, and it is waiting for Youssef's re-review/merge.
 
 The report and the use cases (doc 05) are written by Youssef and Oumayma only (decided by Youssef on 2026-12-21). Your manual tests (task 4) are one of their sources.
 
@@ -246,7 +248,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
 | 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Oumayma (#69) | done |
-| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | todo |
+| 7 | `docs/manual-tests` (the whole app tested by hand, issues, small fixes) | Khalil | in review |
 | 8 | `docs/use-cases` (doc 05, section 6 of the report) | Youssef and Oumayma | todo |
 | 8 | `feature/mobile` (optional Expo app) | Youssef | todo |
 | 8 | `docs/architecture` (architecture, patterns, diagrams) | Oumayma | done |
@@ -293,8 +295,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | in review |
-| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | todo |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | done |
 
 ### Future features (unless time is left)
 
@@ -334,6 +335,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-23, Khalil, `docs/manual-tests`
+- Done: the report was redone on 21 Dec with the eight review scenarios as real browser checks (Ines booking, secretary confirmation, move and cancellation; Sami invalid amount, add, edit and delete back to the four seed expenses; the "Pour qui ?" Lina switch; the medicine search and "Où le trouver"; the admin pending Dr Rania list, not verified; and a 390 px run). The PR #71 stale-week row is removed. The demo is clean: Sami has the four seed expenses and Ines has no upcoming booking. PR #70 is merged and #71 is closed.
+- Checked: `e6638b7` (report `cf61d6a` plus the merge with `main` and this handoff) answers the review points. Read-only Neon check on 23 Dec: Sami has exactly the four seed expenses (no "Cabinet test"/"Khalil" payee), Ines has 0 upcoming appointments (her 22 Dec entries are cancelled/rescheduled history), and Dr Rania is still pending.
+- Stopped at: PR #73 is open at `e6638b7`; Youssef's changes-requested review is on the older commit `3fc850a`, and he has not re-reviewed the new head. I posted the point-by-point mapping and asked for re-review/merge.
+- Next: **Youssef** re-reviews `e6638b7` and merges it (or closes it per his rule). Khalil has no more report/use-case work.
 
 ### 2026-12-21 (evening), Youssef, `docs/session-dec21-end`
 - Done: the demo rehearsed on a temporary Neon branch (`demo-rehearsal`, then `demo-shots`, both expire 25 December), every button clicked in a browser: all 11 steps work (step 9, the AI scan, skipped). Demo script and 23 pictures added in #74. Leftovers of hand testing removed by Youssef from the shared database (photos of Sami and the lab, the "peau" allergy, two uploaded PDFs; `youssef@secret.com` suspended). Draft PDF of the report made (look approved). #74, #75 and #70 merged by Oumayma; both "What we learned" written.
