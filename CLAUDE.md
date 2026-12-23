@@ -10,13 +10,14 @@ Three people build this project, each on their own computer and GitHub account (
 | Oumayma | `oumaymabentaher` | Co-founder / developer |
 | Khalil (Mohamed Khalil Saddem) | `khalilsaddem4-hash` | Developer, testing and small fixes |
 
-Deadline: **24 December 2026** (university project).
+Deadline: **31 December 2026** (university project; postponed from the 24th, told by Youssef on 2026-12-23). Older dates further down were written before that.
 
 ## ▶ NEXT TASKS (read this first)
 
 Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
+0. **Now: `feature/clinics`** (row 13), decided by Youssef on 2026-12-23 after the deadline moved. Spec: `documentation/specs/2026-12-23-clinics-design.md`. Then update the report (sections 5, 9, 13 and 14, and the figures).
 1. **The report text is complete** (2026-12-21): #74 and #75 merged, both "What we learned" written. #70 (Khalil's CNAM date) is merged. The demo was rehearsed on a copy of the database, every step works: `documentation/demo-script.md`, with 23 pictures in `documentation/images/demo/`.
 2. Review Oumayma's next pull requests ("upgrades") when she opens them. Building stops on the evening of 22 December, so only small changes that don't touch the demo steps.
 3. **Khalil's #73** (manual tests): merge it if it is redone by hand by 22 December, 20:00; otherwise close it.
@@ -258,7 +259,7 @@ Decided on 2026-12-17 (Youssef): we build **everything** in the master brief (se
 
 Rules for all of it: fake data only; health data is seen only by the patient and the people they allow, and every access to it is checked in the service (role **and** ownership); anything read by AI is marked as such and checked by the user; nothing diagnoses, prescribes or changes a dose.
 
-**Dates:** build until the evening of **22 December**; **23 December** testing and fixes only; **24 December** report and demo.
+**Dates** (new deadline, 31 December; proposed by Youssef's Claude on 2026-12-23, to agree by both): build until the evening of **28 December**; **29 and 30 December** testing, fixes and rehearsals; **31 December** report and demo.
 
 ### Group 1: core (first)
 
@@ -286,7 +287,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
 | 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
-| 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | todo |
+| 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | in progress |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
