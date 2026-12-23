@@ -266,7 +266,7 @@ Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
 |---|---|---|
 | Patient | `/patient/expenses` ("Mes dépenses" in the header) | Loading, no expense this year, totals of the year, add (the first wrong field gets the focus), list with a filter, change in place (the focus goes to its title, then back), delete (asks first), service down |
 
-The fields of the reimbursement follow its status: a refund asks for its date and amount. "Pour qui ?" only shows to someone who manages a child's profile. Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
+The fields of the reimbursement follow its status: a refund asks for its date and amount. "Pour qui ?" only shows to someone who manages a child's profile. An expense marked "À envoyer" shows the CNAM deadline, 60 days after the care date; a passed deadline says that it expired. Checked with axe at 1280, 390 and 320 px, with no sideways scrolling.
 
 ## Doctor calendar
 
@@ -281,7 +281,7 @@ The fields of the reimbursement follow its status: a refund asks for its date an
 
 | Screen | Path | States |
 |---|---|---|
-| Week of the practice | `/secretary/calendar` ("Calendrier du cabinet" in the header) | Loading, service down (with retry), no doctor yet, the 7 days (four columns on a wide screen, two on a tablet, one under the other on a phone; today outlined and named). In each day, one block per doctor: hours, "Congé" in yellow or "Pas de consultation", then the appointments (time, patient, status). "Médecins affichés" checkboxes when there are two doctors or more; all unticked says to tick one. A link back to "Accueil du cabinet", where the actions are |
+| Week of the practice | `/secretary/calendar` ("Calendrier du cabinet" in the header) | Loading (also while another week loads: the old week is never shown under the new title; the week buttons stay usable), service down (with retry), no doctor yet, the 7 days (four columns on a wide screen, two on a tablet, one under the other on a phone; today outlined and named). In each day, one block per doctor: hours, "Congé" in yellow or "Pas de consultation", then the appointments (time, patient, status). "Médecins affichés" checkboxes when there are two doctors or more; all unticked says to tick one. A link back to "Accueil du cabinet", where the actions are |
 
 Checked in headless Chrome as the demo secretary (two doctors): weeks before and after, hiding a doctor, axe with no violation, no sideways scrolling at 1280, 390 and 320 px.
 
