@@ -20,6 +20,8 @@ enum Role {
   pharmacist
   /// Works in a laboratory: keeps its services and sends results to patients who allowed it.
   lab
+  /// Works for a clinic or a hospital: keeps its page, departments and doctors.
+  clinic
 
   @@map("role")
 }
@@ -83,6 +85,10 @@ enum NotificationType {
   lab_result
   /// A medicine the patient waited for is in a pharmacy again.
   stock_back
+  /// A clinic invites a doctor.
+  clinic_invitation
+  /// A doctor answered or left; or the clinic removed them.
+  clinic_update
 
   @@map("notification_type")
 }
@@ -154,6 +160,7 @@ model User {
   passwordResets PasswordReset[]
 
   labs              LabStaff[]
+  clinics           ClinicStaff[]
   @@map("users")
 }
 
@@ -205,6 +212,7 @@ model City {
   pharmacies Pharmacy[]
 
   labs     Lab[]
+  clinics  Clinic[]
   @@unique([name, governorate])
   @@map("cities")
 }
@@ -374,6 +382,7 @@ model DoctorProfile {
   documentShares DocumentShare[]
   timeOff           DoctorTimeOff[]
   consultationNotes ConsultationNote[]
+  clinics           ClinicDoctor[]
   @@index([verificationStatus, specialtyId, cityId])
   @@map("doctor_profiles")
 }
@@ -897,4 +906,81 @@ model StockAlert {
   @@id([patientId, medicineId])
   @@index([medicineId])
   @@map("stock_alerts")
+}
+
+enum ClinicKind {
+  clinic
+  hospital
+
+  @@map("clinic_kind")
+}
+
+/// A clinic or a hospital, made by the admin. It never sees appointments or
+/// patients, only totals.
+model Clinic {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  name         String
+  kind         ClinicKind @default(clinic)
+  cityId       Int        @map("city_id")
+  address      String
+  phone        String?
+  presentation String?
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  city        City               @relation(fields: [cityId], references: [id])
+  staff       ClinicStaff[]
+  departments ClinicDepartment[]
+  doctors     ClinicDoctor[]
+
+  @@index([cityId, name])
+  @@map("clinics")
+}
+
+model ClinicStaff {
+  clinicId  String   @map("clinic_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([clinicId, userId])
+  @@index([userId])
+  @@map("clinic_staff")
+}
+
+/// A name is unique in its clinic, whatever the capitals (see the migration).
+model ClinicDepartment {
+  id       Int     @id @default(autoincrement())
+  clinicId String  @map("clinic_id") @db.Uuid
+  name     String
+  /// A short text about what the department offers.
+  services String?
+
+  clinic  Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctors ClinicDoctor[]
+
+  @@index([clinicId])
+  @@map("clinic_departments")
+}
+
+/// A doctor invited by a clinic, then a member once they accept. Refusing or
+/// leaving deletes the row. One accepted clinic per doctor (see the migration).
+model ClinicDoctor {
+  clinicId     String    @map("clinic_id") @db.Uuid
+  doctorId     String    @map("doctor_id") @db.Uuid
+  departmentId Int?      @map("department_id")
+  invitedAt    DateTime  @default(now()) @map("invited_at") @db.Timestamptz(3)
+  /// Null while the invitation waits for an answer.
+  acceptedAt   DateTime? @map("accepted_at") @db.Timestamptz(3)
+
+  clinic     Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctor     DoctorProfile     @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  department ClinicDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@id([clinicId, doctorId])
+  @@index([doctorId])
+  @@index([departmentId])
+  @@map("clinic_doctors")
 }

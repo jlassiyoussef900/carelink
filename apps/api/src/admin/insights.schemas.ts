@@ -30,6 +30,7 @@ export const HISTORY_TYPES = {
     'pharmac',
     'lab.created',
     'lab_user.',
+    'clinic',
   ],
   family: ['family_'],
   lists: ['specialty.', 'city.'],

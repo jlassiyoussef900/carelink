@@ -7,6 +7,7 @@ const homes: [Role, string][] = [
   ["secretary", "/secretary"],
   ["pharmacist", "/pharmacy"],
   ["lab", "/lab"],
+  ["clinic", "/clinic"],
   ["admin", "/admin"],
   ["patient", "/patient"],
 ];
@@ -27,6 +28,7 @@ const roleOf: Partial<Record<string, Role>> = {
   secretary: "secretary",
   pharmacy: "pharmacist",
   lab: "lab",
+  clinic: "clinic",
   admin: "admin",
 };
 

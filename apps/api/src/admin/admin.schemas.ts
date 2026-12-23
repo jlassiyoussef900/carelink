@@ -41,7 +41,15 @@ export const userSearchSchema = z.strictObject({
   role: z.preprocess(
     emptyToUndefined,
     z
-      .enum(['patient', 'doctor', 'secretary', 'admin', 'pharmacist', 'lab'])
+      .enum([
+        'patient',
+        'doctor',
+        'secretary',
+        'admin',
+        'pharmacist',
+        'lab',
+        'clinic',
+      ])
       .optional(),
   ),
   page: z.preprocess(

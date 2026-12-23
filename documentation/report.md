@@ -24,11 +24,11 @@
 
 ## 1. Summary
 
-CareLink is a web platform that follows a patient through the whole path of care in Tunisia: finding a verified doctor, booking a time, waiting at the clinic, keeping a medical record and documents, following a treatment, finding the medicine in a pharmacy, and tracking what the care cost. It also gives doctors, secretaries, pharmacists, laboratories and an administrator the tools for their part of that path.
+CareLink is a web platform that follows a patient through the whole path of care in Tunisia: finding a verified doctor, booking a time, waiting at the clinic, keeping a medical record and documents, following a treatment, finding the medicine in a pharmacy, and tracking what the care cost. It also gives doctors, secretaries, pharmacists, laboratories, clinics and an administrator the tools for their part of that path.
 
 The problem it answers is that these steps are separate today: booking by phone, waiting without knowing how long, papers that get lost, and medicines that are hard to find. Several Tunisian sites already help with finding a doctor and booking (section 4); what we did not see on them is the part after the consultation, which is where CareLink adds the most: medicine stock and alerts, treatment reminders, the place in the waiting room, and laboratory results sent to the patient.
 
-Everything described in this report works today, with invented data: 8 roles, 43 pages, 35 database tables, and 164 unit and 371 API tests (21 December). Two rules hold everywhere: **the patient decides who sees their health information**, and **CareLink never diagnoses, prescribes or changes a dose**. It is a university project, not a product: it isn't deployed, and the real medicines, pharmacies and the link with the CNAM are future work (section 14).
+Everything described in this report works today, with invented data: nine kinds of users, 48 pages, 39 database tables, and 164 unit and 382 API tests (23 December). Two rules hold everywhere: **the patient decides who sees their health information**, and **CareLink never diagnoses, prescribes or changes a dose**. It is a university project, not a product: it isn't deployed, and the real medicines, pharmacies and the link with the CNAM are future work (section 14).
 
 ## 2. The idea
 
@@ -62,16 +62,17 @@ CareLink is a university project, built between 15 and 24 December 2026. Every p
 
 | Who | What CareLink changes for them |
 |---|---|
-| **Visitor** (no account) | Searches doctors, medicines, pharmacies and laboratories, and finds the emergency numbers |
+| **Visitor** (no account) | Searches doctors, clinics, medicines, pharmacies and laboratories, and finds the emergency numbers |
 | **Patient** | Finds a verified doctor and a free time without calling; knows their place in the queue; keeps their record, documents, treatments and expenses in one place; finds where a medicine is in stock, or is told when it is back |
 | **Family** | A parent manages a child's profile; an adult opens chosen areas (appointments, treatments, record) to someone they trust, who must accept, and can take it back at any time |
 | **Doctor** | Answers requests, sees the week, sets days off, writes private notes and follow-ups, and reads a patient's record only when the patient shares it |
 | **Secretary** | Confirms and moves appointments, checks patients in, runs the waiting list, and sees the week of every doctor they work for |
 | **Pharmacist** | Publishes the stock, the opening hours and the on-duty days of their pharmacy |
 | **Laboratory** | Publishes its analyses with price and delay, and sends a result straight into the documents of a patient who allowed it |
-| **Administrator** | Verifies doctors before patients see them, manages accounts, pharmacies and laboratories, and reads the statistics and the history of changes |
+| **Clinic or hospital** | Has a public page with its departments and doctors, invites doctors, and sees totals of the week, never a patient |
+| **Administrator** | Verifies doctors before patients see them, manages accounts, pharmacies, laboratories and clinics, and reads the statistics and the history of changes |
 
-Each role sees only what it needs. A secretary sees names, times and statuses, never a record, a note or the reason of a day off. A laboratory sees only the name and date of birth of the patients who allowed it. The administrator manages the platform but cannot open anyone's medical record, and the history of changes never says which patient was concerned.
+Each role sees only what it needs. A secretary sees names, times and statuses, never a record, a note or the reason of a day off. A laboratory sees only the name and date of birth of the patients who allowed it. A clinic sees only totals per department. The administrator manages the platform but cannot open anyone's medical record, and the history of changes never says which patient was concerned.
 
 ## 4. Existing solutions
 
@@ -166,7 +167,11 @@ A patient copies their treatments from the prescription; CareLink reminds them o
 
 **Youssef.** *Account.* Sign-up and login by email, a forgotten-password link (shown on a test page, since no real email is sent), a profile photo, and the deletion of a patient account: the identity is erased, and what doctors wrote stays under "Compte supprimé".
 
-*Administration.* The administrator verifies each doctor, with their licence number, before patients can see them, and can withdraw it later. They find and suspend accounts, create the secretary, pharmacy and laboratory accounts, and add specialties and cities. A statistics page shows accounts by role and appointments by result and by day over 7, 30 or 90 days, and the history of sensitive actions, which never names the patient concerned. Every change made by the administrator is recorded.
+*Clinics and hospitals.* Anyone finds a clinic by city and name, sees its departments and their doctors, and books with a doctor as usual. The clinic keeps its own page, and invites verified doctors. **The doctor decides:** they appear only after accepting, belong to one clinic at a time, and can leave whenever they want. Joining gives the clinic no access to appointments or patients: it sees only this week's totals per department, and the invitation says so before the doctor accepts (CL-1 to CL-8).
+
+![A clinic's page: its departments and the doctors who accepted](images/report-clinic.png)
+
+*Administration.* The administrator verifies each doctor, with their licence number, before patients can see them, and can withdraw it later. They find and suspend accounts, create the secretary, pharmacy, laboratory and clinic accounts, and add specialties and cities. A statistics page shows accounts by role and appointments by result and by day over 7, 30 or 90 days, and the history of sensitive actions, which never names the patient concerned. Every change made by the administrator is recorded.
 
 ![Statistiques: accounts by role and appointments by result, with no patient named](images/admin-insights.png)
 
@@ -236,7 +241,7 @@ flowchart LR
 
 **The web app never talks to the database.** Everything goes through the API, so a rule can't be skipped by changing a page, and a mobile app could use the same API later. The only outside service is the AI that reads a prescription photo or a document, and it is called only when the user presses the button.
 
-**One application split into modules, not microservices.** We were two people with nine days. Separate services would have meant several programs to run, connect and test, for no gain at our size. One big block of code would have meant constant conflicts between us. So the API is a *modular monolith*: one program, with one folder and one module per subject (appointments, pharmacies, treatments, family…). Each of us worked in our own modules, and a module shares only what it lists in `exports`. On 21 December the API has 23 modules.
+**One application split into modules, not microservices.** We were two people with nine days. Separate services would have meant several programs to run, connect and test, for no gain at our size. One big block of code would have meant constant conflicts between us. So the API is a *modular monolith*: one program, with one folder and one module per subject (appointments, pharmacies, treatments, family…). Each of us worked in our own modules, and a module shares only what it lists in `exports`. On 23 December the API has 24 modules.
 
 **The path of one request.** A doctor presses "Confirmer" on an appointment:
 
@@ -250,7 +255,7 @@ flowchart LR
 
 **A rule is checked in three places**, each for its own reason: the page for a quick, clear message; the API, which is the real protection; the database, which still holds when two requests arrive at the same moment or when the API has a bug.
 
-**Size on 21 December:** 35 tables, 16 migrations, 120 API routes, 43 pages.
+**Size on 23 December:** 39 tables, 17 migrations, 136 API routes, 48 pages.
 
 **Limits we accept:** one API process (events and the login limit are kept in its memory), one shared database for development and the demo, and no deployment: CareLink runs on our computers.
 
@@ -319,9 +324,9 @@ const transitions: Transition[] = [
 
 *Writer: Oumayma. Source: doc 06.*
 
-The database is PostgreSQL 18 on Neon, used through Prisma 7. On 21 December it has 35 tables and 16 migrations. Every change of the schema is a migration, reviewed in a pull request, and only one person changes the schema at a time, because we share one database.
+The database is PostgreSQL 18 on Neon, used through Prisma 7. On 23 December it has 39 tables and 17 migrations. Every change of the schema is a migration, reviewed in a pull request, and only one person changes the schema at a time, because we share one database.
 
-**The diagram, by topic.** 35 tables don't fit on one page, so the diagram is split into five parts:
+**The diagram, by topic.** 39 tables don't fit on one page, so the diagram is split into six parts:
 
 | Topic | Main tables |
 |---|---|
@@ -330,6 +335,7 @@ The database is PostgreSQL 18 on Neon, used through Prisma 7. On 21 December it 
 | Health information | `medical_entries`, `record_shares`, `documents`, `document_shares`, `expenses` |
 | Medicines | `medicines`, `treatments`, `treatment_intakes`, `stock_alerts` |
 | Places | `pharmacies`, `pharmacy_hours`, `pharmacy_duties`, `pharmacy_stock`, `labs`, `lab_services` |
+| Clinics | `clinics`, `clinic_staff`, `clinic_departments`, `clinic_doctors` |
 
 Each diagram shows the tables of one topic and the links between them. A table of another topic (such as `users` or `patient_profiles`) appears again where a link needs it. Columns are in doc 06.
 
@@ -418,6 +424,19 @@ erDiagram
     labs |o--o{ documents : "sends results as"
 ```
 
+**6. Clinics and hospitals**
+
+```mermaid
+erDiagram
+    cities ||--o{ clinics : "is in"
+    clinics ||--o{ clinic_staff : employs
+    users ||--o{ clinic_staff : "works for a clinic"
+    clinics ||--o{ clinic_departments : "is divided into"
+    clinics ||--o{ clinic_doctors : invites
+    doctor_profiles ||--o{ clinic_doctors : accepts
+    clinic_departments |o--o{ clinic_doctors : groups
+```
+
 **Choices worth explaining**
 
 - **Login is separate from profiles.** `users` holds the account; being a patient or a doctor adds a profile. One person can have several roles, and a child is a user without email or password.
@@ -454,7 +473,7 @@ CareLink holds health information, so we treated security as part of every featu
 - **Sessions** are a signed token, valid 24 hours, kept in an `httpOnly` cookie that JavaScript cannot read. The roles are read from the database on every request, not from the token, so suspending an account takes effect at once.
 - **Limits on tries:** 5 logins, 10 sign-ups and 5 family invitations a minute from one address. A wrong email and a wrong password give the same answer in about the same time, so nobody can test which emails have an account.
 - **Forgotten password:** the link works once, for 30 minutes; the database keeps only a fingerprint of it, and a new password closes every open session. Since CareLink sends no real emails, the messages appear on a test page that only the developer's own computer can open.
-- **Nobody chooses a professional role at sign-up.** Doctors are verified by the administrator before patients can see them; secretary, pharmacist and laboratory accounts are created by the administrator, and each creation is recorded.
+- **Nobody chooses a professional role at sign-up.** Doctors are verified by the administrator before patients can see them; secretary, pharmacist, laboratory and clinic accounts are created by the administrator, and each creation is recorded.
 
 ### Role and ownership on every private route
 
@@ -464,7 +483,7 @@ Every private route checks two things: **the role** (only a doctor can answer a 
 
 - **Medical record:** being a doctor opens nothing. The patient shares their record with a doctor they have seen, and can withdraw it at any time. Every reading by a doctor and every change is written in an audit log, in the same transaction, so there is no access without its line. Entries are never overwritten: a correction adds a new line and keeps the old one.
 - **Documents** follow the same rule, one document at a time.
-- **What each role does not see:** a secretary sees names, times and statuses, never a record, a note or the reason of a doctor's day off. A laboratory sees only the name and date of birth of the patients who allowed it, and cannot open a result again once sent. The administrator has no route to records, and the history they read never names the patient concerned, because a patient's name next to a doctor's already says who consults whom.
+- **What each role does not see:** a secretary sees names, times and statuses, never a record, a note or the reason of a doctor's day off. A laboratory sees only the name and date of birth of the patients who allowed it, and cannot open a result again once sent. A clinic sees only the week's totals per department. The administrator has no route to records, and the history they read never names the patient concerned, because a patient's name next to a doctor's already says who consults whom.
 - **Sensitive by nature:** treatments, expenses and the medicines a patient waits for can reveal an illness, so only the patient sees them (and, for treatments, the family members they allow). Nothing records who searched for which medicine or pharmacy.
 
 ### Family access
@@ -524,10 +543,10 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 
 We tested at three levels. Every pull request says which of them were run, and the reviewer checks it.
 
-| Level | What it checks | How many (21 December) |
+| Level | What it checks | How many (23 December) |
 |---|---|---|
 | **Unit tests** | The rules on their own, without a database: which status can follow which, free times, opening hours, waiting estimates, refills | 164 tests in 25 files |
-| **API tests (end to end)** | Real HTTP requests to the API, on a real PostgreSQL database: who may call a route, what is refused, what the database keeps | 371 tests in 32 files |
+| **API tests (end to end)** | Real HTTP requests to the API, on a real PostgreSQL database: who may call a route, what is refused, what the database keeps | 382 tests in 34 files |
 | **Browser checks** | Each new page, by hand and in a headless browser, at three widths (1280, 390 and 320 pixels), with the keyboard and the axe accessibility checker | Each feature, before its pull request |
 
 *Count again on the 23rd.*
@@ -550,11 +569,11 @@ No automatic tests of the web pages themselves (only the browser checks), no tes
 
 ### The team
 
-CareLink was built by Youssef Jlassi and Oumayma Ben Taher from 15 to 22 December 2026, with the report and the demo on the 23rd and 24th. Mohamed Khalil Saddem joined on 19 December; he worked on testing and one small feature.
+CareLink was built by Youssef Jlassi and Oumayma Ben Taher from 15 to 31 December 2026. The first deadline was the 24th; when it was moved by a week, we added the clinics, then tested, finished the report and rehearsed. Mohamed Khalil Saddem joined on 19 December; he worked on testing and one small feature.
 
 | Person | What they built |
 |---|---|
-| **Youssef** | Login and accounts, doctor search and its filters, booking, « Mes rendez-vous », moving appointments, medical record, family, health expenses, administration and its statistics, the new look of the site (home pages, menus, the patient's home), the README |
+| **Youssef** | Login and accounts, doctor search and its filters, booking, « Mes rendez-vous », moving appointments, medical record, family, health expenses, clinics and hospitals, administration and its statistics, the new look of the site (home pages, menus, the patient's home), the README |
 | **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the architecture documents |
 | **Khalil** | The CNAM deadline in « Mes dépenses » (#70), the manual test report (#73), and his name in the README (#38) |
 
@@ -629,7 +648,6 @@ What CareLink adds is a reminder: an expense « À envoyer » shows the last day
 
 | Feature | What | Why not |
 |---|---|---|
-| Clinics and hospitals (row 13) | Clinic accounts: profile, doctors, departments, staff | Time; the doctor, secretary, pharmacy and laboratory accounts came first |
 | Arabic (row 16) | The whole app in Arabic, right to left | Every page would need a second text and a mirrored layout; French was finished first |
 
 ### Future features
@@ -658,6 +676,7 @@ From the master brief and our comparison with Tunisian health sites. They need o
 
 - **Medicines and stock alerts:** choose a city or one pharmacy for the alert, alerts for a child or a relative, a notice by email or SMS.
 - **Laboratories:** booking and opening hours, results as values (not only files), a family member allowing a lab for someone else.
+- **Clinics:** several addresses, a doctor in several clinics with hours for each, several accounts for one clinic, and a clinic filter in the doctor search.
 - **Expenses:** the amount the CNAM should pay back, reading an invoice with AI, reminders, exports, family members helping.
 - **Family:** documents for a family member, two parents for one child, a caregiver for a child, handing the profile over at 18.
 - **Account:** changing the email address, deleting a professional account, handing a child's profile to someone else.
@@ -667,7 +686,7 @@ From the master brief and our comparison with Tunisian health sites. They need o
 
 ### What works
 
-In eight days we built the whole path of section 2, for eight roles, on one application and one database, with the rules that matter checked in three places: the page, the API and the database. The features that make CareLink different, around medicines and the waiting room, work together with the appointments instead of beside them, and the privacy rules (the patient's choice, the audit log, what each role can't see) are part of every feature rather than added at the end.
+We built the whole path of section 2, for nine kinds of users, on one application and one database, with the rules that matter checked in three places: the page, the API and the database. The features that make CareLink different, around medicines and the waiting room, work together with the appointments instead of beside them, and the privacy rules (the patient's choice, the audit log, what each role can't see) are part of every feature rather than added at the end.
 
 ### What we would do differently
 

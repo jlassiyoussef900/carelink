@@ -19,6 +19,7 @@ const daily: StaffLink[] = [
 const settings: StaffLink[] = [
   { href: "/doctor/availability", label: "Mes horaires" },
   { href: "/doctor/secretaries", label: "Mes secrétaires" },
+  { href: "/doctor/clinic", label: "Ma clinique" },
   { href: "/doctor/profile", label: "Mon profil" },
 ];
 

@@ -26,6 +26,7 @@ const roleLabels: Record<Role, string> = {
   admin: "Admin",
   pharmacist: "Pharmacien",
   lab: "Laboratoire",
+  clinic: "Clinique",
 };
 
 type Search = { q: string; role: string; page: number };
