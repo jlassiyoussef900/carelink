@@ -74,12 +74,20 @@ export class DoctorsService {
   async getPublicProfile(id: string) {
     const profile = await this.prisma.doctorProfile.findFirst({
       where: { id, verificationStatus: 'verified', user: { status: 'active' } },
-      select: publicFields,
+      select: {
+        ...publicFields,
+        clinics: {
+          where: { acceptedAt: { not: null } },
+          select: { clinic: { select: { id: true, name: true } } },
+        },
+      },
     });
     if (!profile || !isComplete(profile)) {
       throw new NotFoundException('Médecin introuvable');
     }
-    return flatten(profile);
+    const { clinics, ...doctor } = profile;
+    // One at most (a rule of the database).
+    return { ...flatten(doctor), clinic: clinics.at(0)?.clinic ?? null };
   }
 
   /** Verified, active doctors matching the filters, PAGE_SIZE per page. */

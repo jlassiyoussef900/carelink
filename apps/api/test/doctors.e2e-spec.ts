@@ -102,6 +102,7 @@ describe.skipIf(!process.env.DATABASE_URL)('doctor profiles', () => {
       expect(Object.keys(shown).sort()).toEqual([
         'bio',
         'city',
+        'clinic',
         'clinicAddress',
         'consultationTypes',
         'firstName',
