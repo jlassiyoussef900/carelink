@@ -300,6 +300,10 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 
 Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS codes, the health assistant (AI), biometric unlock, a map of doctors, WhatsApp alerts and blood donation (parts A and C of #62, designed in `documentation/specs/2026-12-20-tunisian-needs-design.md`). They need outside services, real partners or careful medical-safety work; the brief itself puts most of them last, "after validation".
 
+Also future (Oumayma, 2026-12-19): home visits, maybe for psychology first, next to teleconsultation.
+
+**Agreed on 2026-12-21 (#29, Youssef's review), proposed by Oumayma on 2026-12-19:** four ideas from comparing CareLink with Tunisian health sites. "Tell me when it's back" is built (stock alerts, #64); the cost and CNAM refund tracker is built ("Mes dépenses", row 15), with the "send before" date as row 20; reserving a medicine at a pharmacy and nearest first are future features; real medicine names, molecules and prices wait until after the project (decided 2026-12-19). Details: [`documentation/specs/2026-12-19-tunisia-comparison.md`](documentation/specs/2026-12-19-tunisia-comparison.md).
+
 ## Documentation and report
 
 - `documentation/` holds the docs (see its README for who writes what). Each person documents their own features.
