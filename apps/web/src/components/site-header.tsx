@@ -24,6 +24,7 @@ const publicLinks: { href: string; text: string; roles: Role[] }[] = [
     roles: ["patient", "doctor", "pharmacist"],
   },
   { href: "/labs", text: "Laboratoires", roles: ["patient", "doctor"] },
+  { href: "/clinics", text: "Cliniques", roles: ["patient", "doctor"] },
 ];
 const links: { href: string; text: string; role: Role }[] = [
   { href: "/patient", text: "Vue d’ensemble", role: "patient" },
@@ -35,6 +36,7 @@ const links: { href: string; text: string; role: Role }[] = [
   { href: "/patient/family", text: "Ma famille", role: "patient" },
   { href: "/pharmacy", text: "Ma pharmacie", role: "pharmacist" },
   { href: "/lab", text: "Mon laboratoire", role: "lab" },
+  { href: "/clinic", text: "Ma clinique", role: "clinic" },
   { href: "/admin", text: "Administration", role: "admin" },
   { href: "/doctor/dashboard", text: "Mes consultations", role: "doctor" },
   { href: "/secretary", text: "Accueil du cabinet", role: "secretary" },

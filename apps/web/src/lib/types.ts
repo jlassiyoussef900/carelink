@@ -1,4 +1,4 @@
-export type Role = 'patient' | 'doctor' | 'secretary' | 'admin' | 'pharmacist' | 'lab';
+export type Role = 'patient' | 'doctor' | 'secretary' | 'admin' | 'pharmacist' | 'lab' | 'clinic';
 
 /** Same shape as AuthUser in apps/api/src/auth/auth-user.ts. */
 export interface AuthUser {
@@ -46,6 +46,11 @@ export type Doctor = {
   consultationTypes: ConsultationType[];
   specialty: Specialty;
   city: City;
+};
+
+/** Answer of GET /doctors/:id. */
+export type DoctorPage = Doctor & {
+  clinic: { id: string; name: string } | null;
 };
 
 /** What doctors see of their own profile. */
@@ -715,4 +720,84 @@ export type StockAlert = {
     dosage: string;
     form: string;
   };
+};
+
+export type ClinicKind = "clinic" | "hospital";
+export type ClinicDepartment = {
+  id: number;
+  name: string;
+  services: string | null;
+};
+
+/** A clinic or a hospital, as anyone sees it in the list. */
+export type Clinic = {
+  id: string;
+  name: string;
+  kind: ClinicKind;
+  address: string;
+  phone: string | null;
+  presentation: string | null;
+  city: { id: number; name: string; governorate: string };
+  departments: ClinicDepartment[];
+};
+
+export type ClinicSearchResult = {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: Clinic[];
+};
+
+export type ClinicDoctor = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  photoId: string | null;
+  specialty: { id: number; name: string };
+  departmentId: number | null;
+};
+export type ClinicDetail = Clinic & { doctors: ClinicDoctor[] };
+
+/** A clinic the account works for. */
+export type OwnClinic = { id: string; name: string; city: { name: string } };
+
+/** What the clinic's own account sees. */
+export type ManagedClinic = Clinic & {
+  doctors: (ClinicDoctor & {
+    invitedAt: string;
+    /** Null while the invitation waits. */
+    acceptedAt: string | null;
+    /** False: suspended or not verified now, so not on the public page. */
+    visible: boolean;
+  })[];
+};
+
+/** This week, per department. Null: doctors without a department. */
+export type ClinicTotals = {
+  from: string;
+  to: string;
+  departments: {
+    id: number | null;
+    name: string | null;
+    confirmed: number;
+    completed: number;
+    cancelled: number;
+    missed: number;
+  }[];
+};
+
+/** A clinic, as a doctor who is invited or belongs to it sees it. */
+export type DoctorClinic = {
+  id: string;
+  name: string;
+  kind: ClinicKind;
+  address: string;
+  city: { name: string };
+  department: string | null;
+  invitedAt: string;
+  acceptedAt: string | null;
+};
+export type DoctorClinics = {
+  current: DoctorClinic | null;
+  invitations: DoctorClinic[];
 };

@@ -14,6 +14,7 @@ type Insights = {
     doctorsToVerify: number;
     pharmacies: number;
     labs: number;
+    clinics: number;
   };
   appointments: {
     total: number;
@@ -89,6 +90,7 @@ function NumbersOf({ days }: { days: string }) {
         <Figure label="Pharmaciens" value={accounts("pharmacist")} />
         <Figure label="Pharmacies" value={now.pharmacies} />
         <Figure label="Laboratoires" value={now.labs} />
+        <Figure label="Cliniques et hôpitaux" value={now.clinics} />
         <Figure label="Médecins à vérifier" value={now.doctorsToVerify} />
       </dl>
       {now.doctorsToVerify > 0 && (
