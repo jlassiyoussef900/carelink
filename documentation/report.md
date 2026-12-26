@@ -508,7 +508,7 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 | Messages are read out | Changes and errors are in `role="status"` or `role="alert"` areas |
 | Contrast | Text at least 4.5:1, borders of fields and buttons at least 3:1 |
 | Repeated buttons | "Retirer" or "Ne plus me prévenir" carry the name of the medicine or the time for screen readers |
-| Less motion | The one animation (a tick) stops for people who ask for less motion |
+| Less motion | Smooth scrolling and the entrances of titles and pages stop for people who ask for less motion |
 
 **How it was checked.** With axe-core, the keyboard and a headless browser, at 1280, 390 and 320 px, each page when it was built (doc 11 lists the dates). **It was not checked with a real screen reader**, and not by people with disabilities.
 

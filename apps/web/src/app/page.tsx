@@ -279,7 +279,6 @@ export default function Home() {
             </div>
             <div
               aria-hidden="true"
-              data-float
               className="absolute -right-2 bottom-8 w-72 rounded-3xl bg-white p-5 text-[#0F1E1B] shadow-[0_30px_60px_-15px_rgb(0_0_0/0.5)] sm:-right-8"
             >
               <p className="flex items-center justify-between text-sm">

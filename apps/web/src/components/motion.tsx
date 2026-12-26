@@ -60,22 +60,6 @@ export function PageMotion() {
             scrollTrigger: { trigger: heading, start: "top 85%", once: true },
           });
         });
-
-        // Drawn pictures beside titles: a slow float, and a little parallax.
-        gsap.utils.toArray<HTMLElement>("[data-float]").forEach((art) => {
-          gsap.to(art, {
-            y: -10,
-            duration: 3.2,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-          });
-          gsap.to(art.firstElementChild, {
-            yPercent: 12,
-            ease: "none",
-            scrollTrigger: { trigger: art, start: "top 30%", scrub: true },
-          });
-        });
       });
     },
     { dependencies: [pathname], revertOnUpdate: true },
