@@ -9,10 +9,12 @@ import {
   muted,
   primaryButton,
   secondaryButton,
+  title,
 } from "@/lib/doctor-theme";
 import type { City, LabSearchResult } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 import { delayText, priceText } from "./labels";
+import { LabMark } from "@/components/marks";
 
 /** Search by city and name, then each lab with its analyses. */
 export function LabList() {
@@ -93,9 +95,12 @@ export function LabList() {
               {data.items.map((lab) => (
                 <li key={lab.id} id={`lab-${lab.id}`}>
                   <article className={card} aria-labelledby={`name-${lab.id}`}>
-                    <h3 id={`name-${lab.id}`} className="text-lg font-semibold">
-                      {lab.name}
-                    </h3>
+                    <div className="flex items-center gap-3">
+                      <LabMark className="size-11 shrink-0" />
+                      <h3 id={`name-${lab.id}`} className={`${title} text-2xl`}>
+                        {lab.name}
+                      </h3>
+                    </div>
                     <p className={muted}>
                       {lab.address}, {lab.city.name}
                     </p>
@@ -110,7 +115,7 @@ export function LabList() {
                     {lab.services.length === 0 ? (
                       <p className={muted}>Pas encore de liste.</p>
                     ) : (
-                      <ul className="mt-1 divide-y divide-[#DCEBE8]">
+                      <ul className="mt-1 divide-y divide-[#E3E1D9]">
                         {lab.services.map((service) => (
                           <li
                             key={service.id}

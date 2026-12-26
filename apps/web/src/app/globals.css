@@ -2,8 +2,8 @@
 
 /* One light look for every page: see lib/doctor-theme.ts. */
 :root {
-  --background: #f4faf8;
-  --foreground: #12302d;
+  --background: #f6f5f1;
+  --foreground: #0f1e1b;
   color-scheme: light;
 }
 
@@ -22,7 +22,180 @@
   }
 }
 
+/* The header stays at the top: keep focused and linked elements below it. */
+html {
+  scroll-padding-top: 5.5rem;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: #c9e3d3;
+  color: #0a3b2c;
+}
+
+/*
+ * Motion. Everything below only moves for people who haven't asked their
+ * system to reduce motion; for them each page is complete and still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Each new page arrives (app/template.tsx). */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .page-in {
+    animation: page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The first view of the home page arrives once, in a short sequence. */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  .rise {
+    animation: rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* A title appears line by line, each line rising from behind a mask. */
+  @keyframes line-up {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  .line-up > span {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .line-up > span > span {
+    display: block;
+    animation: line-up 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .line-up > span:nth-child(2) > span {
+    animation-delay: 90ms;
+  }
+  .line-up > span:nth-child(3) > span {
+    animation-delay: 180ms;
+  }
+
+  /* Sections below the first view: components/reveal.tsx sets data-reveal. */
+  [data-reveal="waiting"] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  /* The tiles of the green blocks slide very slowly. */
+  @keyframes tiles {
+    to {
+      transform: translate3d(-56px, -56px, 0);
+    }
+  }
+  .tiles-move {
+    width: calc(100% + 56px);
+    height: calc(100% + 56px);
+    animation: tiles 40s linear infinite;
+  }
+}
+
+/* Skeletons of a page that loads. */
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.65) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes shimmer {
+    from {
+      background-position: 130% 0;
+    }
+    to {
+      background-position: -130% 0;
+    }
+  }
+  .shimmer {
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(45deg);
+    }
+  }
+  .turn {
+    animation: turn 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  }
+}
+
+/* Inner pages: faience tiles under the title, fading into the chalk. */
+.paper {
+  background-color: #f6f5f1;
+  background-image:
+    linear-gradient(180deg, rgb(246 245 241 / 0.2) 0, #f6f5f1 17rem),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%230B6E4F' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M28 10l5.27 5.27h7.46v7.46L46 28l-5.27 5.27v7.46h-7.46L28 46l-5.27-5.27h-7.46v-7.46L10 28l5.27-5.27v-7.46h7.46Z'/%3E%3Cpath d='M0 0l4 4M56 0l-4 4M0 56l4-4M56 56l-4-4'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='3' fill='%230B6E4F' fill-opacity='.1'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #e3eee6, #f6f5f1 17rem);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-size:
+    100% 100%,
+    56px 56px,
+    100% 100%;
+}
+
+/* Fraunces: soft corners on every title, and a lively italic. */
+[class*="--font-display"] {
+  font-variation-settings:
+    "SOFT" 70,
+    "WONK" 0;
+}
+[class*="--font-display"] em,
+[class*="--font-display"].italic,
+[class*="--font-display"] .italic {
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
+}
+
+/* Lenis smooth scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* The door on the sign-in panel sways a little, like in a breeze. */
+@media (prefers-reduced-motion: no-preference) {
+  .art-sway {
+    animation: sway 7s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes sway {
+  to {
+    transform: translateY(-6px) rotate(-0.6deg);
+  }
 }

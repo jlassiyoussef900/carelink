@@ -36,10 +36,10 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
         <h1 className={`${title} mt-5 text-3xl leading-tight`}>
           Dr {doctor.firstName} {doctor.lastName}
         </h1>
-        <p className="mt-1 text-lg font-semibold text-[#0B5750]">
+        <p className="mt-1 text-lg font-semibold text-[#08513A]">
           {doctor.specialty.name}
         </p>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D8EFEA] py-1.5 pr-3.5 pl-2.5 text-sm font-semibold text-[#0B5750]">
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D9EBDF] py-1.5 pr-3.5 pl-2.5 text-sm font-semibold text-[#08513A]">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"

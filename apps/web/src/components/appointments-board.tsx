@@ -57,10 +57,10 @@ const statusText: Partial<Record<AppointmentStatus, string>> = {
 };
 
 const statusStyle: Partial<Record<AppointmentStatus, string>> = {
-  confirmed: "bg-[#EAF0EF] text-[#2F4744]",
+  confirmed: "bg-[#ECEBE6] text-[#4A5753]",
   checked_in: "bg-[#FDEDC0] text-[#5C4300]",
-  in_progress: "bg-[#0F766E] text-white",
-  completed: "bg-[#D8EFEA] text-[#0B5750]",
+  in_progress: "bg-[#0B6E4F] text-white",
+  completed: "bg-[#D9EBDF] text-[#08513A]",
   no_show: "bg-red-50 text-red-900",
 };
 
@@ -309,7 +309,7 @@ export function AppointmentsBoard({
       {data.requests.length > 0 && (
         // On a phone the requests are far below the day.
         <p className="mt-4 lg:hidden">
-          <a href="#requests-title" className={`${textButton} text-[#0B5750]`}>
+          <a href="#requests-title" className={`${textButton} text-[#08513A]`}>
             {data.requests.length === 1
               ? "1 demande à traiter"
               : `${data.requests.length} demandes à traiter`}
@@ -472,7 +472,7 @@ function DayRow(props: RowProps) {
   return (
     <li className="grid grid-cols-[3.75rem_1fr] gap-x-3 py-4 sm:grid-cols-[4.5rem_1fr]">
       <p className="tabular-nums">
-        <span className={`${title} block text-xl text-[#0B5750]`}>
+        <span className={`${title} block text-xl text-[#08513A]`}>
           {timeFormat.format(new Date(startsAt))}
         </span>{" "}
         <span className={`text-sm ${muted}`}>
@@ -604,7 +604,7 @@ function Actions({
           aria-disabled={busyId !== undefined}
           aria-label={`Déplacer : ${patient.firstName} ${patient.lastName}, ${time}`}
           className={
-            wide ? `${secondaryButton} flex-1` : `${textButton} text-[#0B5750]`
+            wide ? `${secondaryButton} flex-1` : `${textButton} text-[#08513A]`
           }
         >
           Déplacer
@@ -614,4 +614,4 @@ function Actions({
   );
 }
 
-const listStyle = "mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]";
+const listStyle = "mt-4 divide-y divide-[#E3E1D9] border-t border-[#E3E1D9]";

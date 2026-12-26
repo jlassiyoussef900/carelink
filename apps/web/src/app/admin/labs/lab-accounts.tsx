@@ -198,7 +198,7 @@ export function LabAccounts() {
           <p className={`mt-3 ${muted}`}>Aucun laboratoire pour l’instant.</p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-[#DCEBE8]">
+            <ul className="mt-3 divide-y divide-[#E3E1D9]">
               {list.data.items.map((lab) => (
                 <li key={lab.id} className="py-3">
                   <Link href={`/labs#lab-${lab.id}`} className={link}>

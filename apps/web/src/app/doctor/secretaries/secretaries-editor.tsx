@@ -147,7 +147,7 @@ export function SecretariesEditor() {
         {secretaries.length === 0 ? (
           <p className={`mt-3 ${muted}`}>Personne pour le moment.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]">
+          <ul className="mt-4 divide-y divide-[#E3E1D9] border-t border-[#E3E1D9]">
             {secretaries.map((secretary) => (
               <li
                 key={secretary.id}

@@ -79,7 +79,7 @@ export function LabAccess() {
       ) : list.length === 0 ? (
         <p className={`mt-3 ${muted}`}>Aucun laboratoire pour l’instant.</p>
       ) : (
-        <ul className="mt-3 divide-y divide-[#DCEBE8]">
+        <ul className="mt-3 divide-y divide-[#E3E1D9]">
           {list.map((lab) => (
             <li
               key={lab.id}

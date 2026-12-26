@@ -12,9 +12,20 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 - **Titles of the patient pages** ("Traitements", "Rendez-vous", "Dossier médical") are also right when acting for a family member.
 - Checked with axe at 1280, 390 and 320 px on 21 pages, header included, with the computer in dark mode. Not checked with a real screen reader.
 
+## Look and illustrations
+
+Since the redesign (`feature/premium-design`) the public pages, the sign-in pages and the patient home share this look:
+
+- **Fonts and colours** (`lib/doctor-theme.ts`): Fraunces for titles, Figtree for text; pharmacy green, cream and white, with the warm colour only for what needs someone now.
+- **Illustrations** (`lib/art.ts`, files in `assets/art`): eleven drawings, one per part of the app (booking, doctor, confirmation, waiting room, medicines, pharmacy, laboratory, treatments, record, family, sign-in). They were **generated with Figma AI** on 2026-12-21, in our colours. They are only for the look: hidden from screen readers, never the only way to say something.
+- **Page titles** (`components/page-intro.tsx`): the four searches and the patient home start with a card holding the title and the page's drawing. On phones only the title shows.
+- **Small marks** (`components/marks.tsx`): a drawing per specialty, a cross for pharmacies, a flask for laboratories.
+- **Motion** (`components/motion.tsx`, GSAP and Lenis): smooth scrolling, section titles that rise into view, and a short entrance on each page. All of it is off for people who ask for less motion.
+- Checked in December 2026 with axe, header included, at 1280, 390 and 320 px: home, the four searches, sign-in, sign-up, patient home and notifications. Not checked with a real screen reader.
+
 ## Menu
 
-The header is one row at every width (`components/site-header.tsx`).
+The header is one row at every width (`components/site-header.tsx`), in a rounded bar that floats over the page.
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
 - **Public pages by role:** visitors and patients see all four searches; a doctor sees medicines, pharmacies and laboratories; a pharmacist sees medicines and pharmacies; the secretary, the laboratory and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
@@ -26,15 +37,13 @@ The header is one row at every width (`components/site-header.tsx`).
 
 ## Logo and wrong addresses
 
-- **Logo:** two linked capsules, for the link between people and for the medicine. It is in the header (`components/logo.tsx`) and it is the browser icon (`app/icon.svg`, `favicon.ico` and `apple-icon.png`, which have the same drawing).
+- **Logo:** an eight-point star, as on Tunisian doors and tiles, with a medical cross. It is in the header (`components/logo.tsx`) and it is the browser icon (`app/icon.svg`, `favicon.ico` and `apple-icon.png`, which have the same drawing).
 - **"Page introuvable"** (`app/not-found.tsx`): any address that doesn't exist answers 404 in French, with links to the home page and the doctor search. Doctors, medicines and pharmacies keep their own message.
 - Checked on 2026-12-20 with axe at 1280, 390 and 320 px.
 
 ## Home page
 
-`/` shows the whole path, from the appointment to the medicine: a doctor search (specialty and city, sent to `/doctors`), the three steps of an appointment, a medicine search, pharmacies open now or on duty, and the patient's pages. "Vous êtes médecin ?" is only for visitors.
-
-Light shapes of medicines lie behind the green block (`MedicineBackground`). They are only for the look: hidden from screen readers, and two of them at most on phones.
+`/` shows the whole path, from the appointment to the medicine: the promise beside a drawing, a doctor search (specialty and city, sent to `/doctors`), tiles for each part of the app and for the emergency number, the three steps of an appointment (the drawing changes with the step being read), a medicine search with pharmacies open now or on duty, and the patient's pages. "Vous êtes médecin ?" is only for visitors.
 
 - States: loading (an empty box of the same size), ready, API down (a short message instead of the search; the rest of the page still works).
 - Every page ends with a footer: a link "Urgence : appelez le 190 (SAMU)", then university project, invented data, not a replacement for a doctor.
@@ -110,7 +119,7 @@ Since 2026-12-20 a card above the board (`now-card.tsx`) shows the one patient t
 
 ## Look of the doctor pages
 
-The public doctor profile and the three doctor pages share one file, `apps/web/src/lib/doctor-theme.ts`: fonts (Bricolage Grotesque for titles, Figtree for text), colours, cards, buttons and fields. Change the look there, not in each page.
+The public doctor profile and the three doctor pages share one file, `apps/web/src/lib/doctor-theme.ts`: fonts (Fraunces for titles, Figtree for text), colours, cards, buttons and fields. Change the look there, not in each page.
 
 ## Accessibility of the doctor pages
 
@@ -175,7 +184,7 @@ States: loading, empty ("Aucun médecin n’attend de vérification.", "Aucun ut
 
 ## Medicines
 
-Each medicine in a list has a small photo of its form: tablets, capsules or an inhaler, and a drawn box for any other form (`app/medicines/medicine-photo.tsx`). Our brands are invented, so no photo of the product exists: the list says that the photos show the form, not the exact look. They come from Wikimedia Commons (David Richfield, Champlax, James Heilman, MD; CC BY-SA 3.0), cropped so that no brand can be read, and the list gives the credits.
+Each medicine in a list has a small drawing of its form (`components/medicine-specimen.tsx`). Our brands are invented, so it shows a form, never a real product. These drawings replaced the Wikimedia photos.
 
 | Screen | Path | States |
 |---|---|---|
@@ -239,6 +248,8 @@ Look (2026-12-20): the place is the largest thing on the page, with the estimate
 ## Notifications: links
 
 On `/notifications`, a patient's notices have a link to act on them: "Mes rendez-vous" (reminders), "Déplacer mon rendez-vous" (a time came free), "Voir la salle d’attente" (next, your turn), "Mes traitements" (treatment notices), "Voir où le trouver" (a medicine is back). Checked with axe at 1280, 390 and 320 px.
+
+The notices are grouped by day, with an icon and a label per kind, and "Toutes" or "Non lues" to filter them.
 
 ## Documents
 

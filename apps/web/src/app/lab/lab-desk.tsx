@@ -283,7 +283,7 @@ function SentList({ sent }: { sent: ManagedLab["sent"] }) {
       {sent.length === 0 ? (
         <p className={`mt-3 ${muted}`}>Rien pour l’instant.</p>
       ) : (
-        <ul className="mt-3 divide-y divide-[#DCEBE8]">
+        <ul className="mt-3 divide-y divide-[#E3E1D9]">
           {sent.map((item) => (
             <li key={item.id} className="py-2">
               <p className="font-semibold">{item.title}</p>
@@ -391,7 +391,7 @@ function ServicesEditor({
         {rows.map((row, index) => (
           <fieldset
             key={row.key}
-            className="grid gap-3 rounded-2xl border border-[#DCEBE8] p-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
+            className="grid gap-3 rounded-2xl border border-[#E3E1D9] p-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end"
           >
             <legend className="sr-only">Analyse {index + 1}</legend>
             <label className="grid gap-1 text-sm font-semibold">

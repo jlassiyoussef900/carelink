@@ -327,4 +327,4 @@ function Row({
   );
 }
 
-const listStyle = "mt-3 divide-y divide-[#DCEBE8]";
+const listStyle = "mt-3 divide-y divide-[#E3E1D9]";

@@ -20,9 +20,9 @@ export const statusText: Record<ReimbursementStatus, string> = {
 export const statusStyle: Record<ReimbursementStatus, string> = {
   to_send: "bg-[#FDEDC0] text-[#5C4300]",
   sent: "bg-[#E8EEFB] text-[#203A75]",
-  reimbursed: "bg-[#D8EFEA] text-[#0B5750]",
+  reimbursed: "bg-[#D9EBDF] text-[#08513A]",
   refused: "bg-red-50 text-red-900",
-  not_applicable: "bg-[#EEF2F1] text-[#2F524C]",
+  not_applicable: "bg-[#EFEEE9] text-[#4A5753]",
 };
 
 const dinars = new Intl.NumberFormat("fr-FR", {

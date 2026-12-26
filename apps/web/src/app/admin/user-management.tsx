@@ -176,7 +176,7 @@ function UserList({
       <p className={`mt-4 ${muted}`}>
         {data.total} utilisateur{data.total > 1 ? "s" : ""}
       </p>
-      <ul className="mt-2 divide-y divide-[#DCEBE8]">
+      <ul className="mt-2 divide-y divide-[#E3E1D9]">
         {data.items.map((user) => {
           const suspended = user.status === "suspended";
           const isMe = user.id === me?.id;

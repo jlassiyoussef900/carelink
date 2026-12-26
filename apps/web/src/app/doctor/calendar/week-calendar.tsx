@@ -70,7 +70,7 @@ export function WeekCalendar() {
             <li
               key={day.date}
               aria-current={day.date === now ? "date" : undefined}
-              className={`${card} min-w-0 p-4! aria-[current=date]:border-[#0B5750] aria-[current=date]:border-2`}
+              className={`${card} min-w-0 p-4! aria-[current=date]:border-[#08513A] aria-[current=date]:border-2`}
             >
               <h3 className="font-semibold first-letter:uppercase">
                 {dayText(day.date)}
@@ -98,7 +98,7 @@ export function WeekCalendar() {
                     return (
                       <li
                         key={appointment.id}
-                        className="rounded-lg bg-[#F4FAF8] p-2 text-sm"
+                        className="rounded-lg bg-[#F6F5F1] p-2 text-sm"
                       >
                         <p className="font-semibold">
                           {timeText(appointment.startsAt)} · {patient}

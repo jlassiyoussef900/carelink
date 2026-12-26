@@ -34,10 +34,10 @@ export function NowCard({
   const arrived = shown.status === "checked_in";
   const step = running ? "completed" : "in_progress";
   const look = running
-    ? "bg-[#0B5750] text-white"
+    ? "bg-[#08513A] text-white"
     : arrived
       ? warm
-      : "bg-[#E6F5F1]";
+      : "bg-[#E8F1EA]";
   return (
     <section
       aria-labelledby="now-title"
@@ -67,7 +67,7 @@ export function NowCard({
           aria-disabled={busy}
           className={
             running
-              ? `${primaryButton} border-white! bg-white! text-[#0B5750]! hover:bg-[#E6F5F1]! focus-visible:outline-white!`
+              ? `${primaryButton} border-white! bg-white! text-[#08513A]! hover:bg-[#E8F1EA]! focus-visible:outline-white!`
               : primaryButton
           }
         >

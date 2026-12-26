@@ -57,7 +57,7 @@ const looks = {
   },
   open: {
     text: "Ouverte",
-    color: "bg-[#D8EFEA] text-[#0B5750]",
+    color: "bg-[#D9EBDF] text-[#08513A]",
     icon: (
       <>
         <circle cx="12" cy="12" r="9" />
@@ -67,7 +67,7 @@ const looks = {
   },
   closed: {
     text: "Fermée",
-    color: "bg-[#ECEFEE] text-[#36423F]",
+    color: "bg-[#ECEBE6] text-[#36423F]",
     icon: (
       <>
         <circle cx="12" cy="12" r="9" />

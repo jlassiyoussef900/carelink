@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { MedicineSpecimen } from "@/components/medicine-specimen";
 import {
   card,
   cardTitle,
@@ -71,7 +72,8 @@ export default async function MedicinePage(
       </Link>
       <div className="mt-3 grid items-start gap-6 lg:grid-cols-5">
         <article className={`${card} lg:col-span-2`}>
-          <h1 className={`${title} text-3xl leading-tight`}>
+          <MedicineSpecimen form={form} className="mb-5 size-28 rounded-3xl" />
+          <h1 className={`${title} text-4xl leading-tight`}>
             {name} {dosage}
           </h1>
           <p className={`mt-1 mb-5 text-lg ${muted}`}>
@@ -127,7 +129,7 @@ export default async function MedicinePage(
             </>
           ) : (
             <>
-              <ul className="mt-3 divide-y divide-[#DCEBE8]">
+              <ul className="mt-3 divide-y divide-[#E3E1D9]">
                 {shown.map((pharmacy) => (
                   <li
                     key={pharmacy.id}

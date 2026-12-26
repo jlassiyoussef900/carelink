@@ -58,7 +58,7 @@ export function AddChild({ busy, run }: { busy: boolean; run: Run }) {
   return (
     <form
       onSubmit={submit}
-      className="mt-4 grid gap-4 rounded-2xl border border-[#DCEBE8] bg-[#F4FAF8] p-4 sm:p-5"
+      className="mt-4 grid gap-4 rounded-2xl border border-[#E3E1D9] bg-[#F6F5F1] p-4 sm:p-5"
     >
       <h3 className="text-lg font-semibold">Ajouter un enfant</h3>
       <p>

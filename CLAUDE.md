@@ -33,6 +33,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, approved and merged by Youssef on 2026-12-21). Still to do: recount the figures and update section 14 on the 23rd.
 4. The AI test (scan and document reading): the key is in Oumayma's `.env.local` and is accepted, but the Anthropic account has no credit yet (every call answers "credit balance is too low"), so it was postponed (2026-12-21). Ready to run once there is credit: five invented prescriptions in handwriting fonts (clear, messy, crossed out and smudged, an instruction written to the AI, a shopping list) and an invented lab report. Then commit the images, the script and the results together. Already seen: without the AI, the scan and the reading answer the French "n’est pas disponible" message, and nothing breaks. Also test `main` in the browser on your own computer.
 
+   Also open: `feature/premium-design` (the new look) waits for Youssef's review.
+
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
 6. After pulling `main`: `npm install`. Every migration up to #43 is on Neon (2026-12-20).
@@ -243,6 +245,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
+| 7 | `feature/premium-design` (new look of the whole web app, with illustrations and motion) | Oumayma | in review |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
 | 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Oumayma (#69) | done |
@@ -334,6 +337,15 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-26, Oumayma, `feature/premium-design`
+- Done: a new look for the whole web app, asked for by Oumayma. Fraunces and Figtree, a new logo and browser icons, a floating header, a new home page (tiles for each part of the app, the three steps with a drawing that changes), a title card on the four searches and the patient home, a new sign-in panel, notices grouped by day with filters, drawings of the forms of medicines instead of the Wikimedia photos. Eleven illustrations generated with Figma AI (`lib/art.ts`). Motion with GSAP and Lenis, off for people who ask for less motion. Web only: no API change, no migration. Doc 11.
+- **New packages in `apps/web`:** `gsap`, `@gsap/react` and `lenis`. Run `npm install` after pulling.
+- **With #77 (clinics):** both change `app/page.tsx` and `notification-list.tsx`, so whichever is merged second has two conflicts to solve.
+- The pictures in the README, the report and the demo script still show the old look.
+- Checked: see the pull request.
+- Stopped at: ready for review.
+- Next: **Youssef** reviews. **Both** decide whether the pictures of the report and the demo are taken again.
 
 ### 2026-12-21 (evening), Youssef, `docs/session-dec21-end`
 - Done: the demo rehearsed on a temporary Neon branch (`demo-rehearsal`, then `demo-shots`, both expire 25 December), every button clicked in a browser: all 11 steps work (step 9, the AI scan, skipped). Demo script and 23 pictures added in #74. Leftovers of hand testing removed by Youssef from the shared database (photos of Sami and the lab, the "peau" allergy, two uploaded PDFs; `youssef@secret.com` suspended). Draft PDF of the report made (look approved). #74, #75 and #70 merged by Oumayma; both "What we learned" written.

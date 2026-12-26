@@ -166,7 +166,7 @@ export function StockManager({
                 type="button"
                 disabled={listed.has(medicine.id) || Boolean(busy)}
                 onClick={() => save(medicine.id, "available")}
-                className="min-h-11 w-full rounded-xl px-3 py-2 text-left hover:bg-[#E6F5F1] disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 w-full rounded-xl px-3 py-2 text-left hover:bg-[#E8F1EA] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span className="font-semibold">
                   {medicine.name} {medicine.dosage}
@@ -193,7 +193,7 @@ export function StockManager({
           cherchent le plus.
         </p>
       ) : (
-        <ul className="mt-5 divide-y divide-[#DCEBE8]">
+        <ul className="mt-5 divide-y divide-[#E3E1D9]">
           {stock.map((row) => {
             const name = nameOf(row.medicine);
             return (
@@ -225,7 +225,7 @@ export function StockManager({
                           row.status !== choice.status &&
                           save(row.medicine.id, choice.status)
                         }
-                        className="min-h-11 rounded-xl border border-[#6F918B] bg-white px-3 font-semibold hover:bg-[#E6F5F1] disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-[#0F766E] aria-pressed:bg-[#0F766E] aria-pressed:text-white"
+                        className="min-h-11 rounded-xl border border-[#7D8A84] bg-white px-3 font-semibold hover:bg-[#E8F1EA] disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-[#0B6E4F] aria-pressed:bg-[#0B6E4F] aria-pressed:text-white"
                       >
                         {choice.text}
                       </button>
