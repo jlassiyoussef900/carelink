@@ -17,12 +17,13 @@ Deadline: **24 December 2026** (university project).
 Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khalil?" if unclear, or check `git config user.name`), then do **that person's** next task below. Follow the "Session routine" section.
 
 **Youssef (`jlassiyoussef900`):**
-1. **Group 1, rows 12, 14 and 15 of group 2, and the new design (#51 to #59) are merged** (2026-12-20). The shared database has every migration up to `20261220090000_expenses`, and the demo data.
-2. ~~Try the whole app by hand~~ **done** (2026-12-20, offline during a power cut); the fixes are in `fix/hand-testing`, waiting for Oumayma's review. #64 (stock alerts) and #65 (emergency page) are merged.
-3. ~~Review #66~~ **done**: approved and merged on 2026-12-21.
-4. The report: the outline is in `documentation/report.md`, with a writer for each section (proposed). Write sections 2, 3, 4, 10 and 12, your features in 5, and docs 01, 02 and 04 from them. First text by the evening of 22 December. In English. We choose the format and the length ourselves (decided 2026-12-20, no message to the professor).
-5. #29 (Oumayma's ideas for medicines): real names and prices wait until after the project (decided 2026-12-19). Tell them on the PR. Also decide #50 (Khalil's tasks) and #38 (Khalil in the README).
-6. No other feature planned: testing, the report and the demo come first.
+1. **The report text is complete** (2026-12-21): #74 and #75 merged, both "What we learned" written. #70 (Khalil's CNAM date) is merged. The demo was rehearsed on a copy of the database, every step works: `documentation/demo-script.md`, with 23 pictures in `documentation/images/demo/`.
+2. Review Oumayma's next pull requests ("upgrades") when she opens them. Building stops on the evening of 22 December, so only small changes that don't touch the demo steps.
+3. **Khalil's #73** (manual tests): merge it if it is redone by hand by 22 December, 20:00; otherwise close it.
+4. **Rehearse the demo together** with Oumayma, once, with the time measured.
+5. **Last day:** recount the figures in the report (commits, pull requests; the tests, pages, routes and tables didn't change on 2026-12-21), then the final PDF without the "Draft" line, through a pull request (the draft look is approved).
+6. **Morning of the demo:** tell Oumayma, `npm run db:seed`, then the checks at the top of the demo script.
+7. #29 (Oumayma's ideas): approved, waiting for Oumayma to update and merge it.
 
 **Oumayma (`oumaymabentaher`):** everything that is still open for you, in order.
 
@@ -292,6 +293,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | 17 | `feature/multi-doctor-calendar` | Secretary's calendar for several doctors (5.3) | Oumayma | done |
 | 18 | `feature/stock-alerts` | "Tell me when it's back": one notice when a missing medicine is in a pharmacy again (idea of #29, design in #60) | Oumayma | done |
 | 19 | `feature/emergency-page` | Public "Urgence" page: 190, 198, 197 and the warning signs, no diagnosis (part B of #62) | Oumayma | done |
+| 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | in review |
 | 20 | `feature/cnam-deadline` | "À envoyer à la CNAM avant le …" in "Mes dépenses", without a notice, only if there is time (part D of #62) | Khalil | todo |
 
 ### Future features (unless time is left)
@@ -332,6 +334,20 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-21 (evening), Youssef, `docs/session-dec21-end`
+- Done: the demo rehearsed on a temporary Neon branch (`demo-rehearsal`, then `demo-shots`, both expire 25 December), every button clicked in a browser: all 11 steps work (step 9, the AI scan, skipped). Demo script and 23 pictures added in #74. Leftovers of hand testing removed by Youssef from the shared database (photos of Sami and the lab, the "peau" allergy, two uploaded PDFs; `youssef@secret.com` suspended). Draft PDF of the report made (look approved). #74, #75 and #70 merged by Oumayma; both "What we learned" written.
+- Found in the rehearsal: logins are limited to 5 a minute and the demo uses 8 accounts (log in to each before starting); confirming one of two requests opens the browser's OK box; after 10:00 step 6 needs two requests for the next day; the booking box opens under the last day of times (scroll down).
+- Stopped at: the report text is complete; nothing of Youssef's is open.
+- Next: **Oumayma** opens her last small changes, **Youssef** reviews them. **Both** rehearse the demo. **Khalil**: #73 by 22 December, 20:00.
+
+### 2026-12-21, Youssef, `docs/report-youssef`
+- Done: report sections 2 (the idea), 3 (who it helps), 4 (existing solutions), 10 (security and privacy, with a table of the other quality goals) and 12 (tests), and Youssef's features in section 5, with three new screenshots (`family.png`, `expenses.png`, `admin-insights.png`). Oumayma's features in section 5 are marked in italics, with what to write. Doc 02 (competitors) written: the public pages of Med.tn, DabaDoc, TabibNet and Tobba read on 2026-12-21; ApothiCare didn't load. Doc 12: the last test run (164 unit, 371 e2e).
+- Note: the leftovers of hand testing on the shared database were removed by Youssef on 2026-12-21 (Sami's and the lab's photos, the "peau" allergy, two uploaded PDFs in Sami's documents; `youssef@secret.com` suspended). `npm run db:seed` doesn't remove such data: check before the demo.
+- Also: reviewed #69 (approved, merged), #72 (approved, `main` merged in, merged: the CNAM 60 days now cited from the CNAM's page in section 14), #70 (approved; Oumayma's old request still blocks it) and #73 (changes requested: the rows must be things Khalil really did in the app). `main` merged into this branch: section 5 keeps Oumayma's layout, with Youssef's paragraphs in her "Youssef" slots.
+- Later: sections 6 (three stories: Ines sees a doctor, Sami helps Lina, Sami finds his medicine), 13 (team, process, the lab review that found a race, five decisions, how we used AI: declared honestly, every PR and most commits say so), the summary (1) and a draft of the conclusion (15); docs 01, 04 and 05 written; the demo has the stock alert, the statistics and the Urgence page.
+- Stopped at: PR #74 open, waiting for Oumayma's review. Only "What we learned" (section 15) is left to write, by each of us in our own words, then the numbers on the 23rd and the PDF on the 24th.
+- Next: **Oumayma** reviews #74 (above all story 3 and section 13). **Both** write "What we learned", rehearse the demo on the 22nd or 23rd.
 
 ### 2026-12-21, Youssef, `docs/khalil-copilot-tasks`
 - Done: Khalil's tasks rewritten for GitHub Copilot, which he uses: rules for every task (which files, no database command, no package, French only in the app, checks before a push) and step-by-step tasks. His first task was already on `main` (`not-found.tsx`). New: row 20 (`feature/cnam-deadline`) moves from Youssef to Khalil, and `fix/calendar-week-loading`, from the #66 review. Docs only.
