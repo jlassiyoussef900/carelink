@@ -87,7 +87,7 @@ export function SharedPatients() {
           fait depuis « Mon dossier médical ».
         </p>
       ) : (
-        <ul className="divide-y divide-[#DCEBE8]">
+        <ul className="divide-y divide-[#E3E1D9]">
           {data.map((patient) => (
             <li
               key={patient.id}

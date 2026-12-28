@@ -167,12 +167,12 @@ function DoseStep({
 }) {
   const taken = dose.status === "taken";
   const mark = taken
-    ? "border-[#0F766E] bg-[#0F766E] text-white"
+    ? "border-[#0B6E4F] bg-[#0B6E4F] text-white"
     : dose.status === "missed"
-      ? "border-[#6F918B] bg-[#EAF0EF] text-[#2F4744]"
+      ? "border-[#7D8A84] bg-[#ECEBE6] text-[#4A5753]"
       : dose.due
         ? `border-[#C2532F] ${warm}`
-        : "border-[#6F918B] bg-white text-[#2F524C]";
+        : "border-[#7D8A84] bg-white text-[#4A5753]";
   const state = taken
     ? "Pris"
     : dose.status === "missed"
@@ -184,7 +184,7 @@ function DoseStep({
     <li className="group relative flex gap-4 pb-6 last:pb-0">
       <span
         aria-hidden="true"
-        className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-[#DCEBE8] group-last:hidden"
+        className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-[#E3E1D9] group-last:hidden"
       />
       <span
         aria-hidden="true"

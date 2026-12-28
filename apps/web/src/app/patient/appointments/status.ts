@@ -14,9 +14,9 @@ export const statusText: Record<AppointmentStatus, string> = {
 
 const styles: Partial<Record<AppointmentStatus, string>> = {
   pending: "bg-[#FDEDC0] text-[#5C4300]",
-  confirmed: "bg-[#D8EFEA] text-[#0B5750]",
+  confirmed: "bg-[#D9EBDF] text-[#08513A]",
   no_show: "bg-red-50 text-red-900",
 };
 
 export const statusBadge = (status: AppointmentStatus) =>
-  `rounded-full px-3.5 py-1.5 text-sm font-semibold ${styles[status] ?? "bg-[#EAF0EF] text-[#2F4744]"}`;
+  `rounded-full px-3.5 py-1.5 text-sm font-semibold ${styles[status] ?? "bg-[#ECEBE6] text-[#4A5753]"}`;

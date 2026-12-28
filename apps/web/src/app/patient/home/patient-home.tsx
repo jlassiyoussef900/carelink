@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Greeting } from "@/components/greeting";
 import { Icon, type IconName } from "@/components/icons";
+import { PageIntro } from "@/components/page-intro";
 import { card, cardTitle, muted, waitNotice } from "@/lib/doctor-theme";
+import { art } from "@/lib/art";
 import type {
   Notifications,
   PatientAppointments,
@@ -58,10 +60,12 @@ export function PatientHome() {
 
   return (
     <>
-      <Greeting />
-      <p className={`mt-1 text-lg first-letter:uppercase ${muted}`}>
-        {todayFormat.format(now)}
-      </p>
+      <PageIntro art={art.hero}>
+        <Greeting />
+        <p className={`mt-1 text-lg first-letter:uppercase ${muted}`}>
+          {todayFormat.format(now)}
+        </p>
+      </PageIntro>
 
       {outdated && (
         <p role="alert" className={`mt-6 ${waitNotice}`}>
@@ -86,9 +90,9 @@ export function PatientHome() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-[14px] px-2 font-semibold hover:bg-[#E6F5F1]"
+                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-[14px] px-2 font-semibold hover:bg-[#E8F1EA]"
                   >
-                    <Icon name={icon} className="size-6 text-[#0F766E]" />
+                    <Icon name={icon} className="size-6 text-[#0B6E4F]" />
                     {text}
                   </Link>
                 </li>

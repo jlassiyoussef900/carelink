@@ -78,7 +78,7 @@ export function WaitingRoom() {
       )}
       {items.length === 0 ? (
         <section className={`${card} mt-6 flex flex-wrap items-start gap-5`}>
-          <span className="grid size-20 place-items-center rounded-3xl bg-[#E6F5F1] text-[#0F766E]">
+          <span className="grid size-20 place-items-center rounded-3xl bg-[#E8F1EA] text-[#0B6E4F]">
             <Icon name="clock" className="size-10" />
           </span>
           <div className="min-w-0 flex-1 basis-64">
@@ -135,7 +135,7 @@ function Place({ place }: { place: WaitingRoomPlace }) {
       <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-[auto_1fr] sm:items-center">
         <p>
           <span
-            className={`${title} block text-8xl leading-none text-[#0B5750] sm:text-9xl`}
+            className={`${title} block text-8xl leading-none text-[#08513A] sm:text-9xl`}
           >
             {ordinal(position)}
           </span>{" "}
@@ -145,7 +145,7 @@ function Place({ place }: { place: WaitingRoomPlace }) {
               : `sur ${waitingTotal} patients qui attendent`}
           </span>
         </p>
-        <div className={`rounded-2xl p-5 ${ahead === 0 ? warm : "bg-[#E6F5F1]"}`}>
+        <div className={`rounded-2xl p-5 ${ahead === 0 ? warm : "bg-[#E8F1EA]"}`}>
           <p className="font-semibold">
             {ahead === 0
               ? "Vous êtes le prochain : restez près de la salle d’attente."

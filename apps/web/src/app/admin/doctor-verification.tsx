@@ -150,7 +150,7 @@ function DoctorList({
       ) : data.length === 0 ? (
         <p className={`mt-4 ${muted}`}>{empty[status]}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-[#DCEBE8]">
+        <ul className="mt-4 divide-y divide-[#E3E1D9]">
           {data.map((doctor) => {
             const name = `Dr ${doctor.user.firstName} ${doctor.user.lastName}`;
             return (
