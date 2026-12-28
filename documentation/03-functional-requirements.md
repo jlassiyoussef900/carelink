@@ -230,6 +230,19 @@ The national status of a medicine ("Rupture") doesn't start a notice (PH-7).
 | LB-4 | The lab keeps its list of analyses and sends a result (PDF or photo, 5 MB, with a name and an optional date) to a patient who allows it, at `/lab`. It lands in the patient's documents as a lab result, marked "Envoyé par …", and the patient is notified. |
 | LB-5 | The lab never opens a result again: the file is the patient's, and its category stays "lab result" (400 otherwise). Sending to someone who doesn't allow it, or a lab that isn't theirs, is 404. Every allow, withdraw and sent result writes an audit row. |
 
+## Clinics and hospitals
+
+| ID | Requirement |
+|---|---|
+| CL-1 | Anyone finds a clinic or a hospital at `/clinics`, by city and name, and opens its page: departments with their services, and the doctors of each. Booking stays on the doctor's page. |
+| CL-2 | The admin creates a clinic and its first account (role `clinic`) at `/admin/clinics`. Nobody signs up as a clinic. |
+| CL-3 | At `/clinic`, the clinic edits its address, phone and presentation, and its departments (40 at most, no two with the same name). The name and the kind stay the admin's. |
+| CL-4 | The clinic invites a verified doctor with an active account. The doctor accepts or refuses at `/doctor/clinic`, and can leave at any time. The clinic can withdraw an invitation or remove a doctor. Each side is told, except of a withdrawn invitation. |
+| CL-5 | A doctor belongs to one clinic at a time; the second acceptance is 409, also at the same moment. |
+| CL-6 | The public page shows only doctors who accepted and are verified and active now. The doctor's page names their clinic. |
+| CL-7 | The clinic sees totals of the current week per department (confirmed, completed, cancelled, missed), only for appointments that start after the doctor joined. Never a patient, a time or a doctor's name. The invitation says that a doctor alone in a department shows their own totals. |
+| CL-8 | Another clinic's account gets 404. Joining changes nothing in the doctor's hours, secretaries, appointments or shared records. Every change writes an audit row. |
+
 ## Health expenses
 
 | ID | Requirement |

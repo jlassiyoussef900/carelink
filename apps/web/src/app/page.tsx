@@ -162,6 +162,11 @@ export default function Home() {
                 Chercher un laboratoire d’analyses
               </Link>
             </p>
+            <p className="mt-3">
+              <Link href="/clinics" className={link}>
+                Chercher une clinique ou un hôpital
+              </Link>
+            </p>
           </div>
         </div>
       </section>

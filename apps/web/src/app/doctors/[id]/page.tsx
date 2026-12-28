@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/photo";
 import { api, ApiError } from "@/lib/api";
 import { consultationText, languageText } from "@/lib/doctor-labels";
-import { card, muted, title } from "@/lib/doctor-theme";
-import type { Doctor } from "@/lib/types";
+import { card, link, muted, title } from "@/lib/doctor-theme";
+import type { DoctorPage as DoctorDetail } from "@/lib/types";
 import { FreeSlots } from "./free-slots";
 
 export const metadata: Metadata = { title: "Profil du médecin | CareLink" };
 
-async function getDoctor(id: string): Promise<Doctor> {
+async function getDoctor(id: string): Promise<DoctorDetail> {
   try {
-    return await api<Doctor>(`/doctors/${encodeURIComponent(id)}`);
+    return await api<DoctorDetail>(`/doctors/${encodeURIComponent(id)}`);
   } catch (error) {
     // 400 is an id that isn't even in the right format.
     if (error instanceof ApiError && [400, 404].includes(error.status)) {
@@ -68,6 +69,14 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
             {doctor.city.name}, gouvernorat de {doctor.city.governorate}
           </div>
         </address>
+        {doctor.clinic && (
+          <p className={`mt-3 ${muted}`}>
+            Exerce à{" "}
+            <Link href={`/clinics/${doctor.clinic.id}`} className={link}>
+              {doctor.clinic.name}
+            </Link>
+          </p>
+        )}
 
         <h2 className="mt-6 text-lg font-bold">Consultations</h2>
         <p className={`mt-1.5 ${muted}`}>

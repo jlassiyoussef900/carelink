@@ -17,7 +17,7 @@ Since 2026-12-19 every page is in French and has the same light look (`apps/web/
 The header is one row at every width (`components/site-header.tsx`).
 
 - **Computers (from 1024 px):** the public pages and the pages of the user's work; a patient's pages are under "Mon espace"; the account and "Se déconnecter" are under the first name.
-- **Public pages by role:** visitors and patients see all four searches; a doctor sees medicines, pharmacies and laboratories; a pharmacist sees medicines and pharmacies; the secretary, the laboratory and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
+- **Public pages by role:** visitors and patients see all five searches; a doctor sees medicines, pharmacies, laboratories and clinics; a pharmacist sees medicines and pharmacies; the secretary, the laboratory, the clinic and the admin see only their own page. Only the menu changes: the pages stay open to everyone.
 - **Phones and tablets:** the bell with the unread number, and one "Menu" button with everything in groups.
 - **Profile photo:** a small circle next to the name, on computers in the header and on phones in the menu. Without a photo, only the name.
 - **Keyboard and screen readers:** each menu is a button that says if it is open, followed by a list of links. Escape closes it and keeps the focus on the button; it also closes with a click elsewhere or when the keyboard leaves it. The current page is marked.
@@ -42,7 +42,7 @@ Light shapes of medicines lie behind the green block (`MedicineBackground`). The
 
 ## Patient home ("Mon espace")
 
-`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); the other roles start on their own page too (dashboard, desk, pharmacy, laboratory, administration), and a doctor without a profile on `/account`, which asks for it. It shows the patient's own day:
+`/patient` is the first page of a patient after login or sign-up (`lib/home-of.ts`); the other roles start on their own page too (dashboard, desk, pharmacy, laboratory, clinic, administration), and a doctor without a profile on `/account`, which asks for it. It shows the patient's own day:
 
 - their place in the queue, once they have arrived at the clinic, with the wait always called an estimate;
 - the next appointment as a ticket, with its status;
@@ -248,6 +248,17 @@ On `/notifications`, a patient's notices have a link to act on them: "Mes rendez
 | Doctor | `/doctor/documents` ("Documents partagés" in the doctors' menu) | Loading, nothing shared, list with "Ouvrir" and the AI text in a closed `<details>` with its status |
 
 Repeated buttons ("Ouvrir", "Supprimer", "Retirer le partage", "Lire le texte avec l’IA") carry the document's name for screen readers; changes are said out loud. Checked with axe at 1280, 390 and 320 px.
+
+## Clinics and hospitals
+
+| Screen | Path | States |
+|---|---|---|
+| Anyone | `/clinics` ("Cliniques" in the header), `/clinics/[id]` | Loading, no match, list, pages, service down; unknown clinic, no department yet, department without a doctor |
+| Clinic | `/clinic` ("Ma clinique") | No clinic, totals of the week, doctors and waiting invitations, search and invite, departments, public page; success and refusal said out loud at the top, in sight |
+| Doctor | `/doctor/clinic` ("Ma clinique" in "Réglages") | No clinic, no invitation, what accepting means (the totals the clinic sees), accept, refuse or leave (asks first), already in a clinic |
+| Admin | `/admin/clinics` | Creating a clinic or a hospital and its account, list |
+
+After a removal the focus goes to the title of the list. Checked with axe at 1280, 390 and 320 px, with no sideways scrolling, also at 1024 px, where the header is the fullest.
 
 ## Laboratories
 

@@ -137,6 +137,7 @@ describe.skipIf(!process.env.DATABASE_URL)('admin insights', () => {
         doctorsToVerify: expect.any(Number),
         pharmacies: before.now.pharmacies,
         labs: before.now.labs,
+        clinics: before.now.clinics,
       });
     }));
 

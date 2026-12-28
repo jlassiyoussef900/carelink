@@ -20,6 +20,7 @@ const roleText: Record<Role, string> = {
   secretary: "Secrétaire",
   pharmacist: "Pharmacien",
   lab: "Laboratoire",
+  clinic: "Clinique",
   admin: "Administrateur",
 };
 const pages: { role?: Role; href: string; text: string }[] = [
@@ -27,6 +28,7 @@ const pages: { role?: Role; href: string; text: string }[] = [
   { role: "secretary", href: "/secretary", text: "Accueil du cabinet" },
   { role: "pharmacist", href: "/pharmacy", text: "Ma pharmacie" },
   { role: "lab", href: "/lab", text: "Mon laboratoire" },
+  { role: "clinic", href: "/clinic", text: "Ma clinique" },
   { role: "admin", href: "/admin", text: "Administration" },
   { role: "patient", href: "/patient/record", text: "Mon dossier médical" },
   { role: "patient", href: "/patient/family", text: "Ma famille" },

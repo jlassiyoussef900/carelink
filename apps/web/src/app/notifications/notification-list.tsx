@@ -172,6 +172,22 @@ export function NotificationList() {
                       </Link>
                     </p>
                   )}
+                  {type.startsWith("clinic_") && (
+                    <p className="mt-1">
+                      <Link
+                        href={
+                          user?.roles.includes("clinic")
+                            ? "/clinic"
+                            : "/doctor/clinic"
+                        }
+                        className={link}
+                      >
+                        {type === "clinic_invitation"
+                          ? "Répondre à l’invitation"
+                          : "Ma clinique"}
+                      </Link>
+                    </p>
+                  )}
                   {user?.roles.includes("patient") && patientLinks[type] && (
                     <p className="mt-1">
                       <Link

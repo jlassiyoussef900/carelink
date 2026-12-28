@@ -30,29 +30,37 @@ export class InsightsService {
     const start = startOfTunisDay(today, 1 - days);
     const end = startOfTunisDay(today, 1);
 
-    const [roles, doctorsToVerify, pharmacies, labs, rows, specialties] =
-      await Promise.all([
-        this.prisma.userRole.groupBy({
-          by: ['role'],
-          // A child's profile has no login, so it isn't an account.
-          where: { user: { status: 'active', email: { not: null } } },
-          _count: true,
-        }),
-        this.prisma.doctorProfile.count({
-          where: { verificationStatus: 'pending' },
-        }),
-        this.prisma.pharmacy.count(),
-        this.prisma.lab.count(),
-        this.prisma.$queryRaw<
-          { day: string; status: AppointmentStatus; count: number }[]
-        >`
+    const [
+      roles,
+      doctorsToVerify,
+      pharmacies,
+      labs,
+      clinics,
+      rows,
+      specialties,
+    ] = await Promise.all([
+      this.prisma.userRole.groupBy({
+        by: ['role'],
+        // A child's profile has no login, so it isn't an account.
+        where: { user: { status: 'active', email: { not: null } } },
+        _count: true,
+      }),
+      this.prisma.doctorProfile.count({
+        where: { verificationStatus: 'pending' },
+      }),
+      this.prisma.pharmacy.count(),
+      this.prisma.lab.count(),
+      this.prisma.clinic.count(),
+      this.prisma.$queryRaw<
+        { day: string; status: AppointmentStatus; count: number }[]
+      >`
           SELECT to_char(starts_at AT TIME ZONE 'Africa/Tunis', 'YYYY-MM-DD') AS day,
                  status::text AS status, count(*)::int AS count
           FROM appointments
           WHERE starts_at >= ${start} AND starts_at < ${end}
             AND status <> 'rescheduled'
           GROUP BY 1, 2`,
-        this.prisma.$queryRaw<{ name: string; count: number }[]>`
+      this.prisma.$queryRaw<{ name: string; count: number }[]>`
           SELECT s.name, count(*)::int AS count
           FROM appointments a
           JOIN doctor_profiles d ON d.id = a.doctor_id
@@ -62,7 +70,7 @@ export class InsightsService {
           GROUP BY s.id, s.name
           ORDER BY count(*) DESC, s.name
           LIMIT 5`,
-      ]);
+    ]);
 
     const sum = (keep: (row: (typeof rows)[number]) => boolean) =>
       rows.filter(keep).reduce((total, row) => total + row.count, 0);
@@ -78,6 +86,7 @@ export class InsightsService {
         doctorsToVerify,
         pharmacies,
         labs,
+        clinics,
       },
       appointments: {
         total,

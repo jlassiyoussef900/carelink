@@ -79,6 +79,7 @@ flowchart TD
 | `admin` | Doctor verification, users, secretary accounts, specialties and cities, with an audit row for each change |
 | `medicines` | Medicine search, stock and other brands |
 | `pharmacies` | Pharmacy search, opening hours and duties, each pharmacy's stock, and pharmacist accounts created by the admin |
+| `clinics` | Clinics and hospitals: public pages, departments, doctors who accepted an invitation, totals of the week; accounts created by the admin |
 | `stock-alerts` | "Me prévenir quand il revient": a patient's waiting alerts; `pharmacies` sends the notices when a pharmacy saves the medicine as available or low |
 | `treatments` | A patient's treatments, doses taken or missed, "running out" notices, and the reminders checked every minute |
 | `documents` | A patient's files (kept in the database), sharing one with a doctor, and reading its text with AI on request |
