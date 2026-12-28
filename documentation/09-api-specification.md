@@ -234,7 +234,7 @@ Every route is for admins only: 401 without login, 403 for any other role. Every
 | `POST /admin/secretaries` | `{ firstName, lastName, email, password }` (password 8 to 72) | 201 + the user. 409 if the email is taken |
 | `POST /admin/specialties` | `{ name, nameAr? }` | 201 + the specialty. 409 for a duplicate name |
 | `POST /admin/cities` | `{ name, governorate, nameAr? }` | 201 + the city. 409 for a duplicate name in the same governorate |
-| `GET /admin/insights` | `?days=7`, `30` (default) or `90` | `{ now: { accounts, doctorsToVerify, pharmacies, labs }, appointments: { total, completed, cancelled, missed, other, byDay: [{ day, count }] }, specialties: [{ name, count }] }`. Totals only, by the day of the appointment in Tunis, without those that were moved |
+| `GET /admin/insights` | `?days=7`, `30` (default) or `90` | `{ now: { accounts, doctorsToVerify, pharmacies, labs, clinics }, appointments: { total, completed, cancelled, missed, other, byDay: [{ day, count }] }, specialties: [{ name, count }] }`. Totals only, by the day of the appointment in Tunis, without those that were moved |
 | `GET /admin/history` | `?type=&from=&to=&page=`, `type`: `health`, `accounts`, `family` or `lists`; days in Tunis, both included | `{ items: [{ id, createdAt, action, actor }], total, page, pageSize }`, 20 per page, newest first. `actor`: `{ role, name }`, or null for the system or a deleted account. `name` is null unless it is a professional at work; a professional who acts as a patient or for a relative has the role `patient` |
 
 Audit actions: `doctor.verified`, `doctor.rejected`, `user.suspended`, `user.reactivated`, `secretary.created`, `specialty.created`, `city.created`.
@@ -350,6 +350,27 @@ Someone else's document, or one not shared, is always 404. A file that is not a 
 | `DELETE /labs/:id/allow` | Patient | 204; 404 if not allowed |
 
 Another lab's routes are 404. Documents (`GET /documents`) now have `lab: { id, name } | null`. Not open to family members (`X-Patient-Id` gets 400).
+
+## Clinics and hospitals
+
+| Route | Who | Answer |
+|---|---|---|
+| `GET /clinics?cityId&q&page` | Anyone | `{ total, page, pageSize, items }`: clinics with their `departments` |
+| `GET /clinics/:id` | Anyone | One clinic with `departments` and `doctors` (name, photo, specialty, `departmentId` or null); 404 if unknown |
+| `POST /clinics` | Admin | `{ name, kind: "clinic" \| "hospital", cityId, address, phone?, user: { firstName, lastName, email, password } }`; 201; 409 if the email is used |
+| `GET /clinics/mine` | Clinic | `{ clinics }`: the clinics the account works for |
+| `GET /clinics/:id/manage` | Clinic (staff) | The clinic, with every doctor and invitation (`invitedAt`, `acceptedAt` or null, `visible`) |
+| `GET /clinics/:id/totals` | Clinic (staff) | `{ from, to, departments: [{ id, name, confirmed, completed, cancelled, missed }] }`, this week in Tunis; `id` and `name` null for doctors without a department |
+| `PUT /clinics/:id/profile` | Clinic (staff) | `{ address, phone, presentation }` |
+| `POST /clinics/:id/departments` | Clinic (staff) | `{ name, services }`; 201; 409 if the name is used |
+| `PUT`, `DELETE /clinics/:id/departments/:departmentId` | Clinic (staff) | Change it; delete it (204, its doctors stay without a department) |
+| `POST /clinics/:id/doctors` | Clinic (staff) | `{ doctorId, departmentId }`: invite. 204; 404 if the doctor isn't verified and active; 409 if already in the list |
+| `PUT`, `DELETE /clinics/:id/doctors/:doctorId` | Clinic (staff) | Change the department (`{ departmentId }`); remove the doctor or withdraw the invitation. 204 |
+| `GET /doctors/me/clinic` | Doctor | `{ current, invitations }` |
+| `POST /doctors/me/clinic/:clinicId/accept` | Doctor | 204; 404 if there is no invitation; 409 if already in a clinic |
+| `DELETE /doctors/me/clinic/:clinicId` | Doctor | Refuse or leave. 204 |
+
+Another clinic's routes are 404. `GET /doctors/:id` now has `clinic: { id, name } | null`.
 
 ## Health expenses
 

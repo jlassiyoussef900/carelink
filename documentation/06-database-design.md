@@ -229,6 +229,16 @@ erDiagram
 
 `labs` (name, city, address, phone), `lab_staff` (lab, user), `lab_services` (lab, name, price in millimes, delay in days) and `lab_patient_links` (lab, patient, `allowed_at`, `withdrawn_at`: withdrawn, never deleted). `documents.lab_id` says which lab sent a document (set to null if the lab is deleted). New role `lab`, new notification type `lab_result`.
 
+## Clinics and hospitals (migration `20261223180000_clinics`)
+
+`clinics` (name, kind, city, address, phone, presentation), `clinic_staff` (clinic, user), `clinic_departments` (clinic, name, services) and `clinic_doctors` (clinic, doctor, department or null, `invited_at`, `accepted_at`: null while the invitation waits). Refusing, leaving or being removed deletes the row; the audit log keeps the trace. Deleting a department sets it to null for its doctors. New role `clinic`, new notification types `clinic_invitation` and `clinic_update`.
+
+| Rule in the database | Why |
+|---|---|
+| `clinic_doctors_one_clinic_key`: one row per doctor where `accepted_at` is set | One clinic at a time, even when two are accepted at the same moment |
+| `clinic_departments_name_key` | Two departments of one clinic can't have the same name, whatever the capitals |
+| `clinics_check`, `clinic_departments_check` | Names and texts are not empty and not too long |
+
 ## Health expenses (migration `20261220090000_expenses`)
 
 `expenses`: `patient_id` (who paid), `child_id` (for which child, or null), `document_id` (the invoice, set to null if it is deleted), `spent_on`, `category`, `payee`, `amount_millimes`, and the reimbursement: `status`, `sent_on`, `reimbursed_on`, `reimbursed_millimes`. Amounts are whole millimes, so totals are exact. New document category `invoice`.
@@ -305,6 +315,7 @@ The password for all of them is `CareLink123!`. It is public, so these accounts 
 | Doctors | `dr.amira@`, `dr.karim@`, `dr.leila@`, `dr.nizar@carelink.test` (verified), `dr.rania@carelink.test` (waiting for verification) |
 | Pharmacist | `pharmacie@carelink.test` (works at Pharmacie Centrale, Tunis) |
 | Laboratory | `labo@carelink.test` (Laboratoire Démo Pasteur, Tunis; Sami allows it, and it sent his invented blood test) |
+| Clinic | `clinique@carelink.test` (Clinique Démo Les Jasmins, Tunis; Dr Amira belongs to it, Dr Karim has an invitation waiting) |
 | Patients | `sami@`, `ines@`, `walid@`, `nour@carelink.test`; `patient1@` to `patient8@carelink.test` only fill the past months |
 
 The last three months have about 330 invented past appointments with the four verified doctors, so the admin statistics have something to show.

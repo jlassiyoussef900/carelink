@@ -110,6 +110,12 @@ const looks: Record<string, Look> = {
   },
   family_update: { label: "Famille", icon: "family", tone: "blue" },
   lab_result: { label: "Résultat d’analyse", icon: "document", tone: "blue" },
+  clinic_invitation: {
+    label: "Invitation d’une clinique",
+    icon: "bell",
+    tone: "green",
+  },
+  clinic_update: { label: "Clinique", icon: "bell", tone: "plain" },
   stock_back: {
     label: "Médicament de retour",
     icon: "pharmacy",
@@ -303,12 +309,22 @@ export function NotificationList() {
                           href: `/medicines/${medicineId}`,
                           text: "Voir où le trouver",
                         }
-                      : user?.roles.includes("patient") && patientLinks[type]
+                      : type.startsWith("clinic_")
                         ? {
-                            href: `${patientLinks[type].href}${person ? `?pour=${person.patientId}` : ""}`,
-                            text: patientLinks[type].text,
+                            href: user?.roles.includes("clinic")
+                              ? "/clinic"
+                              : "/doctor/clinic",
+                            text:
+                              type === "clinic_invitation"
+                                ? "Répondre à l’invitation"
+                                : "Ma clinique",
                           }
-                        : null;
+                        : user?.roles.includes("patient") && patientLinks[type]
+                          ? {
+                              href: `${patientLinks[type].href}${person ? `?pour=${person.patientId}` : ""}`,
+                              text: patientLinks[type].text,
+                            }
+                          : null;
                   return (
                     <li
                       key={id}

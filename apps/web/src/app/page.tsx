@@ -239,6 +239,14 @@ export default function Home() {
             </Link>
           </Reveal>
         </div>
+        <p className="mt-6">
+          <Link
+            href="/clinics"
+            className="font-medium text-[#08513A] underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            Chercher une clinique ou un hôpital
+          </Link>
+        </p>
       </section>
 
       {/* How booking works, with an illustration that follows the steps. */}

@@ -33,6 +33,11 @@ export default function AdminPage() {
               Laboratoires et leurs comptes
             </Link>
           </p>
+          <p className="mt-2">
+            <Link href="/admin/clinics" className={link}>
+              Cliniques, hôpitaux et leurs comptes
+            </Link>
+          </p>
           <div className="mt-8 grid gap-6">
             <DoctorVerification />
             <UserManagement />

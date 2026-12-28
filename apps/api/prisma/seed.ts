@@ -366,6 +366,23 @@ function demoEntryId(n: number): string {
 const LINA_PROFILE_ID = '01a27b13-0000-7000-8000-0000000000c2';
 
 /** An invented laboratory. Prices in millimes (1 dinar = 1000). */
+const DEMO_CLINIC = {
+  name: 'Clinique Démo Les Jasmins',
+  city: 'Tunis',
+  address: '8 avenue des Jasmins (adresse fictive)',
+  phone: '+216 71 000 400',
+  presentation:
+    'Clinique inventée pour la démonstration : consultations sur rendez-vous, du lundi au samedi.',
+  departments: [
+    {
+      name: 'Médecine générale',
+      services: 'Consultations, certificats, suivi des maladies chroniques',
+    },
+    { name: 'Cardiologie', services: 'Consultations, électrocardiogramme' },
+    { name: 'Pédiatrie', services: 'Suivi de l’enfant, vaccinations' },
+  ],
+};
+
 const DEMO_LAB = {
   name: 'Laboratoire Démo Pasteur',
   city: 'Tunis',
@@ -959,6 +976,77 @@ async function seed(tx: Prisma.TransactionClient) {
     },
   });
 
+  // A clinic, deleted and made again: Dr Amira belongs to it, Dr Karim is
+  // invited. Deleting it also deletes its departments and links.
+  await tx.clinic.deleteMany({
+    where: { name: DEMO_CLINIC.name, cityId: cityIds.get(DEMO_CLINIC.city)! },
+  });
+  const clinicUser = await tx.user.upsert({
+    where: { email: 'clinique@carelink.test' },
+    create: {
+      email: 'clinique@carelink.test',
+      passwordHash: DEMO_PASSWORD_HASH,
+      firstName: 'Demo',
+      lastName: 'Clinique',
+      roles: { create: { role: 'clinic' } },
+    },
+    update: { status: 'active' },
+  });
+  // Their answers to earlier demos, in case they joined another clinic.
+  await tx.clinicDoctor.deleteMany({
+    where: {
+      doctorId: {
+        in: ['amira', 'karim'].map((key) => doctorIds.get(key)!.profileId),
+      },
+    },
+  });
+  await tx.notification.deleteMany({
+    where: {
+      type: { in: ['clinic_invitation', 'clinic_update'] },
+      userId: {
+        in: [
+          clinicUser.id,
+          ...[...doctorIds.values()].map(({ userId }) => userId),
+        ],
+      },
+    },
+  });
+  const { departments, city: clinicCity, ...clinicFields } = DEMO_CLINIC;
+  const demoClinic = await tx.clinic.create({
+    data: {
+      ...clinicFields,
+      cityId: cityIds.get(clinicCity)!,
+      staff: { create: { userId: clinicUser.id } },
+      departments: { create: departments },
+    },
+    include: { departments: true },
+  });
+  const departmentId = (name: string) =>
+    demoClinic.departments.find((one) => one.name === name)!.id;
+  await tx.clinicDoctor.createMany({
+    data: [
+      {
+        clinicId: demoClinic.id,
+        doctorId: doctorIds.get('amira')!.profileId,
+        departmentId: departmentId('Médecine générale'),
+        invitedAt: addDays(today, -32),
+        acceptedAt: addDays(today, -30),
+      },
+      {
+        clinicId: demoClinic.id,
+        doctorId: doctorIds.get('karim')!.profileId,
+        departmentId: departmentId('Cardiologie'),
+      },
+    ],
+  });
+  await tx.notification.create({
+    data: {
+      userId: doctorIds.get('karim')!.userId,
+      type: 'clinic_invitation',
+      content: `${DEMO_CLINIC.name} vous invite à rejoindre ses médecins.`,
+    },
+  });
+
   // Sami's documents, made again on every run: an invented lab result,
   // shared with Dr Amira.
   // It was sent by the demo laboratory.
@@ -1088,6 +1176,7 @@ async function seed(tx: Prisma.TransactionClient) {
     treatments: demoTreatments.length,
     pharmacies: pharmacies.length,
     labs: 1,
+    clinics: 1,
     documents: demoTitles.length + 1,
     expenses: demoExpenses.length,
     timeOff: 1,
