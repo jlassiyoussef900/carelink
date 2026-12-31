@@ -171,7 +171,7 @@ Ines wants to see a doctor this week.
 6. **Her turn.** She is told when she is next, then when Dr Amira starts the consultation.
 7. **After.** Ines has shared her medical record with Dr Amira. After the consultation, Dr Amira writes a short summary with a follow-up date. Ines reads it in « Mon dossier », marked as written by Dr Amira, next to what she wrote herself.
 
-![The waiting room on a phone: third in line, about 40 minutes](images/phone-waiting-room.png)
+![The waiting room on a phone, here for Sami: first in line, with a warm notice to stay close](images/phone-waiting-room.png)
 
 ### Story 2: Sami helps his daughter Lina
 
@@ -484,7 +484,7 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 
 ## 11. Interface and accessibility
 
-**One language and one look.** Every page is in French and shares one look kept in one file (`apps/web/src/lib/doctor-theme.ts`): calm green, two fonts, the same cards, buttons and fields. A warm colour is used only for what needs someone now (their turn, a dose to take, an emergency number), and always comes with a text or an icon, never a colour alone. There is no dark mode, by choice.
+**One language and one look.** Every page is in French and shares one look kept in one file (`apps/web/src/lib/doctor-theme.ts`): calm green, two fonts (Fraunces for titles, Figtree for text), the same cards, buttons and fields. The last version of the look (#78, by Oumayma) added a floating header, a home page with a tile for each part of the app, title cards with illustrations on the searches and the patient's home, notifications grouped by day, and drawings of the forms of medicines. The illustrations were generated with Figma AI. Short entrance motions and smooth scrolling (GSAP and Lenis) stop for people who ask for less motion. A warm colour is used only for what needs someone now (their turn, a dose to take, an emergency number), and always comes with a text or an icon, never a colour alone. There is no dark mode, by choice.
 
 **Phone first.** A patient often uses CareLink from a phone, in a waiting room. The header is one row at every width; on phones it is a bell with the unread count and one "Menu" button. No page scrolls sideways from 320 px wide.
 
@@ -503,11 +503,11 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 
 **How it was checked.** With axe-core, the keyboard and a headless browser, at 1280, 390 and 320 px, each page when it was built (doc 11 lists the dates). **It was not checked with a real screen reader**, and not by people with disabilities.
 
-**Before and after.** Dr Amira's dashboard on the same day, with the same demo data: on the left, the version of 17 December, before the new look of the doctor pages (#10); on the right, the version of 21 December, after the new design (#51 to #59). The current patient comes first, the waiting room and the requests are beside the day, and every page shares the menu, the colours and the footer with the emergency number.
+**Before and after.** Dr Amira's dashboard on the same day, with the same demo data: on the left, the version of 17 December, before the new look of the doctor pages (#10); on the right, the version handed in on 31 December, after the new design (#51 to #59) and the new look (#78). The current patient comes first, the waiting room and the requests are beside the day, and every page shares the menu, the colours and the footer with the emergency number.
 
-| Before (17 December) | After (21 December) |
+| Before (17 December) | After (31 December) |
 |---|---|
-| ![The doctor's dashboard on 17 December](images/report-dashboard-before.png) | ![The doctor's dashboard on 21 December](images/report-dashboard-after.png) |
+| ![The doctor's dashboard on 17 December](images/report-dashboard-before.png) | ![The doctor's dashboard on 31 December](images/report-dashboard-after.png) |
 
 *Both screenshots use only invented demo accounts, at 1280 px wide. "Confirmer" is missing on both because the requested time, 10:00, had already passed.*
 
@@ -544,7 +544,7 @@ CareLink was built by Youssef Jlassi and Oumayma Ben Taher from 15 to 31 Decembe
 | Person | What they built |
 |---|---|
 | **Youssef** | Login and accounts, doctor search and its filters, booking, « Mes rendez-vous », moving appointments, medical record, family, health expenses, clinics and hospitals, administration and its statistics, the new look of the site (home pages, menus, the patient's home), the README |
-| **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the architecture documents |
+| **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the last look of the whole site (#78), the architecture documents |
 | **Khalil** | The CNAM deadline in « Mes dépenses » (#70), the manual test report (#73), and his name in the README (#38) |
 
 On 31 December, before this report's last pull request, `main` had 257 commits, merges left out (149 by Youssef, 101 by Oumayma, 7 by Khalil), and 71 merged pull requests.
@@ -577,7 +577,7 @@ More than 100 decisions, each with its reason, are in doc 13.
 
 ### How we used AI
 
-We each worked with an AI assistant. Youssef and Oumayma used **Claude Code** (Anthropic), and Khalil used **GitHub Copilot**. The assistant wrote most of the code, the tests and the documentation, from our instructions. **We decided** what to build, the rules and the design; **we reviewed** every pull request, often asking for changes; and **we tested** each feature in the browser. Every pull request made with Claude Code says so in its description, and most commits name Claude as co-author.
+We each worked with an AI assistant. Youssef and Oumayma used **Claude Code** (Anthropic), and Khalil used **GitHub Copilot**. The assistant wrote most of the code, the tests and the documentation, from our instructions. **We decided** what to build, the rules and the design; **we reviewed** every pull request, often asking for changes; and **we tested** each feature in the browser. Every pull request made with Claude Code says so in its description, and most commits name Claude as co-author. The eleven illustrations of the new look were generated with Figma AI.
 
 We kept the same rule inside CareLink: the AI that reads a prescription or a document only copies text, which the patient checks, and it never diagnoses or advises.
 
