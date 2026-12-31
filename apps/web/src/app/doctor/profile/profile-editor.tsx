@@ -320,7 +320,7 @@ function Checkboxes(props: {
               name={props.name}
               value={value}
               defaultChecked={props.checked.includes(value)}
-              className="size-5 accent-[#0B5750]"
+              className="size-5 accent-[#08513A]"
             />
             {text}
           </label>

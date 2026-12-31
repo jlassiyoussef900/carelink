@@ -90,7 +90,7 @@ export default async function PharmacyPage(
                     return (
                       <tr
                         key={day}
-                        className="border-t border-[#DCEBE8] first:border-0"
+                        className="border-t border-[#E3E1D9] first:border-0"
                       >
                         <th scope="row" className="py-2 pr-4 font-semibold">
                           {day}

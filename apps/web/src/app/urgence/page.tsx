@@ -48,10 +48,10 @@ export default function EmergencyPage() {
             <li key={number}>
               <a
                 href={`tel:${number}`}
-                className="flex min-h-16 items-center gap-4 rounded-3xl border-2 border-[#9F2D10] bg-[#FBDCCF] px-5 py-3 text-[#5E2412] hover:bg-[#F8CBB8]"
+                className="flex min-h-16 items-center gap-4 rounded-3xl border-2 border-[#9F2D10] bg-[#F7DCCB] px-5 py-3 text-[#5E2412] hover:bg-[#F8CBB8]"
               >
                 <Icon name="phone" className="size-7 shrink-0" />
-                <span className="font-[family-name:var(--font-bricolage)] text-4xl font-bold tabular-nums">
+                <span className="font-[family-name:var(--font-display)] text-5xl tabular-nums">
                   {number}
                 </span>{" "}
                 <span className="min-w-0">

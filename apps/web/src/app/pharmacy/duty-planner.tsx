@@ -120,7 +120,7 @@ export function DutyPlanner({
       {duties.length === 0 ? (
         <p className={`mt-4 ${muted}`}>Aucune garde prévue.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-[#DCEBE8]">
+        <ul className="mt-4 divide-y divide-[#E3E1D9]">
           {duties.map((duty) => (
             <li
               key={duty.id}
@@ -144,7 +144,7 @@ export function DutyPlanner({
       <form
         onSubmit={add}
         noValidate
-        className="mt-5 rounded-2xl bg-[#F4FAF8] p-4"
+        className="mt-5 rounded-2xl bg-[#F6F5F1] p-4"
       >
         <h3 className="font-semibold">Ajouter une garde</h3>
         <div className="mt-2 flex flex-wrap items-end gap-3">

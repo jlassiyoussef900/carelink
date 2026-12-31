@@ -34,6 +34,8 @@ Claude: figure out who you are talking to (ask "Are you Youssef, Oumayma or Khal
 3. The report: sections 7, 8, 9, 11 and 14 and your features in 5 are written, with the five diagrams and four pictures (PR #72, approved and merged by Youssef on 2026-12-21). Still to do: recount the figures and update section 14 on the 23rd.
 4. The AI test (scan and document reading): the key is in Oumayma's `.env.local` and is accepted, but the Anthropic account has no credit yet (every call answers "credit balance is too low"), so it was postponed (2026-12-21). Ready to run once there is credit: five invented prescriptions in handwriting fonts (clear, messy, crossed out and smudged, an instruction written to the AI, a shopping list) and an invented lab report. Then commit the images, the script and the results together. Already seen: without the AI, the scan and the reading answer the French "n’est pas disponible" message, and nothing breaks. Also test `main` in the browser on your own computer.
 
+   Also open: `feature/premium-design` (the new look) waits for Youssef's review.
+
 *Rules to keep*
 5. **Don't run `npm run db:deploy` on a feature branch before its PR is merged.** The database is shared: Youssef's `npm run db:migrate` would then find a migration he doesn't have and offer a reset (which deletes everything).
 6. After pulling `main`: `npm install`. Every migration up to #43 is on Neon (2026-12-20).
@@ -244,6 +246,7 @@ Status: `todo` / `in progress` / `in review` / `done`
 | 7 | `feature/search-style`, `waiting-room-style`, `record-style`, `doctor-style` (the new look inside the app) | Youssef | done |
 | 7 | `docs/readme` (README with screenshots) | Youssef | done |
 | 7 | `feature/small-design-changes` (profile photo in the header, photos of the forms of medicines) | Youssef | done |
+| 7 | `feature/premium-design` (new look of the whole web app, with illustrations and motion) | Oumayma | in review |
 | 7 | `fix/*` (testing and bug fixing) | Both | in progress |
 | 7 | `feature/not-found-page` (French page for a wrong address) | Youssef (in `feature/logo-and-not-found`) | done |
 | 7 | `fix/calendar-week-loading` (no old week while the next loads, from the #66 review) | Oumayma (#69) | done |
@@ -287,7 +290,7 @@ Agreed on 2026-12-18 (Oumayma): group 2 starts only once group 1 is merged. What
 | # | Branch | What (brief section) | Owner | Status |
 |---|---|---|---|---|
 | 12 | `feature/admin-insights` | Admin statistics and the audit log on a page (5.7). Without abuse reports: future feature | Youssef | done |
-| 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | in review |
+| 13 | `feature/clinics` | Clinic and hospital accounts: profile, doctors, departments, staff (5.4) | Youssef | done |
 | 14 | `feature/labs` | Lab accounts: services, upload a result to a patient, audit trail (5.6) | Oumayma | done |
 | 15 | `feature/expenses` | Health expenses: invoices, manual claim tracking, no CNAM link (6.6) | Youssef | done |
 | 16 | `feature/i18n` | French everywhere and Arabic (right to left) (5.1) | Both | todo |
@@ -335,6 +338,21 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 ## Session log (newest first)
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
+
+### 2026-12-31, Oumayma, `docs/report-final`
+- Done: the report made final for hand-in. Removed the outline parts (the note at the top, the status table, the *Writer* and *Source* lines, "count again", the two notes left in sections 14 and 15, and "Before we hand it in"); added the authors line; updated the figures of section 13 (257 commits without merges: 149 by Youssef, 101 by Oumayma, 7 by Khalil; 71 merged pull requests, before this one), the dates (built from 15 to 31 December; the 31st is a Thursday) and the AI row of section 14 (the real test was not run: no credit). The other figures (39 tables, 17 migrations, 136 routes, 48 pages, 164 unit and 382 API tests) were checked against the code and are right. Made `documentation/CareLink-final-report.pdf` (36 pages, A4) from the Markdown in headless Chrome, with the 8 diagrams drawn and all 14 pictures.
+- Checked: `main` (with #77) is the code tested on 28 December: build, lint, 164 unit and 382 e2e tests. The demo was not rehearsed a second time, and not everyone has read the whole report.
+- Later the same evening, asked by Oumayma: **the new look (#78) is what we show.** `feature/premium-design` merged into this branch; the 16 pictures of the report and the README and the 23 of the demo script taken again with the new look (real Fraunces and Figtree, demo data of 31 December, the demo steps run again for the demo pictures); section 11 describes the new look, with the Figma AI illustrations also in section 13; the PDF made again.
+- Next: **Youssef** reviews and merges **#78 first, then this one**. Before the demo: `npm run db:deploy` (clinics) and `npm run db:seed` on the shared database.
+
+### 2026-12-26, Oumayma, `feature/premium-design`
+- Done: a new look for the whole web app, asked for by Oumayma. Fraunces and Figtree, a new logo and browser icons, a floating header, a new home page (tiles for each part of the app, the three steps with a drawing that changes), a title card on the four searches and the patient home, a new sign-in panel, notices grouped by day with filters, drawings of the forms of medicines instead of the Wikimedia photos. Eleven illustrations generated with Figma AI (`lib/art.ts`). Motion with GSAP and Lenis, off for people who ask for less motion. Web only: no API change, no migration. Doc 11.
+- **New packages in `apps/web`:** `gsap`, `@gsap/react` and `lenis`. Run `npm install` after pulling.
+- **With #77 (clinics):** #77 was merged first (2026-12-28, reviewed by Oumayma); `main` merged in here, with the two conflicts solved: the new home keeps its tiles and gets a link to `/clinics`, and the clinic notices have a title and their link in the new list.
+- The pictures in the README, the report and the demo script still show the old look.
+- Checked: see the pull request.
+- Stopped at: ready for review.
+- Next: **Youssef** reviews. **Both** decide whether the pictures of the report and the demo are taken again.
 
 ### 2026-12-23, Youssef, `feature/clinics`
 - Decided by Youssef: the deadline is now **31 December**; clinics are built, Arabic is not. New dates in "Final product plan" are a proposal, to agree by both.

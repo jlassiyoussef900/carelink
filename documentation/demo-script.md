@@ -2,7 +2,7 @@
 
 About 10 minutes. One person talks, the other clicks; change halfway. All the accounts are invented, with the password `CareLink123!` (doc 06, "Demo accounts"). The steps are those of Appendix A of `report.md`.
 
-Rehearsed on 21 December 2026 on a copy of the shared database, in a browser, every button clicked: every step works. The pictures in `images/demo/` were taken during that run; they are the plan B if the internet or the database fails.
+Rehearsed on 21 December 2026 on a copy of the shared database, in a browser, every button clicked: every step works. The pictures in `images/demo/` were taken again on 31 December with the new look (#78), during a run of the same steps on a local copy of the demo data; they are the plan B if the internet or the database fails.
 
 ## Before the demo
 
@@ -45,4 +45,4 @@ Rehearsed on 21 December 2026 on a copy of the shared database, in a browser, ev
 | 10 | `10a-to-verify.png`, `10b-rania-found.png`, `10c-statistics.png` |
 | 11 | `11-urgence.png` |
 
-They were taken after 10:00, so step 6 shows the requests of the next day, and the two requests of the day can only be refused.
+They were taken in the evening, so step 6 shows two requests for 11:00 the next day, and the two requests of the day can only be refused.

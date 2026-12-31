@@ -6,7 +6,8 @@ import { field, link, primaryButton } from "@/lib/doctor-theme";
 import type { City, Specialty } from "@/lib/types";
 import { byGovernorate } from "../doctors/by-governorate";
 
-const box = "max-w-4xl rounded-3xl bg-white p-4 text-[#12302D] sm:p-6";
+const box =
+  "rounded-[32px] border border-[#E3E1D9] bg-white p-4 text-[#0F1E1B] shadow-[0_24px_60px_-30px_rgb(15_30_27/0.35)] sm:p-6";
 const row = "grid items-end gap-4 md:grid-cols-[1fr_1fr_auto]";
 
 /** Same size as the form, so the page doesn't jump when it arrives. */
@@ -17,9 +18,9 @@ export function DoctorSearchLoading() {
         Chargement de la recherche…
       </p>
       <div aria-hidden="true" className={row}>
-        <div className="h-[4.75rem] rounded-[14px] bg-[#E6F5F1]" />
-        <div className="h-[4.75rem] rounded-[14px] bg-[#E6F5F1]" />
-        <div className="h-12 rounded-[14px] bg-[#E6F5F1] md:w-48" />
+        <div className="h-[4.75rem] rounded-[14px] bg-[#E8F1EA] shimmer" />
+        <div className="h-[4.75rem] rounded-[14px] bg-[#E8F1EA] shimmer" />
+        <div className="h-12 rounded-[14px] bg-[#E8F1EA] shimmer md:w-48" />
       </div>
     </div>
   );

@@ -156,7 +156,7 @@ export function MoveAppointment({
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-4 w-full rounded-2xl border border-[#6F918B] bg-[#F4FAF8] p-4"
+      className="mt-4 w-full rounded-2xl border border-[#7D8A84] bg-[#F6F5F1] p-4"
     >
       <h3
         id={headingId}
@@ -251,7 +251,7 @@ export function MoveAppointment({
                       type="button"
                       onClick={() => setSelected(slot)}
                       aria-label={`Choisir ${when(slot.startsAt)}`}
-                      className="min-h-11 rounded-xl border border-[#0F766E] bg-[#E6F5F1] px-4 py-2 font-semibold tabular-nums text-[#0B5750] hover:bg-[#D8EFEA]"
+                      className="min-h-11 rounded-xl border border-[#0B6E4F] bg-[#E8F1EA] px-4 py-2 font-semibold tabular-nums text-[#08513A] hover:bg-[#D9EBDF]"
                     >
                       {timeFormat.format(new Date(slot.startsAt))}
                     </button>

@@ -224,7 +224,7 @@ function ScheduleForm({ initial }: { initial: Schedule }) {
         ))}
       </select>
 
-      <div className="mt-6 divide-y divide-[#DCEBE8] border-y border-[#DCEBE8]">
+      <div className="mt-6 divide-y divide-[#E3E1D9] border-y border-[#E3E1D9]">
         {weekdays.map((day, index) => {
           const weekday = index + 1;
           const dayRows = rows.filter((row) => row.weekday === weekday);

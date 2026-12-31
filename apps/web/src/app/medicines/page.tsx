@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
-import { card, muted, pageTitle } from "@/lib/doctor-theme";
+import { PageIntro } from "@/components/page-intro";
+import { muted, pageTitle } from "@/lib/doctor-theme";
+import { art } from "@/lib/art";
 import type { MedicineSearchResult } from "@/lib/types";
 import { MedicineList } from "./medicine-list";
 import { MedicineSearchForm } from "./search-form";
@@ -29,14 +31,16 @@ export default async function MedicinesPage(props: PageProps<"/medicines">) {
 
   return (
     <>
-      <h1 className={pageTitle}>Trouvez votre médicament</h1>
-      <p className={`mt-3 max-w-2xl text-lg ${muted}`}>
-        Voyez s’il est disponible. S’il manque, voyez les autres marques avec la
-        même molécule.
-      </p>
+      <PageIntro art={art.medicines}>
+        <h1 className={pageTitle}>Trouvez votre médicament</h1>
+        <p className={`mt-3 text-lg ${muted}`}>
+          Voyez s’il est disponible. S’il manque, voyez les autres marques avec
+          la même molécule.
+        </p>
+      </PageIntro>
       <MedicineSearchForm q={q} />
 
-      <section className={`${card} mt-6`}>
+      <section className="mt-10">
         <h2 aria-live="polite" className="text-lg font-bold">
           {countText(result)}
         </h2>

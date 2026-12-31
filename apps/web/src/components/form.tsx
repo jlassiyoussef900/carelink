@@ -1,25 +1,60 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import Image from "next/image";
+import { art, artBackground } from "@/lib/art";
+import { LogoMark } from "./logo";
 import {
   badNotice,
-  card,
   field,
   page,
   pageTitle,
   primaryButton,
+  title,
 } from "@/lib/doctor-theme";
 
+/** The pages of the account: the form beside a green faience panel. */
 export function FormCard({
-  title,
+  title: heading,
   children,
 }: {
   title: string;
   children: ReactNode;
 }) {
   return (
-    <main className={`${page} flex items-center justify-center px-4 py-12`}>
-      <div className={`w-full max-w-md ${card}`}>
-        <h1 className={`mb-6 ${pageTitle}`}>{title}</h1>
-        {children}
+    <main
+      className={`${page} grid min-h-[calc(100dvh-4.75rem)] lg:grid-cols-[1fr_1.1fr]`}
+    >
+      <div
+        aria-hidden="true"
+        className={`${artBackground} m-3 hidden flex-col overflow-hidden rounded-[36px] border border-[#E3E1D9] lg:flex`}
+      >
+        <div className="px-12 pt-12">
+          <LogoMark className="size-12" />
+          <p className={`${title} mt-8 max-w-md text-5xl leading-[1.05]`}>
+            Votre suivi médical,{" "}
+            <em className="text-[#0B6E4F]">entre vos mains.</em>
+          </p>
+          <p className="mt-4 max-w-sm text-[#4A5753]">
+            Rendez-vous, traitements, documents et salle d’attente, au même
+            endroit.
+          </p>
+        </div>
+        <div className="relative min-h-80 flex-1">
+          <Image
+            src={art.signIn}
+            alt=""
+            fill
+            priority
+            sizes="45vw"
+            placeholder="blur"
+            className="object-contain object-bottom mix-blend-multiply"
+          />
+        </div>
+      </div>
+      <div className="flex items-center justify-center px-4 py-12 sm:px-8">
+        <div className="w-full max-w-md">
+          <h1 className={`mb-8 ${pageTitle}`}>{heading}</h1>
+          {children}
+        </div>
       </div>
     </main>
   );
@@ -87,8 +122,13 @@ export function SubmitButton({
 
 export function PageMessage({ children }: { children: ReactNode }) {
   return (
-    <main className={`${page} flex items-center justify-center p-8`}>
-      <p role="status">{children}</p>
+    <main
+      className={`${page} flex flex-col items-center justify-center gap-4 p-8`}
+    >
+      <LogoMark className="turn size-10" />
+      <p role="status" className="text-[#4A5753]">
+        {children}
+      </p>
     </main>
   );
 }

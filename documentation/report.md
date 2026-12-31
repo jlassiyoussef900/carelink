@@ -1,26 +1,6 @@
 # CareLink: final report
 
-> **This is an outline (2026-12-19), not the report yet.** Each section says who writes it, what to say and where the content already is. Replace the points with text, then delete the *Writer* and *Sources* lines, this note and "Before we hand it in".
-> Proposed dates: first text by the evening of 22 December, each person reads the other's sections on the 23rd, final version on the 24th.
-
-| Section | Writer (proposed) | Content so far |
-|---|---|---|
-| 1. Summary | Both, last | First text by Youssef (21 Dec), to read by Oumayma |
-| 2. The idea | Youssef | First text (21 Dec), to read by Oumayma |
-| 3. Who it helps | Youssef | First text (21 Dec), to read by Oumayma |
-| 4. Existing solutions | Youssef | First text (21 Dec), from the public pages read that day; ApothiCare not loaded |
-| 5. What CareLink does | Each their features | Both parts written (21 Dec), with eight pictures |
-| 6. How it is used | Both | First text by Youssef (21 Dec), story 3 to check by Oumayma; doc 05 filled |
-| 7. Architecture | Oumayma | First text, 21 December |
-| 8. Design patterns | Oumayma | First text, 21 December |
-| 9. Database | Oumayma | First text and diagrams, 21 December |
-| 10. Security and privacy | Youssef | First text (21 Dec), to read by Oumayma; the quality table can fill doc 04 |
-| 11. Interface and accessibility | Oumayma | First text and picture, 21 December |
-| 12. Tests | Youssef | First text (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
-| 13. How we worked | Both | First text by Youssef (21 Dec), to read by Oumayma; numbers to count again on the 23rd |
-| 14. Limits and future | Both | First text by Oumayma, 21 December |
-| 15. Conclusion | Both, last | Draft (21 Dec); "What we learned" written by each |
-| Appendix A. Demo | Both | Scenario below, to rehearse |
+Youssef Jlassi and Oumayma Ben Taher, with Mohamed Khalil Saddem · 31 December 2026
 
 ## 1. Summary
 
@@ -56,7 +36,7 @@ Two rules hold everywhere. **The patient decides who sees their health informati
 
 The product is built around how care works here: cities grouped by governorate, on-duty pharmacies, a French interface, amounts in dinars, CNAM reimbursements followed by hand, and an emergency page with the Tunisian numbers (190, 198, 197). Arabic is planned but not built.
 
-CareLink is a university project, built between 15 and 24 December 2026. Every person, medicine, stock and pharmacy in it is invented.
+CareLink is a university project, built between 15 and 31 December 2026. Every person, medicine, stock and pharmacy in it is invented.
 
 ## 3. Who it helps
 
@@ -101,7 +81,7 @@ We could not load the site of ApothiCare, the pharmacists' official on-duty serv
 
 ## 5. What CareLink does
 
-*Writer: each person their own features. Source: doc 03, where each rule has a number (shown here in brackets). Both parts written on 21 December.*
+*The numbers in brackets are the rules of doc 03.*
 
 **Before anything else:** every person, doctor, pharmacy, laboratory, medicine stock and price in CareLink is invented. CareLink never diagnoses, prescribes or changes a dose: a dose is always the patient's own text, copied from their prescription, and every page about medicines says to ask the pharmacist.
 
@@ -191,7 +171,7 @@ Ines wants to see a doctor this week.
 6. **Her turn.** She is told when she is next, then when Dr Amira starts the consultation.
 7. **After.** Ines has shared her medical record with Dr Amira. After the consultation, Dr Amira writes a short summary with a follow-up date. Ines reads it in « Mon dossier », marked as written by Dr Amira, next to what she wrote herself.
 
-![The waiting room on a phone: third in line, about 40 minutes](images/phone-waiting-room.png)
+![The waiting room on a phone, here for Sami: first in line, with a warm notice to stay close](images/phone-waiting-room.png)
 
 ### Story 2: Sami helps his daughter Lina
 
@@ -219,8 +199,6 @@ Sami follows a treatment that his doctor prescribed.
 ![A treatment almost finished, out of stock, with another brand in stock](images/report-treatments.png)
 
 ## 7. Architecture
-
-*Writer: Oumayma. Source: doc 07. Figures counted on 21 December; count again on the 23rd.*
 
 CareLink has three parts: a web app, an API and a database.
 
@@ -260,8 +238,6 @@ flowchart LR
 **Limits we accept:** one API process (events and the login limit are kept in its memory), one shared database for development and the demo, and no deployment: CareLink runs on our computers.
 
 ## 8. Design patterns
-
-*Writer: Oumayma. Source: doc 08.*
 
 | Pattern | Problem it solves in CareLink |
 |---|---|
@@ -321,8 +297,6 @@ const transitions: Transition[] = [
 - **DTO and validation:** every route declares the exact shape it accepts with Zod; an extra field such as `verificationStatus: "verified"` gets a 400 before the service runs.
 
 ## 9. Database
-
-*Writer: Oumayma. Source: doc 06.*
 
 The database is PostgreSQL 18 on Neon, used through Prisma 7. On 23 December it has 39 tables and 17 migrations. Every change of the schema is a migration, reviewed in a pull request, and only one person changes the schema at a time, because we share one database.
 
@@ -510,9 +484,7 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 
 ## 11. Interface and accessibility
 
-*Writer: Oumayma. Source: doc 11.*
-
-**One language and one look.** Every page is in French and shares one look kept in one file (`apps/web/src/lib/doctor-theme.ts`): calm green, two fonts, the same cards, buttons and fields. A warm colour is used only for what needs someone now (their turn, a dose to take, an emergency number), and always comes with a text or an icon, never a colour alone. There is no dark mode, by choice.
+**One language and one look.** Every page is in French and shares one look kept in one file (`apps/web/src/lib/doctor-theme.ts`): calm green, two fonts (Fraunces for titles, Figtree for text), the same cards, buttons and fields. The last version of the look (#78, by Oumayma) added a floating header, a home page with a tile for each part of the app, title cards with illustrations on the searches and the patient's home, notifications grouped by day, and drawings of the forms of medicines. The illustrations were generated with Figma AI. Short entrance motions and smooth scrolling (GSAP and Lenis) stop for people who ask for less motion. A warm colour is used only for what needs someone now (their turn, a dose to take, an emergency number), and always comes with a text or an icon, never a colour alone. There is no dark mode, by choice.
 
 **Phone first.** A patient often uses CareLink from a phone, in a waiting room. The header is one row at every width; on phones it is a bell with the unread count and one "Menu" button. No page scrolls sideways from 320 px wide.
 
@@ -527,15 +499,15 @@ We did not check CareLink against Tunisian law on health data, and it is not app
 | Messages are read out | Changes and errors are in `role="status"` or `role="alert"` areas |
 | Contrast | Text at least 4.5:1, borders of fields and buttons at least 3:1 |
 | Repeated buttons | "Retirer" or "Ne plus me prévenir" carry the name of the medicine or the time for screen readers |
-| Less motion | The one animation (a tick) stops for people who ask for less motion |
+| Less motion | Smooth scrolling and the entrances of titles and pages stop for people who ask for less motion |
 
 **How it was checked.** With axe-core, the keyboard and a headless browser, at 1280, 390 and 320 px, each page when it was built (doc 11 lists the dates). **It was not checked with a real screen reader**, and not by people with disabilities.
 
-**Before and after.** Dr Amira's dashboard on the same day, with the same demo data: on the left, the version of 17 December, before the new look of the doctor pages (#10); on the right, the version of 21 December, after the new design (#51 to #59). The current patient comes first, the waiting room and the requests are beside the day, and every page shares the menu, the colours and the footer with the emergency number.
+**Before and after.** Dr Amira's dashboard on the same day, with the same demo data: on the left, the version of 17 December, before the new look of the doctor pages (#10); on the right, the version handed in on 31 December, after the new design (#51 to #59) and the new look (#78). The current patient comes first, the waiting room and the requests are beside the day, and every page shares the menu, the colours and the footer with the emergency number.
 
-| Before (17 December) | After (21 December) |
+| Before (17 December) | After (31 December) |
 |---|---|
-| ![The doctor's dashboard on 17 December](images/report-dashboard-before.png) | ![The doctor's dashboard on 21 December](images/report-dashboard-after.png) |
+| ![The doctor's dashboard on 17 December](images/report-dashboard-before.png) | ![The doctor's dashboard on 31 December](images/report-dashboard-after.png) |
 
 *Both screenshots use only invented demo accounts, at 1280 px wide. "Confirmer" is missing on both because the requested time, 10:00, had already passed.*
 
@@ -548,8 +520,6 @@ We tested at three levels. Every pull request says which of them were run, and t
 | **Unit tests** | The rules on their own, without a database: which status can follow which, free times, opening hours, waiting estimates, refills | 164 tests in 25 files |
 | **API tests (end to end)** | Real HTTP requests to the API, on a real PostgreSQL database: who may call a route, what is refused, what the database keeps | 382 tests in 34 files |
 | **Browser checks** | Each new page, by hand and in a headless browser, at three widths (1280, 390 and 320 pixels), with the keyboard and the axe accessibility checker | Each feature, before its pull request |
-
-*Count again on the 23rd.*
 
 **How the API tests use the database.** Almost every test runs inside a transaction that is cancelled at the end, so it leaves nothing behind and the tests can share one database. Since the cancelled transactions leave nothing behind, we first ran them on the shared Neon database; later, to work in parallel, on a database on our own computer or a temporary copy of the Neon database (a Neon branch). The tests that need two connections at the same moment commit their rows with a unique tag and delete them afterwards.
 
@@ -574,10 +544,10 @@ CareLink was built by Youssef Jlassi and Oumayma Ben Taher from 15 to 31 Decembe
 | Person | What they built |
 |---|---|
 | **Youssef** | Login and accounts, doctor search and its filters, booking, « Mes rendez-vous », moving appointments, medical record, family, health expenses, clinics and hospitals, administration and its statistics, the new look of the site (home pages, menus, the patient's home), the README |
-| **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the architecture documents |
+| **Oumayma** | Database schema, doctor profiles, availability, the appointment state machine, the doctor's dashboard and calendar, the secretary's desk and calendar, medicines, the prescription scan, treatments, pharmacies, waiting room, reminders, documents, laboratories, stock alerts, the « Urgence » page, the last look of the whole site (#78), the architecture documents |
 | **Khalil** | The CNAM deadline in « Mes dépenses » (#70), the manual test report (#73), and his name in the README (#38) |
 
-On 21 December, `main` had 228 commits (127 by Youssef, 98 by Oumayma, 3 by Khalil) and 65 merged pull requests. *Count again on the 23rd.*
+On 31 December, before this report's last pull request, `main` had 257 commits, merges left out (149 by Youssef, 101 by Oumayma, 7 by Khalil), and 71 merged pull requests.
 
 ### How we organised the work
 
@@ -607,13 +577,11 @@ More than 100 decisions, each with its reason, are in doc 13.
 
 ### How we used AI
 
-We each worked with an AI assistant. Youssef and Oumayma used **Claude Code** (Anthropic), and Khalil used **GitHub Copilot**. The assistant wrote most of the code, the tests and the documentation, from our instructions. **We decided** what to build, the rules and the design; **we reviewed** every pull request, often asking for changes; and **we tested** each feature in the browser. Every pull request made with Claude Code says so in its description, and most commits name Claude as co-author.
+We each worked with an AI assistant. Youssef and Oumayma used **Claude Code** (Anthropic), and Khalil used **GitHub Copilot**. The assistant wrote most of the code, the tests and the documentation, from our instructions. **We decided** what to build, the rules and the design; **we reviewed** every pull request, often asking for changes; and **we tested** each feature in the browser. Every pull request made with Claude Code says so in its description, and most commits name Claude as co-author. The eleven illustrations of the new look were generated with Figma AI.
 
 We kept the same rule inside CareLink: the AI that reads a prescription or a document only copies text, which the patient checks, and it never diagnoses or advises.
 
 ## 14. Limits and future
-
-*Writer: both (first text by Oumayma, 21 December). Sources: "Future features" in `CLAUDE.md`, the "Not built" part of each spec in `documentation/specs`, "Limits we accept" in doc 07, docs 10 and 13. Update it on the 23rd: what gets merged by then leaves this section.*
 
 ### What CareLink is not
 
@@ -625,7 +593,7 @@ CareLink is a university project. **Every person, doctor, pharmacy, laboratory, 
 |---|---|---|
 | Data | All data is invented; real medicines, prices and pharmacies wait until after the project (decided on 19 December) | Real health data needs permissions and checks we can't do in nine days |
 | Emails | No email is really sent: password links appear on a test page (`/dev/outbox`) | A real sending service needs an account and a domain |
-| AI | The prescription scan and the document reading were only tested with a stand-in. The real test is ready, but the Anthropic account had no credit on 21 December. Without the AI, both answer "n’est pas disponible" in French, as they should | *Update this if the real test is done by the 23rd* |
+| AI | The prescription scan and the document reading were only tested with a stand-in. The real test is ready, but the Anthropic account had no credit on 21 December. Without the AI, both answer "n’est pas disponible" in French, as they should | The real test was not run before hand-in: the account had no credit |
 | Running | One API process: events and the login limits live in its memory | Several copies would need a shared store (Redis, for example) |
 | Sessions | Logging out clears the cookie, but a copied token stays valid until it expires (24 hours). No email verification | Refresh tokens with revocation are the next step |
 | Family | Inviting a relative by email shows whether a patient account exists. Being a child's legal guardian is declared, not checked against a document. The guardian keeps access after the child turns 18. One guardian per child | Checking a guardian needs official documents; handing a profile over at 18 needs its own design |
@@ -690,8 +658,6 @@ We built the whole path of section 2, for nine kinds of users, on one applicatio
 
 ### What we would do differently
 
-*Proposed by Youssef from the session logs; change freely.*
-
 - **Agree on the shared rules on day one.** The language of the app (French), the validation style and the look were decided after several features were built, and changing them later cost a full day of fixes.
 - **Test the real AI early.** The prescription scan was built and tested with a stand-in, and the real test came last, when the account had no credit left.
 - **Give each person their own database from the start.** One shared database made every migration a careful moment; local or temporary databases came later and removed the problem.
@@ -699,8 +665,6 @@ We built the whole path of section 2, for nine kinds of users, on one applicatio
 - **Automate tests of the pages,** not only of the API: the browser checks were thorough but done by hand.
 
 ### What we learned
-
-*Each of us writes a few lines here, in our own words.*
 
 **Youssef.** The biggest technical lesson for me was that some rules can't be kept by the code alone. Two patients can ask for the same time at the same moment, and both checks pass before either is saved; only a rule in the database itself stops the double booking. I saw the same kind of problem again when I reviewed the laboratory feature: checking the patient's permission first and locking the record after left a small gap, and a test with two real connections proved it. Since then I look at the order of steps, not only at the steps.
 
@@ -729,7 +693,7 @@ I also learned how much the small things count. Checking each page with the keyb
 | 7 | Sami | Record with the new summary, then "Ma famille" and Lina | The patient decides who sees what |
 | 8 | Sami | Treatment out of stock, other brand, pharmacy; then Salbudemo, which no pharmacy has: « Me prévenir quand il revient » | What makes CareLink different |
 | 8b | Pharmacist | Save Salbudemo in the stock; Sami gets « Voir où le trouver » | One notice, at once |
-| 9 | Sami | *If it was tried with the real AI:* photo of a made-up prescription, check what was read, see the stock | The AI only reads; the patient checks |
+| 9 | Sami | *Optional, only if the AI account has credit:* photo of a made-up prescription, check what was read, see the stock | The AI only reads; the patient checks |
 | 10 | Admin | Verify Dr Rania, then find them in the search; show « Statistiques » | Doctors are checked before patients see them; no patient is named |
 | 11 | Visitor | The « Urgence » link in the footer: 190, 198, 197 | CareLink never delays an emergency |
 
@@ -737,19 +701,10 @@ I also learned how much the small things count. Checking each page with the keyb
 
 - On the morning of the demo, run `npm run db:seed`: the appointments are rebuilt around that day. **Tell each other first**, the database is shared.
 - Rehearse as often as you like, then run `npm run db:seed` again: it removes every appointment between a demo patient and a demo doctor, with its summary. Use only the demo accounts. Another account with a confirmed appointment at a demo time (9:00 or 9:30 with Dr Amira, for example) would make the command fail, and one at 10:00 would block step 6.
-- The demo data puts Sami in the waiting room only on a weekday. The 24th is a Thursday.
+- The demo data puts Sami in the waiting room only on a weekday. The 31st is a Thursday.
 - **Step 6 only works before 10:00.** Later, the app rightly refuses to confirm a time that has passed. If the demo is after 10:00, prepare two requests for the same time on the next day, from Walid and Nour.
 - Log in to each account in its own window before starting, and keep them open: logins are limited to 5 a minute, and the demo uses 8 accounts.
 - The seed doesn't remove what someone added by hand while testing: check that Sami has no photo and no extra entry in his record or documents.
 - Confirming a request when another asks for the same time opens the browser's "OK" box; whoever clicks presses OK.
 - Load every page once before starting: the database sleeps when nobody uses it, and the first answer is slow.
 - Plan B without internet: a recorded video of the same steps, and the screenshots.
-
-## Before we hand it in
-
-- [x] Docs 01, 02, 04 and 05 filled (21 December)
-- [ ] Format: Markdown in the repository, and a PDF made from it on the 24th (our choice, 20 December)
-- [ ] Every figure counted again, every outside claim with its source and date
-- [ ] Screenshots show only demo accounts
-- [ ] Demo rehearsed twice, with the time measured
-- [ ] Both have read the whole report

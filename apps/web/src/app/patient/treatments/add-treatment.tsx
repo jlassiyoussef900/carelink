@@ -151,7 +151,7 @@ export function AddTreatment({
     <form
       onSubmit={submit}
       aria-labelledby="add-title"
-      className="mt-4 grid gap-4 rounded-2xl border border-[#DCEBE8] bg-[#F4FAF8] p-4 sm:p-5"
+      className="mt-4 grid gap-4 rounded-2xl border border-[#E3E1D9] bg-[#F6F5F1] p-4 sm:p-5"
     >
       <h3 id="add-title" className="text-lg font-semibold">
         Ajouter un traitement
@@ -176,7 +176,7 @@ export function AddTreatment({
           aria-describedby="treatment-name-help"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className={`${field} read-only:bg-[#E6F5F1]`}
+          className={`${field} read-only:bg-[#E8F1EA]`}
         />
         <span id="treatment-name-help" className={`text-sm ${muted}`}>
           {medicine
@@ -203,7 +203,7 @@ export function AddTreatment({
                   <button
                     type="button"
                     onClick={() => choose(match)}
-                    className="min-h-11 w-full rounded-[14px] border border-[#6F918B] bg-white px-3 py-2 text-left hover:bg-[#E6F5F1]"
+                    className="min-h-11 w-full rounded-[14px] border border-[#7D8A84] bg-white px-3 py-2 text-left hover:bg-[#E8F1EA]"
                   >
                     <span className="font-semibold">
                       {match.name} {match.dosage}

@@ -167,7 +167,7 @@ export function HoursEditor({
             return (
               <fieldset
                 key={day}
-                className="rounded-2xl border border-[#DCEBE8] p-3"
+                className="rounded-2xl border border-[#E3E1D9] p-3"
               >
                 <legend className="px-1 font-semibold">{day}</legend>
                 {ofDay.length === 0 && <p className={muted}>Fermée</p>}
@@ -221,7 +221,7 @@ export function HoursEditor({
                   id={`add-${weekday}`}
                   type="button"
                   onClick={() => add(weekday)}
-                  className="mt-2 min-h-11 rounded-xl px-2 font-semibold text-[#0B5750] underline underline-offset-4 hover:bg-[#E6F5F1]"
+                  className="mt-2 min-h-11 rounded-xl px-2 font-semibold text-[#08513A] underline underline-offset-4 hover:bg-[#E8F1EA]"
                 >
                   Ajouter une plage
                   <span className="sr-only"> le {day.toLowerCase()}</span>

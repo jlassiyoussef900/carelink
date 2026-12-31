@@ -29,10 +29,10 @@ export function LatestNotifications({
           {unread.length === 0 ? (
             <p className={`mt-3 ${muted}`}>Vous avez tout lu.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-[#DCEBE8]">
+            <ul className="mt-2 divide-y divide-[#E3E1D9]">
               {unread.map(({ id, content, person }) => (
                 <li key={id} className="flex gap-3 py-3">
-                  <Icon name="bell" className="size-6 text-[#0F766E]" />
+                  <Icon name="bell" className="size-6 text-[#0B6E4F]" />
                   <span className="min-w-0 break-words">
                     {person && (
                       <strong>

@@ -337,7 +337,7 @@ function DocumentCard({
         </p>
       )}
 
-      <div className="mt-4 border-t border-[#DCEBE8] pt-4">
+      <div className="mt-4 border-t border-[#E3E1D9] pt-4">
         <h4 className="font-semibold">Partagé avec</h4>
         {document.shares.length === 0 ? (
           <p className={muted}>Personne : vous seul voyez ce document.</p>
@@ -422,7 +422,7 @@ function DocumentCard({
         )}
       </div>
 
-      <div className="mt-4 border-t border-[#DCEBE8] pt-4">
+      <div className="mt-4 border-t border-[#E3E1D9] pt-4">
         <h4 className="font-semibold">Texte du document</h4>
         {document.aiText === null ? (
           <>

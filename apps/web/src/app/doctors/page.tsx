@@ -6,6 +6,8 @@ import type { City, DoctorSearchResult, Specialty } from "@/lib/types";
 import { DoctorCard } from "./doctor-card";
 import { SearchForm } from "./search-form";
 import { readFilters, toQueryString } from "./search-params";
+import { PageIntro } from "@/components/page-intro";
+import { art } from "@/lib/art";
 
 export const metadata: Metadata = { title: "Trouver un médecin | CareLink" };
 
@@ -26,12 +28,18 @@ export default async function DoctorSearchPage(props: PageProps<"/doctors">) {
 
   return (
     <>
-      <h1 className={pageTitle}>Trouver un médecin</h1>
-      <p className={`mt-2 text-lg ${muted}`}>
-        Tous les médecins affichés ont été vérifiés.
-      </p>
+      <PageIntro art={art.doctor}>
+        <h1 className={pageTitle}>Trouver un médecin</h1>
+        <p className={`mt-2 text-lg ${muted}`}>
+          Tous les médecins affichés ont été vérifiés.
+        </p>
+      </PageIntro>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[19rem_1fr] lg:gap-8">
-        <SearchForm filters={filters} specialties={specialties} cities={cities} />
+        <SearchForm
+          filters={filters}
+          specialties={specialties}
+          cities={cities}
+        />
         <div className="min-w-0">
           <p aria-live="polite" className="font-semibold">
             {countText(result.total)}
