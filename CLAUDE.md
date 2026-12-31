@@ -336,6 +336,12 @@ Telemedicine, online payments, CNAM, FHIR data exchange, phone sign-up with SMS 
 
 Each entry: date, person, branch, what was done, **where we stopped**, **next step**.
 
+### 2026-12-31, Oumayma, `docs/report-final`
+- Done: the report made final for hand-in. Removed the outline parts (the note at the top, the status table, the *Writer* and *Source* lines, "count again", the two notes left in sections 14 and 15, and "Before we hand it in"); added the authors line; updated the figures of section 13 (257 commits without merges: 149 by Youssef, 101 by Oumayma, 7 by Khalil; 71 merged pull requests, before this one), the dates (built from 15 to 31 December; the 31st is a Thursday) and the AI row of section 14 (the real test was not run: no credit). The other figures (39 tables, 17 migrations, 136 routes, 48 pages, 164 unit and 382 API tests) were checked against the code and are right. Made `documentation/CareLink-final-report.pdf` (36 pages, A4) from the Markdown in headless Chrome, with the 8 diagrams drawn and all 14 pictures.
+- Checked: `main` (with #77) is the code tested on 28 December: build, lint, 164 unit and 382 e2e tests. The demo was not rehearsed a second time, and not everyone has read the whole report.
+- Not in it: #78 (the new look); the report's pictures show the look of `main`.
+- Next: **Youssef** reviews and merges. Before the demo: `npm run db:deploy` (clinics) and `npm run db:seed` on the shared database.
+
 ### 2026-12-23, Youssef, `feature/clinics`
 - Decided by Youssef: the deadline is now **31 December**; clinics are built, Arabic is not. New dates in "Final product plan" are a proposal, to agree by both.
 - Done: row 13. Role `clinic`; tables `clinics`, `clinic_staff`, `clinic_departments`, `clinic_doctors` (migration `20261223180000_clinics`, only additions). Public `/clinics` and `/clinics/[id]`; `/clinic` (page, departments, doctors, invitations, totals of the week); `/doctor/clinic` (accept, refuse, leave); `/admin/clinics`. **A clinic never sees an appointment or a patient, only totals.** A doctor belongs to one clinic at a time (a rule of the database). Booking, secretaries and the demo steps don't change. Demo: Clinique Démo Les Jasmins (`clinique@carelink.test`), Dr Amira in it, Dr Karim invited. Spec and plan in `documentation`; docs 03, 06, 07, 09, 11 to 13 and the report (its figures counted again, except commits and pull requests).
