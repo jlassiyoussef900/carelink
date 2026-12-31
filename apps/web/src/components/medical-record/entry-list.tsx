@@ -6,7 +6,7 @@ import type { MedicalEntry } from "@/lib/types";
 import { formatDay, kindLabel, severityLabel, sourceText } from "./entry-text";
 
 const kindStyle: Record<MedicalEntry["kind"], string> = {
-  condition: "bg-[#E6F5F1] text-[#0B5750]",
+  condition: "bg-[#E8F1EA] text-[#08513A]",
   allergy: "bg-red-50 text-red-900",
   vaccination: "bg-[#E8EEFB] text-[#203A75]",
   consultation: "bg-[#FDEDC0] text-[#5C4300]",
@@ -47,7 +47,7 @@ export function EntryList({
     <div key={year} className="mt-7">
       <h3
         id={`year-${year}`}
-        className={`${title} text-3xl text-[#0B5750] tabular-nums`}
+        className={`${title} text-3xl text-[#08513A] tabular-nums`}
       >
         {year}
       </h3>
@@ -55,7 +55,7 @@ export function EntryList({
         {ofYear.map((entry) => (
           <li
             key={entry.id}
-            className="relative flex gap-4 pb-7 last:pb-0 not-last:before:absolute not-last:before:top-11 not-last:before:bottom-0 not-last:before:left-[1.3125rem] not-last:before:w-0.5 not-last:before:bg-[#B9D6D0]"
+            className="relative flex gap-4 pb-7 last:pb-0 not-last:before:absolute not-last:before:top-11 not-last:before:bottom-0 not-last:before:left-[1.3125rem] not-last:before:w-0.5 not-last:before:bg-[#C9D6CE]"
           >
             <span
               className={`grid size-11 shrink-0 place-items-center rounded-full ${kindStyle[entry.kind]}`}
@@ -88,7 +88,7 @@ export function EntryList({
                     onClick={() => onCorrect(entry)}
                     aria-disabled={busyId !== undefined}
                     aria-label={`Corriger : ${kindLabel[entry.kind]}, ${entry.title}`}
-                    className={`${textButton} text-[#0B5750]`}
+                    className={`${textButton} text-[#08513A]`}
                   >
                     Corriger
                   </button>

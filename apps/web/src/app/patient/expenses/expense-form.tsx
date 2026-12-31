@@ -249,7 +249,7 @@ export function ExpenseForm({
         )}
       </div>
 
-      <fieldset className="min-w-0 rounded-2xl border border-[#DCEBE8] p-4">
+      <fieldset className="min-w-0 rounded-2xl border border-[#E3E1D9] p-4">
         <legend className="px-1 font-semibold">Remboursement</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={label}>

@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
-import { useAuth } from '@/lib/auth-context';
-import { cardTitle, page } from '@/lib/doctor-theme';
-import type { Role } from '@/lib/types';
-import { PageMessage } from './form';
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { useAuth } from "@/lib/auth-context";
+import { cardTitle, page } from "@/lib/doctor-theme";
+import type { Role } from "@/lib/types";
+import { PageMessage } from "./form";
 
 /** For comfort only: the API refuses the data anyway. */
 export function RequireAuth({

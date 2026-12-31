@@ -90,7 +90,7 @@ export function BookSlot({
       tabIndex={-1}
       aria-labelledby="book-slot-question"
       role="group"
-      className="mt-6 rounded-2xl border border-[#DCEBE8] bg-[#F4FAF8] p-4 sm:p-5"
+      className="mt-6 rounded-2xl border border-[#E3E1D9] bg-[#F6F5F1] p-4 sm:p-5"
     >
       <p id="book-slot-question">
         Demander un rendez-vous avec <strong>Dr {doctorName}</strong>,{" "}

@@ -75,7 +75,7 @@ export function StockAlerts() {
         {error && <p className={`mt-3 ${badNotice}`}>{error}</p>}
       </div>
       {alerts.length > 0 && (
-        <ul className="mt-3 divide-y divide-[#DCEBE8]">
+        <ul className="mt-3 divide-y divide-[#E3E1D9]">
           {alerts.map((alert) => (
             <li
               key={alert.medicine.id}

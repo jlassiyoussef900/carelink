@@ -152,7 +152,7 @@ export function EntryForm({
     <form
       onSubmit={submit}
       aria-labelledby={`${id}-heading`}
-      className="mt-4 grid gap-4 rounded-2xl border border-[#6F918B] bg-[#F4FAF8] p-4"
+      className="mt-4 grid gap-4 rounded-2xl border border-[#7D8A84] bg-[#F6F5F1] p-4"
     >
       <h3
         id={`${id}-heading`}
@@ -181,7 +181,7 @@ export function EntryForm({
             {addableKinds.map((option) => (
               <label
                 key={option}
-                className="flex min-h-11 items-center gap-2 rounded-xl border border-[#6F918B] bg-white px-3 has-checked:border-[#0F766E] has-checked:bg-[#D8EFEA]"
+                className="flex min-h-11 items-center gap-2 rounded-xl border border-[#7D8A84] bg-white px-3 has-checked:border-[#0B6E4F] has-checked:bg-[#D9EBDF]"
               >
                 <input
                   type="radio"
@@ -189,7 +189,7 @@ export function EntryForm({
                   value={option}
                   checked={kind === option}
                   onChange={() => setKind(option)}
-                  className="size-4 accent-[#0F766E]"
+                  className="size-4 accent-[#0B6E4F]"
                 />
                 {kindLabel[option]}
               </label>

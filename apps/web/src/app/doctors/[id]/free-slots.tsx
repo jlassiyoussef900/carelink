@@ -213,7 +213,7 @@ export function FreeSlots({
         </p>
       )}
       {groupByDay(current?.slots ?? []).map(([day, slots]) => (
-        <div key={day} className="mt-6 border-t border-[#DCEBE8] pt-5">
+        <div key={day} className="mt-6 border-t border-[#E3E1D9] pt-5">
           <h3 className="text-lg font-bold first-letter:uppercase">{day}</h3>
           <SlotList
             label="Matin"
@@ -269,7 +269,7 @@ function SlotList({
                 type="button"
                 onClick={(event) => onChoose(slot, event.currentTarget)}
                 aria-pressed={selected?.startsAt === slot.startsAt}
-                className={`${slotStyle} min-h-11 border border-[#0F766E] hover:bg-[#D8EFEA] aria-pressed:bg-[#0F766E] aria-pressed:text-white`}
+                className={`${slotStyle} min-h-11 border border-[#0B6E4F] hover:bg-[#D9EBDF] aria-pressed:bg-[#0B6E4F] aria-pressed:text-white`}
               >
                 {timeFormat.format(new Date(slot.startsAt))}
               </button>
@@ -286,4 +286,4 @@ function SlotList({
 }
 
 const slotStyle =
-  "rounded-xl bg-[#E6F5F1] px-4 py-2 font-semibold tabular-nums text-[#0B5750]";
+  "rounded-xl bg-[#E8F1EA] px-4 py-2 font-semibold tabular-nums text-[#08513A]";

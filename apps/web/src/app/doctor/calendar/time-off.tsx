@@ -153,7 +153,7 @@ export function TimeOffManager() {
           {list.data.map((period) => (
             <li
               key={period.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F4FAF8] p-3"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F6F5F1] p-3"
             >
               <span className="min-w-0">
                 <span className="font-semibold first-letter:uppercase">

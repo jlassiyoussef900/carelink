@@ -154,7 +154,7 @@ export function Scanner() {
           >
             <span
               aria-hidden="true"
-              className="grid size-8 place-items-center rounded-full bg-[#D8EFEA] text-[#0B5750] group-aria-[current=step]:bg-[#0F766E] group-aria-[current=step]:text-white"
+              className="grid size-8 place-items-center rounded-full bg-[#D9EBDF] text-[#08513A] group-aria-[current=step]:bg-[#0B6E4F] group-aria-[current=step]:text-white"
             >
               {index + 1}
             </span>
@@ -256,7 +256,7 @@ function PhotoButton({
       />
       <label
         htmlFor={id}
-        className={`${look} cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#0B5750] peer-disabled:cursor-not-allowed peer-disabled:opacity-60`}
+        className={`${look} cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#08513A] peer-disabled:cursor-not-allowed peer-disabled:opacity-60`}
       >
         {label}
       </label>

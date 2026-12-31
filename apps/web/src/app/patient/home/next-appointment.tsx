@@ -77,7 +77,7 @@ export function NextAppointment({
         </>
       ) : (
         <div className="mt-5 flex flex-wrap items-center gap-5">
-          <span className="grid size-20 place-items-center rounded-3xl bg-[#E6F5F1] text-[#0F766E]">
+          <span className="grid size-20 place-items-center rounded-3xl bg-[#E8F1EA] text-[#0B6E4F]">
             <Icon name="calendar" className="size-10" />
           </span>
           <div className="min-w-48 flex-1">
@@ -106,9 +106,9 @@ function Ticket({
   const notch =
     "absolute -left-3 size-6 rounded-full bg-white sm:left-[calc(9rem-0.75rem)]";
   return (
-    <div className="relative mt-5 grid overflow-hidden rounded-3xl bg-[#E6F5F1] sm:grid-cols-[9rem_1fr]">
+    <div className="relative mt-5 grid overflow-hidden rounded-3xl bg-[#E8F1EA] sm:grid-cols-[9rem_1fr]">
       <p
-        className={`flex items-center gap-3 px-5 py-4 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 ${days <= 0 ? warm : "bg-[#0B5750] text-white"}`}
+        className={`flex items-center gap-3 px-5 py-4 sm:flex-col sm:justify-center sm:gap-0 sm:py-6 ${days <= 0 ? warm : "bg-[#08513A] text-white"}`}
       >
         <span className="first-letter:uppercase">
           {weekdayFormat.format(start)}

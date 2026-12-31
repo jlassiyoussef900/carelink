@@ -199,7 +199,7 @@ export function PharmacyAccounts() {
           <p className={`mt-3 ${muted}`}>Aucune pharmacie pour l’instant.</p>
         ) : (
           <>
-            <ul className="mt-3 divide-y divide-[#DCEBE8]">
+            <ul className="mt-3 divide-y divide-[#E3E1D9]">
               {list.data.items.map((pharmacy) => (
                 <ExistingPharmacy
                   key={pharmacy.id}

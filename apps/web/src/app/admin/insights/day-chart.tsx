@@ -58,7 +58,7 @@ export function DayChart({ days }: { days: DayCount[] }) {
             {lines.map((line) => (
               <span
                 key={line}
-                className="absolute inset-x-0 border-t border-[#DCEBE8]"
+                className="absolute inset-x-0 border-t border-[#E3E1D9]"
                 style={{ bottom: `${(line / top) * 100}%` }}
               />
             ))}
@@ -73,7 +73,7 @@ export function DayChart({ days }: { days: DayCount[] }) {
                   className={`flex min-w-0 flex-1 items-end justify-center ${days.length > 31 ? "px-[0.5px]" : "px-px"}`}
                 >
                   <span
-                    className={`w-full max-w-6 ${days.length > 31 ? "rounded-t-[1px]" : "rounded-t"} ${over === i ? "bg-[#0B5750]" : "bg-[#0F766E]"}`}
+                    className={`w-full max-w-6 ${days.length > 31 ? "rounded-t-[1px]" : "rounded-t"} ${over === i ? "bg-[#08513A]" : "bg-[#0B6E4F]"}`}
                     style={{ height: `${(count / top) * 100}%` }}
                   />
                 </span>
@@ -82,7 +82,7 @@ export function DayChart({ days }: { days: DayCount[] }) {
             {shown && (
               <span
                 data-tooltip
-                className="pointer-events-none absolute bottom-full mb-1 rounded-lg bg-[#12302D] px-2.5 py-1 text-sm whitespace-nowrap text-white"
+                className="pointer-events-none absolute bottom-full mb-1 rounded-lg bg-[#0F1E1B] px-2.5 py-1 text-sm whitespace-nowrap text-white"
                 style={{
                   left: `${place}%`,
                   transform: `translateX(-${place}%)`,
@@ -106,7 +106,7 @@ export function DayChart({ days }: { days: DayCount[] }) {
         </summary>
         <table className="mt-2 w-full max-w-md text-left">
           <thead>
-            <tr className="border-b border-[#DCEBE8]">
+            <tr className="border-b border-[#E3E1D9]">
               <th scope="col" className="py-2">
                 Jour
               </th>
@@ -119,7 +119,7 @@ export function DayChart({ days }: { days: DayCount[] }) {
             {days
               .filter(({ count }) => count > 0)
               .map(({ day, count }) => (
-                <tr key={day} className="border-b border-[#DCEBE8]">
+                <tr key={day} className="border-b border-[#E3E1D9]">
                   <th scope="row" className="py-2 font-normal">
                     {longDay.format(date(day))}
                   </th>

@@ -24,34 +24,34 @@ export function QueueLine({
   return (
     <div aria-hidden="true" className="mt-7">
       <div className="relative flex items-center justify-between gap-1">
-        <span className="absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-[#B9D6D0]" />
+        <span className="absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-[#C9D6CE]" />
         <span
-          className={`${circle} size-12 ${running ? "bg-[#0B5750] text-white" : "border-2 border-[#0B5750] bg-white text-[#0B5750]"}`}
+          className={`${circle} size-12 ${running ? "bg-[#08513A] text-white" : "border-2 border-[#08513A] bg-white text-[#08513A]"}`}
         >
           {running && (
-            <span className="absolute -inset-1.5 rounded-full border-2 border-[#0B5750] motion-safe:animate-pulse" />
+            <span className="absolute -inset-1.5 rounded-full border-2 border-[#08513A] motion-safe:animate-pulse" />
           )}
           <Icon name="record" />
         </span>
         {ahead > shown && (
-          <span className={`${dot} bg-[#D8EFEA] text-sm font-semibold`}>
+          <span className={`${dot} bg-[#D9EBDF] text-sm font-semibold`}>
             +{ahead - shown}
           </span>
         )}
         {Array.from({ length: shown }, (_, index) => (
           <span
             key={index}
-            className={`${dot} border-2 border-[#6F918B] bg-white`}
+            className={`${dot} border-2 border-[#7D8A84] bg-white`}
           />
         ))}
         <span
-          className={`${circle} size-14 bg-[#FBDCCF] text-sm font-bold text-[#5E2412] ring-4 ring-white`}
+          className={`${circle} size-14 bg-[#F7DCCB] text-sm font-bold text-[#5E2412] ring-4 ring-white`}
         >
           Vous
         </span>
         {behind > 0 && (
           <span
-            className={`${dot} border-2 border-dashed border-[#6F918B] bg-white text-sm ${muted}`}
+            className={`${dot} border-2 border-dashed border-[#7D8A84] bg-white text-sm ${muted}`}
           >
             {behind}
           </span>

@@ -119,7 +119,7 @@ export function ReviewForm({
         {rows.map(({ key, name, dosage, certain, checked }, index) => (
           <fieldset
             key={key}
-            className={`mt-5 min-w-0 rounded-2xl border-2 p-4 ${certain ? "border-[#DCEBE8]" : "border-[#C98A00]"}`}
+            className={`mt-5 min-w-0 rounded-2xl border-2 p-4 ${certain ? "border-[#E3E1D9]" : "border-[#C98A00]"}`}
           >
             <legend className="px-2 font-bold">Médicament {index + 1}</legend>
             <div className="flex flex-wrap gap-3">
@@ -158,7 +158,7 @@ export function ReviewForm({
                     onChange={(event) =>
                       update(key, { checked: event.target.checked })
                     }
-                    className="size-5.5 shrink-0 accent-[#0B5750]"
+                    className="size-5.5 shrink-0 accent-[#08513A]"
                   />
                   Difficile à lire. Je l’ai vérifié.
                 </label>

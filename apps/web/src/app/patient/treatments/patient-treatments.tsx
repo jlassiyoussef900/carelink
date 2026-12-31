@@ -193,7 +193,7 @@ export function PatientTreatments() {
         {doses.length === 0 ? (
           <p className={`mt-3 ${muted}`}>Aucune prise prévue aujourd’hui.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-[#DCEBE8]">
+          <ul className="mt-4 divide-y divide-[#E3E1D9]">
             {doses.map(({ treatment, dose }) => (
               <DoseRow
                 key={`${treatment.id}-${dose.scheduledAt}`}
@@ -310,7 +310,7 @@ function DoseRow({
               aria-pressed={dose.status === choice}
               aria-disabled={busy}
               aria-label={`${choice === "taken" ? "Pris" : "Oublié"} : ${what}`}
-              className={`${secondaryButton} min-h-11 px-4 aria-pressed:border-[#0F766E] aria-pressed:bg-[#0F766E] aria-pressed:text-white`}
+              className={`${secondaryButton} min-h-11 px-4 aria-pressed:border-[#0B6E4F] aria-pressed:bg-[#0B6E4F] aria-pressed:text-white`}
             >
               {choice === "taken" ? "Pris" : "Oublié"}
             </button>
@@ -347,7 +347,7 @@ function TreatmentCard({
   return (
     <li
       aria-labelledby={titleId}
-      className="rounded-2xl border border-[#DCEBE8] p-4"
+      className="rounded-2xl border border-[#E3E1D9] p-4"
     >
       <h3 id={titleId} className="text-lg font-semibold">
         {treatment.name}
@@ -419,7 +419,7 @@ function TreatmentCard({
               autoFocus
               value={units}
               onChange={(event) => setUnits(event.target.value)}
-              className="min-h-12 w-32 rounded-[14px] border border-[#6F918B] bg-white px-3 py-2.5 text-base"
+              className="min-h-12 w-32 rounded-[14px] border border-[#7D8A84] bg-white px-3 py-2.5 text-base"
             />
           </label>
           <button className={secondaryButton}>Enregistrer</button>

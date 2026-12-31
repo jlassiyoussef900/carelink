@@ -27,7 +27,7 @@ export function ScanResults({
           ? "Votre médicament"
           : `Vos ${items.length} médicaments`}
       </h2>
-      <ul className="mt-4 divide-y divide-[#DCEBE8] border-t border-[#DCEBE8]">
+      <ul className="mt-4 divide-y divide-[#E3E1D9] border-t border-[#E3E1D9]">
         {items.map(({ name, dosage, matches }, index) => (
           <li key={index} className="py-5">
             {matches.length === 0 ? (
@@ -82,7 +82,7 @@ function Match({ medicine }: { medicine: MedicineWithAlternatives }) {
         <StockBadge stock={stock} />
       </div>
       {stock !== "available" && other?.stock === "available" && (
-        <p className="mt-3 rounded-2xl bg-[#E6F5F1] px-4 py-3 font-semibold">
+        <p className="mt-3 rounded-2xl bg-[#E8F1EA] px-4 py-3 font-semibold">
           {other.name} {other.dosage} est disponible, avec la même molécule.
         </p>
       )}

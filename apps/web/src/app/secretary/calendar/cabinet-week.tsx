@@ -105,7 +105,7 @@ export function CabinetWeek() {
               >
                 <input
                   type="checkbox"
-                  className="size-5 accent-[#0F766E]"
+                  className="size-5 accent-[#0B6E4F]"
                   checked={!hidden.includes(doctor.id)}
                   onChange={(event) =>
                     setHidden((before) =>
@@ -139,7 +139,7 @@ export function CabinetWeek() {
             <li
               key={day.date}
               aria-current={day.date === now ? "date" : undefined}
-              className={`${card} min-w-0 p-4! aria-[current=date]:border-[#0B5750] aria-[current=date]:border-2`}
+              className={`${card} min-w-0 p-4! aria-[current=date]:border-[#08513A] aria-[current=date]:border-2`}
             >
               <h3 className="font-semibold first-letter:uppercase">
                 {dayText(day.date)}
@@ -158,7 +158,7 @@ export function CabinetWeek() {
                   return (
                     <li
                       key={doctor.id}
-                      className="border-t border-[#DCEBE8] pt-2"
+                      className="border-t border-[#E3E1D9] pt-2"
                     >
                       <p className="font-semibold">{doctorName(doctor)}</p>
                       {plan?.dayOff ? (
@@ -181,7 +181,7 @@ export function CabinetWeek() {
                           {appointments.map((appointment) => (
                             <li
                               key={appointment.id}
-                              className="rounded-lg bg-[#F4FAF8] p-2 text-sm"
+                              className="rounded-lg bg-[#F6F5F1] p-2 text-sm"
                             >
                               <p className="font-semibold">
                                 {timeText(appointment.startsAt)} ·{" "}
